@@ -2,7 +2,7 @@
 import { link } from "../utils";
 ---
 <div id="miu" hidden>
-  <button id="miu-trigger" type="button" aria-expanded="false" aria-controls="miu-panel" aria-label="Chat with Miu" title="Chat with Miu">
+  <button id="miu-trigger" type="button" aria-expanded="false" aria-controls="miu-panel" aria-label="Chat with Miu" title="Drag to move · Tap to chat" aria-description="Drag or use arrow keys to move. Press Enter to chat.">
     <canvas width="240" height="240" aria-hidden="true"></canvas>
   </button>
   <div id="miu-panel" role="region" aria-label="Ask Miu" hidden>
@@ -26,9 +26,11 @@ import { link } from "../utils";
 <style is:global>
 #miu {
   position: fixed;
-  right: max(10px, env(safe-area-inset-right));
-  bottom: max(4px, env(safe-area-inset-bottom));
-  z-index: 9;
+  left: 0;
+  top: 0;
+  z-index: 11;
+  width: max-content;
+  pointer-events: none;
 }
 #miu [hidden],
 #miu[hidden],
@@ -179,9 +181,6 @@ body:has(#navigation.open) #miu {
   outline-offset: 1px;
 }
 @media (max-width: 760px) {
-  #miu {
-    right: 2px;
-  }
   body:has(#miu) footer.wrap {
     padding-bottom: 72px;
   }
@@ -199,8 +198,29 @@ body:has(#navigation.open) #miu {
     animation: none;
   }
 }
-#miu {
-  bottom: max(4px, env(safe-area-inset-bottom), var(--miu-keyboard, 0px));
+#miu-trigger,
+#miu-panel {
+  pointer-events: auto;
+}
+#miu-trigger {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  transition: none;
+  transform: none;
+  -webkit-touch-callout: none;
+}
+#miu-trigger:active {
+  cursor: grabbing;
+  transform: none;
+}
+#miu canvas {
+  pointer-events: none;
+  transform-origin: 50% 83%;
+}
+#miu-panel {
+  bottom: auto;
+  right: auto;
 }
 </style>
 <script is:inline>
@@ -595,20 +615,231 @@ body:has(#navigation.open) #miu {
       draw(canvas, 0, 0, 0, 2);
     } else if (!document.hidden) frame = requestAnimationFrame(animate);
   }
-  function keyboard() {
-    const view = window.visualViewport;
-    if (!view) return;
-    const offset = panel.hidden
-      ? 0
-      : Math.max(0, innerHeight - view.height - view.offsetTop);
-    widget.style.setProperty("--miu-keyboard", offset + "px");
-    panel.style.maxHeight = Math.max(110, view.height - 100) + "px";
+  // Positions use the midpoint between the feet, in viewport pixels.
+  let x,
+    y,
+    size,
+    ground,
+    topLimit,
+    viewLeft,
+    viewRight,
+    drag = null,
+    held = false,
+    blockClick = false;
+  let velocity = 0,
+    fallFrame = 0,
+    previous = 0,
+    layoutFrame = 0,
+    platforms = [],
+    support = null;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function place() {
+    widget.style.transform =
+      "translate3d(" + (x - size / 2) + "px," + (y - size * 0.83) + "px,0)";
+    if (panel.hidden) return;
+    const w = panel.offsetWidth,
+      h = panel.offsetHeight;
+    const left = clamp(x - w + size * 0.28, viewLeft + 8, viewRight - w - 8);
+    const above = y - size * 0.83 - h > topLimit - size * 0.83 + 6;
+    panel.style.left = left - x + size / 2 + "px";
+    panel.style.top = (above ? -h - 2 : size * 0.93) + "px";
+    panel.style.transformOrigin =
+      clamp(x - left, 12, w - 12) + "px " + (above ? "100%" : "0%");
   }
-  window.visualViewport?.addEventListener("resize", keyboard);
-  window.visualViewport?.addEventListener("scroll", keyboard);
+  function measure() {
+    const view = window.visualViewport;
+    viewLeft = view?.offsetLeft || 0;
+    viewRight =
+      viewLeft +
+      Math.min(view?.width || innerWidth, document.documentElement.clientWidth);
+    size = trigger.offsetWidth || size || 70;
+    const upper = view?.offsetTop || 0;
+    const bottom = upper + (view?.height || innerHeight);
+    topLimit = upper + size * 0.83;
+    x = clamp(
+      x ?? viewRight - size * 0.7,
+      viewLeft + size / 2,
+      viewRight - size / 2,
+    );
+    const footer = document
+      .querySelector("footer.wrap")
+      ?.getBoundingClientRect();
+    ground =
+      footer && footer.top >= topLimit
+        ? Math.min(bottom - 3, footer.top)
+        : bottom - 3;
+    y = clamp(y ?? ground, topLimit, ground);
+    panel.style.maxHeight =
+      Math.max(95, (bottom - upper - size) / 2 - 10) + "px";
+    platforms = [];
+    const header = document.querySelector("header");
+    const edge = header?.getBoundingClientRect().bottom || 0;
+    for (const node of document.querySelectorAll(
+      "header,main section,main .feature,main summary,main .writing a,main .list a,main hr",
+    )) {
+      const rect = node.getBoundingClientRect();
+      const bar = node.matches("header,summary,.writing a,.list a")
+        ? rect.bottom
+        : rect.top;
+      if (
+        !rect.width ||
+        bar < topLimit ||
+        bar >= ground ||
+        (node !== header && bar < edge + size * 0.55)
+      )
+        continue;
+      if (
+        node === header &&
+        [...node.querySelectorAll("a,button")].some((el) => {
+          const r = el.getBoundingClientRect();
+          return (
+            r.width && x > r.left - size * 0.45 && x < r.right + size * 0.45
+          );
+        })
+      )
+        continue;
+      if (x >= rect.left + size * 0.14 && x <= rect.right - size * 0.14)
+        platforms.push({ node, bar });
+    }
+    platforms.push({ node: null, bar: ground });
+    platforms.sort((a, b) => a.bar - b.bar);
+  }
+  function land(target) {
+    y = target.bar;
+    support = target.node;
+    if (velocity > 170 && !still())
+      canvas.animate(
+        [
+          { transform: "scale(1.12,.78)" },
+          { transform: "scale(.95,1.08)", offset: 0.48 },
+          { transform: "none" },
+        ],
+        { duration: 310, easing: "ease-out" },
+      );
+    velocity = 0;
+    place();
+  }
+  function nextBar(tolerance = 0) {
+    return platforms.find((p) => p.bar >= y - tolerance) || platforms.at(-1);
+  }
+  function fall(now) {
+    fallFrame = 0;
+    const dt = clamp((now - previous) / 1000, 0, 0.04);
+    previous = now;
+    velocity += 2100 * dt;
+    const target = nextBar();
+    y += velocity * dt;
+    if (y >= target.bar || still()) return land(target);
+    place();
+    fallFrame = requestAnimationFrame(fall);
+  }
+  function drop(snap = 0) {
+    cancelAnimationFrame(fallFrame);
+    fallFrame = 0;
+    support = null;
+    const target = nextBar(snap);
+    if (target.bar <= y + 0.5 || still()) return land(target);
+    previous = performance.now();
+    fallFrame = requestAnimationFrame(fall);
+  }
+  function layout() {
+    layoutFrame = 0;
+    const onFloor = !support && !fallFrame;
+    measure();
+    if (drag || held) return place();
+    const bar = support && platforms.find((p) => p.node === support);
+    if (bar) y = bar.bar;
+    else if (onFloor) y = ground;
+    place();
+    if (!bar && !onFloor && !fallFrame) drop();
+  }
+  function schedule() {
+    if (!layoutFrame) layoutFrame = requestAnimationFrame(layout);
+  }
+  for (const event of ["resize", "scroll"]) {
+    window.addEventListener(event, schedule, { passive: true });
+    window.visualViewport?.addEventListener(event, schedule);
+  }
+  new ResizeObserver(schedule).observe(document.body);
+  new ResizeObserver(() => {
+    if (!panel.hidden) place();
+  }).observe(panel);
+  trigger.addEventListener("pointerdown", (e) => {
+    if (drag || !e.isPrimary || e.button !== 0) return;
+    blockClick = false;
+    drag = {
+      id: e.pointerId,
+      sx: e.clientX,
+      sy: e.clientY,
+      dx: x - e.clientX,
+      dy: y - e.clientY,
+      moved: false,
+    };
+    trigger.setPointerCapture(e.pointerId);
+  });
+  trigger.addEventListener("pointermove", (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    if (!drag.moved) {
+      if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+      drag.moved = true;
+      if (!panel.hidden) show(false);
+      cancelAnimationFrame(fallFrame);
+      fallFrame = 0;
+      velocity = 0;
+      support = null;
+      hopStart = -5000;
+      canvas.getAnimations().forEach((a) => a.cancel());
+      measure();
+    }
+    x = clamp(e.clientX + drag.dx, viewLeft + size / 2, viewRight - size / 2);
+    y = clamp(e.clientY + drag.dy, topLimit, ground);
+    place();
+  });
+  function release(e) {
+    if (!drag || drag.id !== e.pointerId) return;
+    blockClick = drag.moved;
+    drag = null;
+    measure();
+    if (blockClick) drop(10);
+    else schedule();
+  }
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
+    trigger.addEventListener(event, release);
+  trigger.onclick = (e) => {
+    if (blockClick && e.detail) {
+      blockClick = false;
+      return;
+    }
+    show(panel.hidden);
+  };
+  trigger.addEventListener("keydown", (e) => {
+    if (!e.key.startsWith("Arrow") || drag) return;
+    e.preventDefault();
+    if (!panel.hidden) show(false);
+    held = true;
+    cancelAnimationFrame(fallFrame);
+    fallFrame = 0;
+    velocity = 0;
+    const step = e.shiftKey ? 64 : 24;
+    x += e.key === "ArrowRight" ? step : e.key === "ArrowLeft" ? -step : 0;
+    y += e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
+    measure();
+    place();
+  });
+  function letGo() {
+    if (held) {
+      held = false;
+      measure();
+      drop(10);
+    }
+  }
+  trigger.addEventListener("keyup", (e) => {
+    if (e.key.startsWith("Arrow")) letGo();
+  });
+  trigger.addEventListener("blur", letGo);
   function show(open, focus = false) {
     panel.hidden = !open;
-    keyboard();
+    schedule();
     trigger.setAttribute("aria-expanded", String(open));
     stop();
     line.textContent = "";
@@ -720,7 +951,7 @@ body:has(#navigation.open) #miu {
     suggest();
     input.focus({ preventScroll: true });
   };
-  trigger.onclick = () => show(panel.hidden);
+
   trigger.onpointerenter = (e) => (hover = e.pointerType === "mouse");
   trigger.onpointerleave = () => (hover = false);
   document.addEventListener("keydown", (e) => {
@@ -748,5 +979,6 @@ body:has(#navigation.open) #miu {
   reduced.addEventListener("change", sync);
   sync();
   widget.hidden = false;
+  layout();
 })();
 </script>
