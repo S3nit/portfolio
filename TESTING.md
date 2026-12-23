@@ -1,7 +1,7 @@
-# SSW central liquid bubble
+# SSW bubble hero
 
-The production build generates 12 routes. The offline HTML embeds the generated pages, fonts, illustrations, CSS and scripts. The archive includes the source, lockfile and deployment workflow.
+The production build generates 12 HTML routes. The separate offline preview embeds the generated pages, SVG illustrations, CSS and fonts.
 
-Local checks in headless Chromium include the home page at 320, 375, 430, 768, 1024, 1440 and 1920 CSS pixels, mobile navigation, play and pause, pointer movement, a click on the artwork, both color themes and reduced-motion rendering. Screenshots use reduced motion to capture still frames. Browser emulation does not verify performance on physical phones.
+Local Chromium checks cover horizontal overflow on Home at 320, 375, 430, 768, 1024, 1440 and 1920 CSS pixels. The preview test exercises pointer movement, touch input, dark mode, reduced motion and navigation through the project archive to Pico. Mobile inputs are emulated. No performance scores from earlier designs apply to this version.
 
-No live deployment, GitHub sign-in or new Lighthouse measurements were performed.
+Live deployment and authenticated discussions were not tested.

@@ -723,6 +723,7 @@ progress::-webkit-progress-value {
     scroll-behavior: auto !important;
     transition: none !important;
     animation: none !important;
+    transform: none !important;
   }
   nav a:not([aria-current]):after {
     display: none;
