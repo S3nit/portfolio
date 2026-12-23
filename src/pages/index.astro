@@ -1,5 +1,4 @@
 ---
-import Liquid from "../components/Liquid.astro";
 import Base from "../layouts/Base.astro";
 import Entries from "../components/Entries.astro";
 import Social from "../components/Social.astro";
@@ -14,7 +13,6 @@ const posts = (await published("blog")).slice(0, 3);
 
 <Base>
   <div class="hero">
-    <Liquid />
     <div>
       <small class="location">
         <MapPin />
