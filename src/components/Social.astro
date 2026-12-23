@@ -1,0 +1,31 @@
+---
+import { profile as p } from "../data/profile";
+import { Mail, Copy, ArrowUpRight } from "@lucide/astro";
+const { contact = false } = Astro.props;
+---
+
+{(p.email || Object.values(p.social).some(Boolean)) && (
+  <div class="social flex flex-wrap items-center gap-4">
+    {Object.entries(p.social).map(
+      ([label, url]) =>
+        url && (
+          <a href={url}>
+            {label}
+            <ArrowUpRight />
+          </a>
+        ),
+    )}
+    {p.email && (
+      <a href={"mailto:" + p.email}>
+        <Mail />
+        {contact ? p.email : "Email"}
+      </a>
+    )}
+    {p.email && contact && (
+      <button data-copy={p.email}>
+        <Copy />
+        Copy email
+      </button>
+    )}
+  </div>
+)}

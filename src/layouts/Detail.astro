@@ -1,0 +1,115 @@
+---
+import "katex/dist/katex.min.css";
+import { render } from "astro:content";
+import Base from "./Base.astro";
+import Entries from "../components/Entries.astro";
+import Discussion from "../components/Discussion.astro";
+import { link, date, path, minutes, type Entry } from "../utils";
+import { profile } from "../data/profile";
+import { ArrowLeft, Share2, Link } from "@lucide/astro";
+interface Props {
+  entry: Entry;
+  items: Entry[];
+}
+const { entry: e, items } = Astro.props;
+const d = e.data,
+  project = e.collection === "projects" ? e.data : null;
+const { Content, headings } = await render(e);
+const toc = headings.filter((h) => h.depth === 2);
+const i = items.findIndex((x) => x.id === e.id);
+const related = items
+  .filter((x) => x.id !== e.id)
+  .sort(
+    (a, b) =>
+      Number(b.data.category === d.category) -
+      Number(a.data.category === d.category),
+  )
+  .slice(0, 2);
+---
+
+<Base title={d.title} summary={d.summary} article={!project}>
+  <article>
+    <a href={link(e.collection + "/")}>
+      <ArrowLeft /> {project ? "Projects" : "Blogs and Articles"}
+    </a>
+    <h1>{d.title}</h1>
+    <small>
+      {project ? project.status : profile.name} · {date(e)} ·{" "}
+      {project ? d.tags.join(" / ") : minutes(e)}
+    </small>
+    {d.sample && (
+      <p class="sample">
+        Sample {project ? "case study" : "article"} · Illustrative content
+      </p>
+    )}
+    <p class="intro">{d.summary}</p>
+    {project && (
+      <>
+        <img
+          width="720"
+          height="468"
+          class="banner"
+          src={link(project.cover)}
+          alt={d.title}
+        />
+        <div class="actions">
+          {project.repo && <a href={project.repo}>Source on GitHub ↗</a>}
+          {project.live && <a href={project.live}>Live demo ↗</a>}
+        </div>
+      </>
+    )}
+    {toc.length >= 3 && (
+      <aside>
+        <small>On this page</small>
+        {toc.map((h) => (
+          <a href={"#" + h.slug}>{h.text}</a>
+        ))}
+      </aside>
+    )}
+    <div class="prose">
+      <Content />
+    </div>
+    {project?.video && (
+      <video controls preload="metadata" src={link(project.video)}></video>
+    )}
+    {project?.gallery?.map((g) => (
+      <figure>
+        <img loading="lazy" src={link(g.image)} alt={g.caption} />
+        <figcaption>{g.caption}</figcaption>
+      </figure>
+    ))}
+    <div class="actions">
+      <button id="share">
+        <Share2 />
+        Share
+      </button>
+      <button data-copy="">
+        <Link />
+        Copy link
+      </button>
+    </div>
+    {!project && (
+      <div class="neighbors">
+        {items[i + 1] && (
+          <a href={path(items[i + 1])}>
+            ← Previous · {items[i + 1].data.title}
+          </a>
+        )}
+        {items[i - 1] && (
+          <a href={path(items[i - 1])}>Next · {items[i - 1].data.title} →</a>
+        )}
+      </div>
+    )}
+    <Discussion
+      project={!!project}
+      title={d.title}
+      term={e.collection + "-" + (d.discussion || e.id)}
+    />
+  </article>
+  {related.length > 0 && (
+    <section>
+      <h2>Related {project ? "projects" : "articles"}</h2>
+      <Entries items={related} />
+    </section>
+  )}
+</Base>

@@ -1,0 +1,219 @@
+---
+import {Pause, Play} from "@lucide/astro"
+---
+<div class="chaos">
+  <canvas class="orbits" aria-hidden="true"></canvas>
+  <canvas class="orb" aria-hidden="true"></canvas>
+  <button class="freeze" aria-label="Pause animation"><Pause/><Play/></button>
+</div>
+<style is:global>
+  main.wrap:has(.chaos){padding-top:0}
+  .hero:has(.chaos){padding:0 0 64px}
+  .chaos{height:clamp(252px,23vw,336px);position:relative;isolation:isolate;margin:8px auto 12px;touch-action:pan-y}
+  .chaos canvas{position:absolute;inset:0;margin:auto;pointer-events:none}
+  .orbits{width:100%;height:100%}
+  .orb{height:100%;width:auto;aspect-ratio:1}
+  .hero:has(.chaos) .location{justify-content:center}
+  .hero:has(.chaos) h1{margin:10px 0 17px}
+  .freeze{position:absolute;right:0;bottom:0;width:34px;height:34px;border:1px solid var(--rim);border-radius:50%;background:var(--pane);justify-content:center;color:var(--muted);box-shadow:inset 0 1px var(--high)}
+  .freeze svg{width:14px;height:14px;fill:currentColor}
+  .freeze:not(.paused) svg+svg,.freeze.paused svg:first-child{display:none}
+  @media(max-width:620px){
+    .chaos{height:clamp(180px,52vw,235px);margin:10px -4vw 16px}
+    .freeze{right:4vw;bottom:-12px}
+    .hero:has(.chaos){padding-bottom:46px}
+  }
+</style>
+<script>
+  const vertex=`attribute vec2 point;
+    void main(){gl_Position=vec4(point,0.,1.);}`
+  // One continuous silhouette. Independent waves distort the surface
+  // normal as well as the outline, so highlights follow the flow.
+  const fragment=`precision highp float;
+    uniform vec2 size;
+    uniform vec2 light;
+    uniform float phase;
+    uniform float dark;
+    uniform float force;
+    float sq(float x){return x*x;}
+    float softbox(vec2 p, vec2 c, vec2 s){
+      vec2 a=(p-c)/s;
+      return exp(-sq(a.x)*sq(a.x)-sq(a.y)*sq(a.y));
+    }
+    void main(){
+      vec2 p=(gl_FragCoord.xy-.5*size)/size.x;
+      float r=length(p);
+      float a=atan(p.y,p.x);
+      float t=phase;
+      float wave=.044*sin(3.*a+t*1.22)+.033*cos(5.*a-t*1.61+.8*sin(2.*a+t))
+                 +.017*sin(8.*a+t*1.87)+.008*cos(13.*a-2.2*t);
+      float radius=.346+force*wave+.017*dot(light,vec2(cos(a),sin(a)));
+      float d=r-radius;
+      float aa=1.2/size.x;
+      if(d>aa){gl_FragColor=vec4(0.);return;}
+      float edge=clamp(r/radius,0.,1.);
+      float z=sqrt(max(.0001,1.-edge*edge));
+      vec2 q=p*8.;
+      vec2 flow=vec2(sin(q.y*1.55+t+cos(q.x-t)),cos(q.x*1.3-t+sin(q.y+t)));
+      flow+=.37*vec2(cos(2.*q.x+1.6*q.y+t),sin(2.4*q.y-q.x-1.6*t));
+      vec2 xy=p/radius;
+      vec3 n=normalize(vec3(xy+z*(.245*force*flow-.21*light),z));
+      vec3 refl=reflect(vec3(0.,0.,-1.),n);
+      vec2 uv=vec2(n.x*.94+n.y*.34,n.y*.94-n.x*.34);
+      float fres=pow(1.-n.z,3.);
+      float col=.014+.034*(1.+n.y)+.035*refl.y;
+      col+=.22*exp(-5.*sq(uv.x+.2)-13.*sq(uv.y-.56));
+      col+=.89*softbox(vec2(uv.x,uv.y+.42*sq(uv.x)),vec2(-.10,.723),vec2(.44,.055));
+      col+=.42*softbox(vec2(uv.x,uv.y+.5*sq(uv.x)),vec2(-.14,.81),vec2(.35,.016));
+      col+=.62*softbox(vec2(uv.x-.38*sq(uv.y),uv.y),vec2(-.89,.18),vec2(.024,.37));
+      col+=.35*softbox(vec2(uv.x+.42*sq(uv.y),uv.y),vec2(.86,-.17),vec2(.052,.39));
+      col+=.14*exp(-12.*sq(uv.x-.24)-66.*sq(uv.y+.78+.32*sq(uv.x)));
+      col+=.44*softbox(vec2(uv.x,uv.y-.52*sq(uv.x)),vec2(.16,-.94),vec2(.44,.017));
+      col+=fres*(.24+dark*.18);
+      col*=.75+.25*smoothstep(.0,.09,z);
+      float alpha=1.-smoothstep(-aa,aa,d);
+      gl_FragColor=vec4(vec3(col)*alpha,alpha);
+    }`
+  function renderer(canvas:HTMLCanvasElement){
+    const gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:false})
+    if(!gl){
+      const ctx=canvas.getContext('2d')!
+      return (t:number,x:number,y:number,power:number)=>{
+        const w=canvas.width
+        ctx.clearRect(0,0,w,w)
+        ctx.beginPath()
+        for(let i=0;i<=200;i++){
+          const a=i*Math.PI/100
+          const r=w*(.346+power*(.044*Math.sin(3*a+t*1.22)+.033*Math.cos(5*a-t*1.61+.8*Math.sin(2*a+t))+.017*Math.sin(8*a+t*1.87)))
+          ctx.lineTo(w*.5+r*Math.cos(a),w*.5-r*Math.sin(a))
+        }
+        ctx.closePath()
+        const g=ctx.createRadialGradient(w*(.39+x*.05),w*(.28-y*.05),0,w/2,w/2,w*.4)
+        ;['#fafafa','#555','#181818','#040404','#333','#050505'].forEach((c,j)=>g.addColorStop([0,.09,.23,.7,.91,1][j],c))
+        ctx.fillStyle=g;ctx.fill()
+        ctx.strokeStyle='#888';ctx.lineWidth=1;ctx.stroke()
+      }
+    }
+    const program=gl.createProgram()!
+    for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]] as const){
+      const shader=gl.createShader(type)!
+      gl.shaderSource(shader,source);gl.compileShader(shader)
+      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader)||'Shader failed')
+      gl.attachShader(program,shader)
+    }
+    gl.linkProgram(program);gl.useProgram(program)
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
+    const point=gl.getAttribLocation(program,'point')
+    gl.enableVertexAttribArray(point);gl.vertexAttribPointer(point,2,gl.FLOAT,false,0,0)
+    const [size,force,light,phase,dark]=['size','force','light','phase','dark'].map(key=>gl.getUniformLocation(program,key))
+    return (t:number,x:number,y:number,power:number)=>{
+      gl.viewport(0,0,canvas.width,canvas.height)
+      gl.uniform2f(size,canvas.width,canvas.height)
+      gl.uniform1f(force,power)
+      gl.uniform2f(light,x,y)
+      gl.uniform1f(phase,t)
+      gl.uniform1f(dark,document.documentElement.dataset.theme==='dark'?1:0)
+      gl.drawArrays(gl.TRIANGLES,0,3)
+    }
+  }
+  const area=document.querySelector<HTMLElement>('.chaos')!
+  const orb=area.querySelector<HTMLCanvasElement>('.orb')!
+  const sky=area.querySelector<HTMLCanvasElement>('.orbits')!
+  const ctx=sky.getContext('2d')!
+  const button=area.querySelector('button')!
+  let paint=renderer(orb)
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  let paused=reduced.matches,visible=false,t=0,last=0,frame=0
+  let x=0,y=0,tx=0,ty=0,burst=0,pressure=0
+  const {sin,cos,PI}=Math
+  // The two families of crossing paths precess at unrelated rates.
+  // Flecks follow those paths outward and fall back into the core.
+  function render(){
+    const w=sky.width,h=sky.height
+    if(!w||!h)return
+    const storm=.5+.5*sin(.73*t+1.6*sin(.32*t))
+    const power=.46+.32*storm+.18*pressure+.32*burst
+    const span=Math.min(w*.395,h*1.23)
+    const dark=document.documentElement.dataset.theme==='dark'
+    ctx.clearRect(0,0,w,h)
+    ctx.save()
+    ctx.translate(w/2,h/2)
+    ctx.strokeStyle=ctx.fillStyle=dark?'#cdd7ef':'#151925'
+    ctx.lineWidth=Math.max(.8,h/630)
+    for(let i=0;i<24;i++){
+      const group=i%2?1:-1
+      const b=i*2.39996
+      const angle=.17*group+.097*sin(b+t*.24)+.06*y
+      const rx=span*(.59+.28*(.5+.5*cos(b+.21*t))+.08*burst)
+      const ry=h*(.13+.094*cos(b*2+t*.35))
+      ctx.save()
+      ctx.rotate(angle)
+      ctx.globalAlpha=.085+.1*(.5+.5*sin(b))
+      ctx.beginPath()
+      for(let k=0;k<=112;k++){
+        const a=k*PI/56
+        const u=rx*cos(a)
+        const v=ry*sin(a)+h*.049*sin(3*a+t*.55+b)+h*.026*cos(5*a-t*.43+b*.36)
+        ctx.lineTo(u,v+u/span*y*h*.07)
+      }
+      ctx.stroke()
+      for(let k=0;k<5;k++){
+        const a=b+k*4.84+group*t*(.29+.03*k)+.22*sin(t+b)
+        const u=rx*cos(a)
+        const v=ry*sin(a)+h*.049*sin(3*a+t*.55+b)+h*.026*cos(5*a-t*.43+b*.36)
+        const scatter=sin(k*3.1+b+t*.4)
+        const radius=h*(k===0?.009:.0028+.002*sin(b+k))
+        ctx.globalAlpha=k===0?.88:.43
+        ctx.beginPath()
+        ctx.arc(u+scatter*span*.044*k,v+u/span*y*h*.07+scatter*h*.038*k,Math.max(.7,radius),0,2*PI)
+        ctx.fill()
+      }
+      ctx.restore()
+    }
+    ctx.restore()
+    paint(t,x,y,power)
+  }
+  function tick(now:number){
+    const dt=Math.min(.065,(now-last)/1000)
+    last=now
+    const ease=1-Math.exp(-dt*6)
+    x+=(tx-x)*ease;y+=(ty-y)*ease
+    pressure+=(Math.min(1,Math.hypot(tx-x,ty-y)*3)-pressure)*ease
+    burst*=Math.exp(-dt*1.4)
+    t+=dt*(.82+pressure*1.7+burst*3.6)
+    render()
+    frame=requestAnimationFrame(tick)
+  }
+  function sync(){
+    cancelAnimationFrame(frame)
+    button.classList.toggle('paused',paused)
+    button.setAttribute('aria-label',paused?'Play animation':'Pause animation')
+    if(!visible||document.hidden)return
+    render()
+    if(!paused){last=performance.now();frame=requestAnimationFrame(tick)}
+  }
+  button.onclick=()=>{paused=!paused;sync()}
+  function follow(e:PointerEvent){
+    if(paused||e.target instanceof Element&&e.target.closest('button'))return
+    const rect=area.getBoundingClientRect()
+    tx=2*(e.clientX-rect.left)/rect.width-1
+    ty=1-2*(e.clientY-rect.top)/rect.height
+    if(e.type==='pointerdown')burst=1
+  }
+  area.addEventListener('pointermove',follow,{passive:true})
+  area.addEventListener('pointerdown',follow,{passive:true})
+  area.addEventListener('pointerleave',()=>{tx=ty=0})
+  reduced.addEventListener('change',()=>{paused=reduced.matches;sync()})
+  document.addEventListener('visibilitychange',sync)
+  new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(area)
+  new MutationObserver(sync).observe(document.documentElement,{attributeFilter:['data-theme']})
+  new ResizeObserver(()=>{
+    const ratio=Math.min(2,Math.max(1.25,devicePixelRatio))
+    sky.width=Math.round(area.clientWidth*ratio)
+    sky.height=orb.width=orb.height=Math.round(area.clientHeight*ratio)
+    sync()
+  }).observe(area)
+  orb.addEventListener('webglcontextlost',e=>e.preventDefault())
+  orb.addEventListener('webglcontextrestored',()=>{paint=renderer(orb);sync()})
+</script>

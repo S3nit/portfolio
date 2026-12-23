@@ -1,0 +1,113 @@
+---
+import Base from "../layouts/Base.astro";
+import Entries from "./Entries.astro";
+import { Search, LayoutGrid, List, ArrowRight } from "@lucide/astro";
+import { published, path, date, minutes } from "../utils";
+const { blog = false } = Astro.props;
+const items = await published(blog ? "blog" : "projects");
+const featured = blog && items.find((e) => e.data.featured);
+const title = blog ? "Blogs and Articles" : "Projects";
+---
+
+<Base title={title}>
+  <h1>
+    {title}
+    <b>.</b>
+  </h1>
+  {featured && (
+    <a class="feature" href={path(featured)}>
+      <small>
+        Featured article · {date(featured)} · {minutes(featured)}{" "}
+        {featured.data.sample ? "· Sample" : ""}
+      </small>
+      <h2>
+        {featured.data.title} <ArrowRight />
+      </h2>
+      <p>{featured.data.summary}</p>
+    </a>
+  )}
+  <form class="filters flex flex-wrap gap-2" role="search">
+    <label>
+      <Search />
+      <input
+        type="search"
+        placeholder={blog ? "Search articles" : "Search projects"}
+        aria-label="Search"
+      />
+    </label>
+    <select aria-label="Category">
+      <option value="">All categories</option>
+      {[...new Set(items.map((e) => e.data.category))].map((t) => (
+        <option>{t}</option>
+      ))}
+    </select>
+    <select aria-label={blog ? "Tag" : "Technology"}>
+      <option value="">{blog ? "All tags" : "All technologies"}</option>
+      {[...new Set(items.flatMap((e) => e.data.tags))].sort().map((t) => (
+        <option>{t}</option>
+      ))}
+    </select>
+    {!blog && (
+      <>
+        <select aria-label="Order">
+          <option>Newest</option>
+          <option>Oldest</option>
+        </select>
+        <button type="button" aria-label="Grid view" aria-pressed="true">
+          <LayoutGrid />
+        </button>
+        <button type="button" aria-label="List view" aria-pressed="false">
+          <List />
+        </button>
+      </>
+    )}
+  </form>
+  <Entries items={items} archive />
+  <div id="empty" hidden role="status">
+    No matches. <button class="underline">Clear filters</button>
+  </div>
+</Base>
+<script>
+  const form = document.querySelector("form")!,
+    input = form.querySelector("input")!;
+  const [cat, tag, order] = form.querySelectorAll("select"),
+    buttons = form.querySelectorAll("button");
+  const entries = Array.from(document.querySelectorAll<HTMLElement>(".entry")),
+    group = form.nextElementSibling!;
+  function update() {
+    let count = 0;
+    for (const e of entries) {
+      const d = e.dataset;
+      e.hidden = !(
+        d.search!.includes(input.value.trim().toLowerCase()) &&
+        (!cat.value || d.category === cat.value) &&
+        (!tag.value || JSON.parse(d.tags!).includes(tag.value))
+      );
+      if (!e.hidden) count++;
+    }
+    if (order)
+      group.append(...(order.selectedIndex ? [...entries].reverse() : entries));
+    document.querySelectorAll<HTMLElement>(".year").forEach((y) => {
+      let n = y.nextElementSibling as HTMLElement | null;
+      while (n?.hidden) n = n.nextElementSibling as HTMLElement | null;
+      y.hidden = !n?.classList.contains("entry");
+    });
+    document.getElementById("empty")!.hidden = !!count;
+    const feature = document.querySelector<HTMLElement>(".feature");
+    if (feature) feature.hidden = !!(input.value || cat.value || tag.value);
+  }
+  form.oninput = update;
+  form.onsubmit = (e) => e.preventDefault();
+  document.querySelector<HTMLButtonElement>("#empty button")!.onclick = () => {
+    form.reset();
+    update();
+  };
+  buttons.forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        group.classList.toggle("list", !!i);
+        buttons.forEach((a) => a.setAttribute("aria-pressed", String(a === b)));
+      }),
+  );
+  update();
+</script>

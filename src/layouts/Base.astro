@@ -1,0 +1,158 @@
+---
+import "@fontsource-variable/inter/index.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource/geist-mono/latin-400.css";
+import "../styles/site.css";
+import "../styles/glass.css";
+import { Sun, Moon, Menu, X, ArrowUp } from "@lucide/astro";
+import { profile as p, navigation } from "../data/profile";
+import { link } from "../utils";
+import Social from "../components/Social.astro";
+const { title, summary = p.intro, article = false } = Astro.props;
+const name = title ? title + " — " + p.name : p.name;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{name}</title>
+    <meta name="description" content={summary} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href={link("ssw.svg")} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      href={link("rss.xml")}
+      title="RSS"
+    />
+    <meta property="og:title" content={name} />
+    <meta property="og:description" content={summary} />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:url" content={url} />
+    <meta
+      property="og:image"
+      content={new URL(link("images/share.png"), Astro.site)}
+    />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": article ? "BlogPosting" : "WebPage",
+        name,
+        description: summary,
+        url,
+        author: { "@type": "Person", name: p.name },
+      }).replaceAll("<", "\\u003c")}
+    />
+    <script is:inline>
+      const root = document.documentElement,
+        media = matchMedia("(prefers-color-scheme:dark)");
+      function applyTheme() {
+        let t;
+        try {
+          t = localStorage.theme;
+        } catch {}
+        root.dataset.theme = t || (media.matches ? "dark" : "light");
+      }
+      applyTheme();
+      media.onchange = applyTheme;
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <div class="wrap flex items-center justify-between">
+        <a href={link()} aria-label={p.name + " home"}>
+          <img
+            class="mark"
+            src={link("ssw.svg")}
+            width="72"
+            height="30"
+            alt="SSW"
+          />
+        </a>
+        <nav id="navigation">
+          {Object.entries(navigation).map(([key, text]) => (
+            <a
+              href={link(key ? key + "/" : "")}
+              aria-current={
+                (
+                  key
+                    ? Astro.url.pathname.startsWith(link(key + "/"))
+                    : Astro.url.pathname === link()
+                )
+                  ? "page"
+                  : undefined
+              }
+            >
+              {text}
+            </a>
+          ))}
+        </nav>
+        <button id="theme" aria-label="Switch light and dark theme">
+          <Moon />
+          <Sun />
+        </button>
+        <button
+          id="menu"
+          aria-expanded="false"
+          aria-controls="navigation"
+          aria-label="Menu"
+        >
+          <Menu />
+          <X />
+        </button>
+      </div>
+      {article && (
+        <progress aria-label="Reading progress" value="0" max="1"></progress>
+      )}
+    </header>
+    <main class="wrap" id="main">
+      <slot />
+    </main>
+    <footer class="wrap flex flex-wrap items-center justify-between gap-5">
+      <span>
+        © {new Date().getFullYear()} {p.name}
+      </span>
+      <Social contact />
+      <a href="#top">
+        Back to top <ArrowUp />
+      </a>
+    </footer>
+    <script is:inline>
+      const $ = (id) => document.getElementById(id);
+      $("theme").onclick = () => {
+        let t = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = t;
+        try {
+          localStorage.theme = t;
+        } catch {}
+      };
+      const toggle = (open) => {
+        $("menu").setAttribute("aria-expanded", String(open));
+        $("navigation").classList.toggle("open", open);
+      };
+      $("menu").onclick = () => {
+        toggle(!$("navigation").classList.contains("open"));
+        if ($("navigation").classList.contains("open"))
+          $("navigation").querySelector("a").focus();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && $("navigation").classList.contains("open")) {
+          toggle(false);
+          $("menu").focus();
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("header")) toggle(false);
+      });
+    </script>
+    <script src="../utils/actions.ts"></script>
+  </body>
+</html>

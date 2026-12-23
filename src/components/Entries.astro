@@ -1,0 +1,76 @@
+---
+import { ArrowUpRight, Star } from "@lucide/astro";
+import { date, link, minutes, path, type Entry } from "../utils";
+interface Props {
+  items: Entry[];
+  archive?: boolean;
+}
+const { items, archive } = Astro.props;
+---
+
+<div class={items[0]?.collection === "projects" ? "cards" : "writing"}>
+  {items.map((e, i) => (
+    <>
+      {archive &&
+        e.collection === "blog" &&
+        e.data.date.getUTCFullYear() !==
+          items[i - 1]?.data.date.getUTCFullYear() && (
+          <h2 class="year">{e.data.date.getUTCFullYear()}</h2>
+        )}
+      <a
+        class="entry"
+        href={path(e)}
+        data-category={e.data.category}
+        data-tags={JSON.stringify(e.data.tags)}
+        data-search={[
+          e.data.title,
+          e.data.summary,
+          e.data.category,
+          ...e.data.tags,
+        ]
+          .join(" ")
+          .toLowerCase()}
+      >
+        {e.collection === "projects" ? (
+          <>
+            <div class="cover">
+              <img
+                loading="lazy"
+                width="720"
+                height="468"
+                src={link(e.data.cover)}
+                alt=""
+              />
+            </div>
+            <div class="details">
+              <h3>
+                {e.data.title}{" "}
+                {archive && e.data.featured && <Star aria-label="Featured" />}
+                <ArrowUpRight />
+              </h3>
+              <p>{e.data.summary}</p>
+              <small>{e.data.tags.join(" · ")}</small>
+              <small>
+                {e.data.date.getUTCFullYear()} / {e.data.status}
+                {e.data.sample ? " / Sample" : ""}
+              </small>
+            </div>
+          </>
+        ) : (
+          <>
+            <div>
+              <small>
+                {e.data.category} · {minutes(e)}
+                {e.data.sample ? " · Sample" : ""}
+              </small>
+              <h3>{e.data.title}</h3>
+              {archive && <p>{e.data.tags.map((t) => "#" + t).join(" ")}</p>}
+            </div>
+            <small>{date(e)}</small>
+            <ArrowUpRight />
+          </>
+        )}
+      </a>
+    </>
+  ))}
+</div>

@@ -1,0 +1,75 @@
+---
+import Liquid from "../components/Liquid.astro";
+import Base from "../layouts/Base.astro";
+import Entries from "../components/Entries.astro";
+import Social from "../components/Social.astro";
+import { profile as p } from "../data/profile";
+import { ArrowRight, ArrowUpRight, Plus, MapPin } from "@lucide/astro";
+import { link, published } from "../utils";
+const work = (await published("projects"))
+  .filter((e) => e.data.featured)
+  .slice(0, 3);
+const posts = (await published("blog")).slice(0, 3);
+---
+
+<Base>
+  <div class="hero">
+    <Liquid />
+    <div>
+      <small class="location">
+        <MapPin />
+        {p.location}
+      </small>
+      <h1>
+        Hi, I’m <em>{p.name.split(" ")[0]}</em>
+        <b>.</b>
+      </h1>
+      <p>{p.intro}</p>
+      <p>{p.note}</p>
+      <div class="actions">
+        <a class="btn" href={link("projects/")}>
+          Explore my work <ArrowRight />
+        </a>
+        <a href={link("about/")}>
+          More about me <ArrowUpRight />
+        </a>
+      </div>
+      <Social />
+    </div>
+  </div>
+  {work.length > 0 && (
+    <section>
+      <div class="heading">
+        <h2>Featured projects</h2>
+        <a href={link("projects/")}>
+          View all projects <ArrowRight />
+        </a>
+      </div>
+      <Entries items={work} />
+    </section>
+  )}
+  <section>
+    <h2>Currently curious about</h2>
+    {p.curiosities.map(([q, a], i) => (
+      <details>
+        <summary>
+          <small>{String(i + 1).padStart(2, "0")}</small>
+          {q}
+          <Plus />
+        </summary>
+        <p>{a}</p>
+      </details>
+    ))}
+  </section>
+  {posts.length > 0 && (
+    <section>
+      <div class="heading">
+        <h2>Latest writing</h2>
+        <a href={link("blog/")}>
+          All articles <ArrowRight />
+        </a>
+      </div>
+      <Entries items={posts} />
+    </section>
+  )}
+</Base>

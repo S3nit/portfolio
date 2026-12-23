@@ -1,0 +1,13 @@
+---
+import Detail from "../../layouts/Detail.astro";
+import { published } from "../../utils";
+export async function getStaticPaths() {
+  const items = await published("blog");
+  return items.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry, items },
+  }));
+}
+---
+
+<Detail {...Astro.props} />

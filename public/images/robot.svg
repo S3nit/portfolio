@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 468">
+<defs><linearGradient id="bg" x2="1" y2=".8"><stop stop-color="#e9ebe6"/><stop offset="1" stop-color="#c7cfc9"/></linearGradient>
+<g id="wheel"><rect width="67" height="145" rx="14" fill="#18191c"/><rect x="4" y="5" width="59" height="6" rx="3" fill="#383b3c"/><rect x="4" y="17" width="59" height="6" rx="3" fill="#383b3c"/><rect x="4" y="29" width="59" height="6" rx="3" fill="#383b3c"/><rect x="4" y="41" width="59" height="6" rx="3" fill="#383b3c"/><rect x="4" y="53" width="59" height="6" rx="3" fill="#383b3c"/><rect x="4" y="65" width="59" height="6" rx="3" fill="#383b3c"/><rect x="4" y="77" width="59" height="6" rx="3" fill="#383b3c"/><rect x="4" y="89" width="59" height="6" rx="3" fill="#383b3c"/><rect x="4" y="101" width="59" height="6" rx="3" fill="#383b3c"/><rect x="4" y="113" width="59" height="6" rx="3" fill="#383b3c"/><rect x="4" y="125" width="59" height="6" rx="3" fill="#383b3c"/><rect x="4" y="137" width="59" height="6" rx="3" fill="#383b3c"/></g>
+<g id="pin"><rect width="16" height="24" rx="3" fill="#14191d"/><path d="M3 6h10M3 18h10" stroke="#e7e4df" stroke-width="4"/></g>
+<filter id="blur"><feGaussianBlur stdDeviation="10"/></filter></defs>
+<path fill="url(#bg)" d="M0 0H720V468H0Z"/>
+<path d="M-30 502C100 335 292 302 360 234S529 17 795 14" fill="none" stroke="#252829" stroke-width="45"/>
+<g transform="translate(360 234) rotate(44)">
+<rect x="-158" y="-90" width="356" height="259" rx="43" fill="#000" opacity=".33" filter="url(#blur)"/>
+<use href="#wheel" x="-192" y="-38"/><use href="#wheel" x="125" y="-38"/>
+<path d="M-129 104V-25L-60-99V-163H60V-99L129-25V104Q0 191-129 104" fill="#172827" stroke="#14191d" stroke-width="9"/>
+<g stroke="#bc9b61" fill="none" stroke-width="2">
+<path d="M-45 -169v93l-54 50v130"/><path d="M-35 -169v93l-42 50v130"/><path d="M-25 -169v93l-30 50v130"/><path d="M-15 -169v93l-18 50v130"/><path d="M-5 -169v93l-6 50v130"/><path d="M5 -169v93l6 50v130"/><path d="M15 -169v93l18 50v130"/><path d="M25 -169v93l30 50v130"/><path d="M35 -169v93l42 50v130"/><path d="M45 -169v93l54 50v130"/></g>
+<rect x="-123" y="-178" width="246" height="46" rx="7" fill="#1c3430"/>
+<use href="#pin" x="-112" y="-170"/><use href="#pin" x="-86" y="-170"/><use href="#pin" x="-60" y="-170"/><use href="#pin" x="-34" y="-170"/><use href="#pin" x="-8" y="-170"/><use href="#pin" x="18" y="-170"/><use href="#pin" x="44" y="-170"/><use href="#pin" x="70" y="-170"/><use href="#pin" x="96" y="-170"/>
+<g fill="#d3a34a"><rect x="-125" y="-19" width="88" height="89" rx="6"/><rect x="37" y="-19" width="88" height="89" rx="6"/></g>
+<g stroke="#db5a30" stroke-width="6" fill="none"><path d="M-87 40Q-114-133-15-24M87 40Q114-133 15-24"/></g>
+<rect x="-53" y="-57" width="106" height="171" rx="6" fill="#256358" stroke="#102822" stroke-width="4"/>
+<rect x="-29" y="-19" width="58" height="62" fill="#17191b"/><rect x="-19" y="84" width="38" height="34" fill="#bdc4c2"/>
+<path d="M-46 -45h11m70 0h11" stroke="#d6bb74" stroke-width="5"/><path d="M-46 -34h11m70 0h11" stroke="#d6bb74" stroke-width="5"/><path d="M-46 -23h11m70 0h11" stroke="#d6bb74" stroke-width="5"/><path d="M-46 -12h11m70 0h11" stroke="#d6bb74" stroke-width="5"/><path d="M-46 -1h11m70 0h11" stroke="#d6bb74" stroke-width="5"/><path d="M-46 10h11m70 0h11" stroke="#d6bb74" stroke-width="5"/><path d="M-46 21h11m70 0h11" stroke="#d6bb74" stroke-width="5"/><path d="M-46 32h11m70 0h11" stroke="#d6bb74" stroke-width="5"/><path d="M-46 43h11m70 0h11" stroke="#d6bb74" stroke-width="5"/><path d="M-46 54h11m70 0h11" stroke="#d6bb74" stroke-width="5"/><path d="M-46 65h11m70 0h11" stroke="#d6bb74" stroke-width="5"/><path d="M-46 76h11m70 0h11" stroke="#d6bb74" stroke-width="5"/><path d="M-46 87h11m70 0h11" stroke="#d6bb74" stroke-width="5"/><path d="M-46 98h11m70 0h11" stroke="#d6bb74" stroke-width="5"/>
+<g fill="#c9ccc4" stroke="#3c4648" stroke-width="5"><circle cx="-89" cy="94" r="11"/><circle cx="89" cy="94" r="11"/><circle cy="-83" r="13"/></g>
+<path stroke="#e4dbce" stroke-width="8" d="M-20-37h40M-20 61h14m11 0h14"/>
+</g></svg>

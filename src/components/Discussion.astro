@@ -1,0 +1,112 @@
+---
+import { giscus as g } from "../data/profile";
+const { term, title, project } = Astro.props;
+const ready = g.repo && g.repoId && g.category && g.categoryId;
+const idea =
+  "https://github.com/" +
+  g.repo +
+  "/discussions/new?" +
+  new URLSearchParams({
+    category: "ideas",
+    title: title + " — idea",
+    body: "What I would change\n\nWhy it matters\n\nHow it could work\n",
+  });
+---
+
+{(project || g.articles) && (
+  <section>
+    <h2>Discussion</h2>
+    {ready ? (
+      <>
+        <p>Sign in with GitHub to react, comment or reply.</p>
+        {project && (
+          <a class="btn" href={idea}>
+            Suggest an idea
+          </a>
+        )}
+        <div
+          id="discussion"
+          data-options={JSON.stringify({
+            repo: g.repo,
+            "repo-id": g.repoId,
+            category: g.category,
+            "category-id": g.categoryId,
+            mapping: "specific",
+            term,
+            strict: "1",
+            "reactions-enabled": "1",
+            "emit-metadata": "1",
+            lang: "en",
+          })}
+        >
+          <p role="status">Loading discussion…</p>
+        </div>
+        <a href={"https://github.com/" + g.repo + "/discussions"}>
+          Open GitHub Discussions ↗
+        </a>
+      </>
+    ) : (
+      <details>
+        <summary>Suggest an idea</summary>
+        <p>
+          GitHub Discussions is not connected yet. Copy a template to draft an
+          idea for {title}.
+        </p>
+        <button
+          data-copy={
+            title +
+            " — idea\nWhat I would change\n\nWhy it matters\n\nHow it could work"
+          }
+        >
+          Copy idea template
+        </button>
+      </details>
+    )}
+  </section>
+)}
+<script>
+  const box = document.getElementById("discussion");
+  if (box) {
+    const status = box.querySelector("p")!;
+    const theme = () =>
+      document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    const fail = () => {
+      status.hidden = false;
+      status.textContent = "Discussion unavailable. Try GitHub directly.";
+    };
+    const observer = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        observer.disconnect();
+        const script = document.createElement("script");
+        Object.assign(script.dataset, JSON.parse(box.dataset.options!), {
+          theme: theme(),
+        });
+        script.crossOrigin = "anonymous";
+        script.async = true;
+        script.src = "https://giscus.app/client.js";
+        const timer = setTimeout(fail, 16000);
+        script.onerror = fail;
+        window.addEventListener("message", (e) => {
+          if (e.origin !== "https://giscus.app" || !e.data?.giscus) return;
+          clearTimeout(timer);
+          if (e.data.giscus.error) fail();
+          else status.hidden = true;
+        });
+        box.append(script);
+        new MutationObserver(() =>
+          box
+            .querySelector("iframe")
+            ?.contentWindow?.postMessage(
+              { giscus: { setConfig: { theme: theme() } } },
+              "https://giscus.app",
+            ),
+        ).observe(document.documentElement, {
+          attributeFilter: ["data-theme"],
+        });
+      },
+      { rootMargin: "300px" },
+    );
+    observer.observe(box);
+  }
+</script>

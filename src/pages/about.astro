@@ -1,0 +1,81 @@
+---
+import Base from "../layouts/Base.astro";
+import Social from "../components/Social.astro";
+import { profile as p } from "../data/profile";
+import { link } from "../utils";
+import { Download, Plus } from "@lucide/astro";
+---
+
+<Base title="About Me">
+  <div class="about">
+    <div>
+      <small>About me</small>
+      <h1>
+        {p.name}
+        <b>.</b>
+      </h1>
+      <p>{p.intro}</p>
+      <p>{p.note}</p>
+    </div>
+    {p.portrait ? (
+      <img class="portrait" src={link(p.portrait)} alt={p.name} />
+    ) : (
+      <div class="portrait" aria-label="Portrait placeholder">
+        <em>SSW</em>
+      </div>
+    )}
+  </div>
+  <section class="split">
+    <h2>My story</h2>
+    <p>{p.story}</p>
+  </section>
+  <section class="split">
+    <h2>Education</h2>
+    <div>
+      <h3>{p.school}</h3>
+      <p>{p.degree} · Undergraduate</p>
+    </div>
+  </section>
+  <section class="split">
+    <h2>Skills and tools</h2>
+    <div>
+      {Object.entries(p.skills).map(([key, v]) => (
+        <p>
+          <Plus /> <strong>{key}</strong> · {v}
+        </p>
+      ))}
+    </div>
+  </section>
+  {p.experience.length > 0 && (
+    <section class="split">
+      <h2>Experience and activities</h2>
+      <div>
+        {p.experience.map((x) => (
+          <div>
+            <small>{x.year}</small>
+            <h3>{x.title}</h3>
+            <p>{x.description}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+  <section class="split">
+    <h2>Beyond engineering</h2>
+    <p>{p.beyond}</p>
+  </section>
+  {(p.email || p.cv || Object.values(p.social).some(Boolean)) && (
+    <section class="split">
+      <h2>Get in touch</h2>
+      <div>
+        <Social contact />
+        {p.cv && (
+          <a download href={link(p.cv)}>
+            <Download />
+            Download CV
+          </a>
+        )}
+      </div>
+    </section>
+  )}
+</Base>

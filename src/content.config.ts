@@ -1,0 +1,36 @@
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
+const common = z.object({
+  title: z.string().min(1),
+  summary: z.string().min(1),
+  date: z.coerce.date(),
+  category: z.string(),
+  tags: z.array(z.string()),
+  featured: z.boolean().default(false),
+  draft: z.boolean().default(false),
+  sample: z.boolean().default(false),
+  discussion: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
+});
+export const collections = {
+  projects: defineCollection({
+    loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/projects" }),
+    schema: common.extend({
+      cover: z.string(),
+      status: z.string(),
+      repo: z.url().optional(),
+      live: z.url().optional(),
+      gallery: z
+        .array(z.object({ image: z.string(), caption: z.string() }))
+        .optional(),
+      video: z.string().optional(),
+    }),
+  }),
+  blog: defineCollection({
+    loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
+    schema: common,
+  }),
+};
