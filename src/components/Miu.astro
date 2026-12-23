@@ -631,11 +631,17 @@ body:has(#navigation.open) #miu {
     previous = 0,
     layoutFrame = 0,
     platforms = [],
-    support = null;
+    support = null,
+    fraction = 0.5;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   function place() {
-    widget.style.transform =
-      "translate3d(" + (x - size / 2) + "px," + (y - size * 0.83) + "px,0)";
+    // Let the browser scroll resting poses with the document, including offscreen.
+    const anchored = support && !support.matches("header") && !held;
+    widget.style.position = anchored ? "absolute" : "fixed";
+    widget.style.zIndex = anchored ? "9" : "11";
+    const leftEdge = x - size / 2 + (anchored ? window.scrollX : 0);
+    const topEdge = y - size * 0.83 + (anchored ? window.scrollY : 0);
+    widget.style.transform = "translate3d(" + leftEdge + "px," + topEdge + "px,0)";
     if (panel.hidden) return;
     const w = panel.offsetWidth,
       h = panel.offsetHeight;
@@ -645,6 +651,11 @@ body:has(#navigation.open) #miu {
     panel.style.top = (above ? -h - 2 : size * 0.93) + "px";
     panel.style.transformOrigin =
       clamp(x - left, 12, w - 12) + "px " + (above ? "100%" : "0%");
+  }
+  function surfaceY(node, rect) {
+    return node.matches("header,summary,.writing a,.list a")
+      ? rect.bottom
+      : rect.top;
   }
   function measure() {
     const view = window.visualViewport;
@@ -661,9 +672,8 @@ body:has(#navigation.open) #miu {
       viewLeft + size / 2,
       viewRight - size / 2,
     );
-    const footer = document
-      .querySelector("footer.wrap")
-      ?.getBoundingClientRect();
+    const footerNode = document.querySelector("footer.wrap");
+    const footer = footerNode?.getBoundingClientRect();
     ground =
       footer && footer.top >= topLimit
         ? Math.min(bottom - 3, footer.top)
@@ -675,12 +685,10 @@ body:has(#navigation.open) #miu {
     const header = document.querySelector("header");
     const edge = header?.getBoundingClientRect().bottom || 0;
     for (const node of document.querySelectorAll(
-      "header,main section,main .feature,main summary,main .writing a,main .list a,main hr",
+      "header,main section,main .feature,main .cards .entry,main summary,main .writing a,main .list a,main hr",
     )) {
       const rect = node.getBoundingClientRect();
-      const bar = node.matches("header,summary,.writing a,.list a")
-        ? rect.bottom
-        : rect.top;
+      const bar = surfaceY(node, rect);
       if (
         !rect.width ||
         bar < topLimit ||
@@ -701,12 +709,16 @@ body:has(#navigation.open) #miu {
       if (x >= rect.left + size * 0.14 && x <= rect.right - size * 0.14)
         platforms.push({ node, bar });
     }
-    platforms.push({ node: null, bar: ground });
+    platforms.push({ node: footer?.top === ground ? footerNode : null, bar: ground });
     platforms.sort((a, b) => a.bar - b.bar);
   }
   function land(target) {
     y = target.bar;
     support = target.node;
+    if (support) {
+      const rect = support.getBoundingClientRect();
+      fraction = (x - rect.left) / rect.width;
+    }
     if (velocity > 170 && !still())
       canvas.animate(
         [
@@ -742,32 +754,33 @@ body:has(#navigation.open) #miu {
     previous = performance.now();
     fallFrame = requestAnimationFrame(fall);
   }
+  // The header is the first bar. The next one starts the first section.
   let initial = true;
   function layout() {
     layoutFrame = 0;
-    const onFloor = !support && !fallFrame;
-    measure();
-    if (initial && panel.hidden) {
-      const divider = document.querySelector(
-        "main .hero ~ section,main section",
-      );
-      if (divider) {
-        const r = divider.getBoundingClientRect();
-        x = r.right - size * 0.48;
-        measure();
-        if (r.top >= topLimit && r.top < ground) {
-          support = divider;
-          y = r.top;
-          return place();
-        }
+    if (initial) {
+      support = document.querySelector("main .hero ~ section") ||
+        document.querySelector("main section,main hr,main .feature,main .cards .entry");
+    }
+    if (support && !drag?.moved && !held && support.isConnected) {
+      const r = support.getBoundingClientRect();
+      if (r.width) {
+        // Landing tests only consider visible bars. A settled pose keeps its
+        // own bar even outside that range or behind the sticky header.
+        size = trigger.offsetWidth || size || 70;
+        x = initial ? r.right - size / 2 : r.left + r.width * fraction;
+        if (!panel.hidden) measure();
+        y = surfaceY(support, r);
+        return place();
       }
     }
-    if (drag || held) return place();
-    const bar = support && platforms.find((p) => p.node === support);
-    if (bar) y = bar.bar;
-    else if (onFloor) y = ground;
+    if (support) {
+      support = null;
+      initial = false;
+    }
+    measure();
+    if (!drag && !held && !fallFrame) y = ground;
     place();
-    if (!bar && !onFloor && !fallFrame) drop();
   }
   function schedule() {
     if (!layoutFrame) layoutFrame = requestAnimationFrame(layout);
@@ -834,6 +847,7 @@ body:has(#navigation.open) #miu {
     e.preventDefault();
     if (!panel.hidden) show(false);
     initial = false;
+    support = null;
     held = true;
     cancelAnimationFrame(fallFrame);
     fallFrame = 0;
@@ -862,7 +876,7 @@ body:has(#navigation.open) #miu {
     stop();
     line.textContent = "";
     if (open) {
-      initial = false;
+      measure();
       if (performance.now() - hopStart > 1350)
         hopStart = performance.now() + sleep * 240;
       greet();
