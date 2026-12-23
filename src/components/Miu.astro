@@ -576,7 +576,7 @@ body:has(#navigation.open) #miu {
     line.classList.add("typing");
     if (line.textContent.length < target.length) {
       line.textContent = target.slice(0, line.textContent.length + 1);
-      timer = setTimeout(type, 42);
+      timer = setTimeout(type, target.length > 65 ? 16 : 36);
     } else {
       line.classList.remove("typing");
       if (index + 1 === lines.length && destination)
@@ -592,7 +592,7 @@ body:has(#navigation.open) #miu {
     line.classList.add("typing");
     if (line.textContent) {
       line.textContent = line.textContent.slice(0, -1);
-      timer = setTimeout(erase, 20);
+      timer = setTimeout(erase, line.textContent.length > 45 ? 6 : 16);
     } else timer = setTimeout(type, 120);
   }
   function say(messages, route = -1) {
@@ -742,10 +742,26 @@ body:has(#navigation.open) #miu {
     previous = performance.now();
     fallFrame = requestAnimationFrame(fall);
   }
+  let initial = true;
   function layout() {
     layoutFrame = 0;
     const onFloor = !support && !fallFrame;
     measure();
+    if (initial && panel.hidden) {
+      const divider = document.querySelector(
+        "main .hero ~ section,main section",
+      );
+      if (divider) {
+        const r = divider.getBoundingClientRect();
+        x = r.right - size * 0.48;
+        measure();
+        if (r.top >= topLimit && r.top < ground) {
+          support = divider;
+          y = r.top;
+          return place();
+        }
+      }
+    }
     if (drag || held) return place();
     const bar = support && platforms.find((p) => p.node === support);
     if (bar) y = bar.bar;
@@ -781,6 +797,7 @@ body:has(#navigation.open) #miu {
     if (!drag || drag.id !== e.pointerId) return;
     if (!drag.moved) {
       if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+      initial = false;
       drag.moved = true;
       if (!panel.hidden) show(false);
       cancelAnimationFrame(fallFrame);
@@ -816,6 +833,7 @@ body:has(#navigation.open) #miu {
     if (!e.key.startsWith("Arrow") || drag) return;
     e.preventDefault();
     if (!panel.hidden) show(false);
+    initial = false;
     held = true;
     cancelAnimationFrame(fallFrame);
     fallFrame = 0;
@@ -844,6 +862,7 @@ body:has(#navigation.open) #miu {
     stop();
     line.textContent = "";
     if (open) {
+      initial = false;
       if (performance.now() - hopStart > 1350)
         hopStart = performance.now() + sleep * 240;
       greet();
