@@ -6,15 +6,9 @@ import { link } from "../utils";
     <canvas width="240" height="240" aria-hidden="true"></canvas>
   </button>
   <div id="miu-panel" role="region" aria-label="Ask Miu" hidden>
-    <div class="miu-top">
-      <strong>Miu</strong>
-      <button type="button" id="miu-motion" aria-label="Pause motion" title="Pause motion"></button>
-      <button type="button" id="miu-close" aria-label="Close chat">×</button>
-    </div>
-    <div id="miu-line" aria-hidden="true"></div>
+    <div class="miu-speech"><a id="miu-line"></a></div>
     <span class="miu-sr" role="status"></span>
-    <div class="miu-choices">
-      <button type="button">Projects</button><button type="button">Skills</button><button type="button">Articles</button>
+    <div class="miu-choices" hidden>
       <a href={link("projects/")} hidden>All projects →</a>
       <a href={link("about/")} hidden>About Senithu →</a>
       <a href={link("blog/")} hidden>Read articles →</a>
@@ -23,7 +17,8 @@ import { link } from "../utils";
       <a href={link("projects/line-robot/")} hidden>Line following robot →</a>
     </div>
     <form>
-      <input aria-label="Ask Miu a question" placeholder="Ask about Senithu…" maxlength="240" autocomplete="off" required />
+      <input aria-label="Ask Miu a question" aria-describedby="miu-help" placeholder="Show me projects" maxlength="240" autocomplete="off" required />
+      <span class="miu-sr" id="miu-help">Press Tab to fill the suggestion, Enter to send, or Escape to close.</span><kbd aria-hidden="true">Tab</kbd>
       <button type="submit" aria-label="Send question"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 15V3M3 9l6-6 6 6"/></svg></button>
     </form>
   </div>
@@ -42,7 +37,7 @@ body:has(#navigation.open) #miu {
 }
 #miu-trigger {
   display: block;
-  width: clamp(76px, 9vw, 112px);
+  width: clamp(62px, 6vw, 76px);
   padding: 0;
   border-radius: 50%;
 }
@@ -55,17 +50,17 @@ body:has(#navigation.open) #miu {
   position: absolute;
   bottom: 96%;
   right: 14px;
-  width: min(344px, calc(100vw - 32px));
+  width: min(286px, calc(100vw - 32px));
   max-height: calc(100dvh - 200px);
   overflow: auto;
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 22px 22px 5px 22px;
+  border-radius: 17px 17px 5px 17px;
   box-shadow:
-    0 12px 42px #23160b14,
+    0 8px 26px #23160b10,
     0 2px 6px #28150806;
-  padding: 12px 16px 16px;
+  padding: 10px;
   transform-origin: 90% 100%;
 }
 #miu-panel.pop {
@@ -88,51 +83,39 @@ body:has(#navigation.open) #miu {
   justify-content: center;
   line-height: 1.2;
 }
-.miu-top,
-.miu-choices,
-#miu form {
+.miu-speech {
+  min-height: 36px;
+  padding: 2px 5px 9px;
   display: flex;
   align-items: center;
-  gap: 6px;
-}
-.miu-top strong {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-right: auto;
-  font-size: 15px;
-}
-.miu-top strong::before {
-  content: "";
-  width: 12px;
-  height: 12px;
-  border-radius: 60% 60% 40% 40%;
-  background: linear-gradient(145deg, #ffdeae, #ff9684);
-}
-.miu-top button {
-  width: 32px;
-  height: 32px;
-  color: var(--muted);
-  border-radius: 50%;
-}
-#miu-close {
-  font-size: 22px;
-}
-#miu-line {
-  font-size: 16px;
+  line-height: 1.45;
   font-weight: 500;
-  letter-spacing: -0.035em;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
+  font-size: 14px;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+#miu #miu-line {
+  display: block;
+  font: inherit;
+  letter-spacing: inherit;
+}
+#miu-line:not([href]) {
+  cursor: default;
+  color: var(--ink);
+}
+#miu-line[href] {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 #miu-line.typing:after {
   content: "";
-  width: 2px;
+  display: inline-block;
+  vertical-align: -0.1em;
+  width: 1.5px;
   height: 1em;
   background: var(--blue);
-  margin-left: 3px;
+  margin-left: 2px;
 }
 .miu-sr {
   position: absolute;
@@ -141,33 +124,17 @@ body:has(#navigation.open) #miu {
   height: 1px;
   overflow: hidden;
 }
-.miu-choices {
-  margin: 3px 0 16px;
-  min-height: 34px;
-}
-.miu-choices button,
-.miu-choices a {
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  padding: 8px 11px;
-  font-size: 13px;
-}
-.miu-choices a {
-  color: var(--blue);
-}
-.miu-top button:hover,
-.miu-choices :is(button, a):hover {
-  background: var(--bg);
-  color: var(--blue);
-}
 #miu form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   background: var(--bg);
-  padding: 5px;
+  padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 11px;
 }
 #miu form:focus-within {
-  border-color: var(--blue);
+  border-color: color-mix(in srgb, var(--blue) 48%, var(--line));
 }
 #miu form input {
   flex: 1;
@@ -176,15 +143,36 @@ body:has(#navigation.open) #miu {
   border: none;
   background: none;
   font: inherit;
-  font-size: 16px;
-  padding-left: 7px;
+  font-size: 14px;
+  padding-left: 5px;
+  letter-spacing: -0.02em;
+}
+#miu input::placeholder {
+  color: var(--ink);
+  opacity: 0.48;
+}
+#miu kbd {
+  line-height: 1.5;
+  font-family: inherit;
+  font-size: 11px;
+  opacity: 0.56;
+  border: 1px solid var(--line);
+  padding: 0 4px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+#miu input:not(:placeholder-shown) ~ kbd {
+  display: none;
 }
 #miu form button {
   background: var(--ink);
   color: var(--bg);
-  height: 34px;
-  width: 34px;
-  border-radius: 10px;
+  height: 29px;
+  width: 29px;
+  border-radius: 8px;
+}
+#miu form button svg {
+  width: 15px;
 }
 #miu :is(button, a):focus-visible {
   outline: 2px solid var(--blue);
@@ -195,22 +183,15 @@ body:has(#navigation.open) #miu {
     right: 2px;
   }
   body:has(#miu) footer.wrap {
-    padding-bottom: 88px;
+    padding-bottom: 72px;
   }
 }
-@media (max-width: 374px) {
-  #miu-line {
-    font-size: 14px;
+@media (pointer: coarse) {
+  #miu kbd {
+    display: none;
   }
-  .miu-choices button {
-    padding: 8px;
-  }
-}
-@media (max-height: 470px) {
-  #miu-panel {
-    bottom: 4px;
-    right: 14px;
-    max-height: calc(100dvh - 86px);
+  #miu form input {
+    font-size: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -218,26 +199,8 @@ body:has(#navigation.open) #miu {
     animation: none;
   }
 }
-#miu-motion::before {
-  content: "";
-  width: 9px;
-  height: 11px;
-  border-inline: 3px solid currentColor;
-}
-#miu-motion[data-paused="true"]::before {
-  width: 0;
-  height: 0;
-  border: 6px solid transparent;
-  border-left: 10px solid currentColor;
-  transform: translateX(4px);
-}
 #miu {
   bottom: max(4px, env(safe-area-inset-bottom), var(--miu-keyboard, 0px));
-}
-@media (max-width: 350px) {
-  #miu-line {
-    font-size: 13px;
-  }
 }
 </style>
 <script is:inline>
@@ -383,25 +346,182 @@ body:has(#navigation.open) #miu {
   const widget = document.getElementById("miu");
   const trigger = widget.querySelector("#miu-trigger"),
     panel = widget.querySelector("#miu-panel");
-  const canvas = trigger.querySelector("canvas"),
-    motion = widget.querySelector("#miu-motion");
+  const canvas = trigger.querySelector("canvas");
   const line = widget.querySelector("#miu-line"),
     status = widget.querySelector("[role=status]");
   const input = widget.querySelector("input"),
     choices = widget.querySelector(".miu-choices");
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
-  let paused = false,
-    hover = false,
+  let hover = false,
     lastActive = performance.now(),
     hopStart = -5000,
     frame,
     lastPaint = 0,
     sleep = 0,
     look = 0;
-  try {
-    paused = localStorage.getItem("miuPaused") === "true";
-  } catch {}
-  const still = () => paused || reduced.matches;
+  const still = () => reduced.matches;
+  // Remember only an introduction counter across visits. Personal details stay in this tab.
+  function read(key, local = false) {
+    try {
+      return (local ? localStorage : sessionStorage).getItem(key) || "";
+    } catch {
+      return "";
+    }
+  }
+  function save(key, value, local = false) {
+    try {
+      const store = local ? localStorage : sessionStorage;
+      if (value) store.setItem(key, value);
+      else store.removeItem(key);
+    } catch {}
+  }
+  let visitor = read("miuName"),
+    visits = Number(read("miuVisits", true)) || 0;
+  let interest = read("miuInterest");
+  let askingName = false,
+    hintTimer,
+    hint = 0;
+  const prompts = [
+    "Show me projects",
+    "Who is Senithu?",
+    "What is Pico?",
+    "Show me articles",
+    "What are his skills?",
+    "My name is ",
+  ];
+  function suggest() {
+    clearTimeout(hintTimer);
+    prompts[5] = visitor ? "I like " : "My name is ";
+    input.placeholder = askingName
+      ? "Your first name"
+      : prompts[hint % prompts.length];
+    widget.querySelector("kbd").hidden = askingName;
+    if (!still() && !askingName && !input.value && !panel.hidden)
+      hintTimer = setTimeout(() => {
+        hint++;
+        suggest();
+      }, 5200);
+  }
+  input.addEventListener("input", () => {
+    clearTimeout(hintTimer);
+    if (!input.value) suggest();
+  });
+  input.addEventListener("keydown", (e) => {
+    if (
+      e.key !== "Tab" ||
+      e.shiftKey ||
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey ||
+      input.value ||
+      askingName ||
+      e.isComposing
+    )
+      return;
+    e.preventDefault();
+    input.value = input.placeholder;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  function greet() {
+    const name = visitor ? ", " + visitor : "";
+    const greetings = [
+      "Welcome back" + name + "!",
+      "Hi again" + name + "!",
+      "Good to see you" + name + "!",
+      "Ready to explore" + name + "?",
+    ];
+    if (interest) greetings[2] = "Still into " + interest + "?";
+    const intro = ["Hi, I’m Miu!", "I will guide you through this page."];
+    hint = visits % prompts.length;
+    askingName = false;
+    suggest();
+    if (visits === 0) say(still() ? [intro[1]] : intro);
+    else say([greetings[(visits - 1) % greetings.length]]);
+    visits++;
+    save("miuVisits", String(visits), true);
+  }
+  function personal(q) {
+    const text = q.replace(/[’]/g, "'").trim();
+    if (
+      interest &&
+      /^(yes|yeah|sure)[.!]?$/i.test(text) &&
+      lines[0]?.startsWith("Still into ")
+    ) {
+      answer(interest);
+      return true;
+    }
+    if (/^(forget me|reset chat)[.!]?$/i.test(text)) {
+      visitor = interest = "";
+      askingName = false;
+      save("miuInterest", "");
+      save("miuName", "");
+      say(["I’ve cleared our chat details."]);
+      return true;
+    }
+    const topic = text.match(
+      /^(?:i like|i love|i enjoy|i am interested in|i'm interested in)\s+([\p{L}\p{M}\d +&-]{1,32})[.!]?$/iu,
+    );
+    if (topic) {
+      askingName = false;
+      interest = topic[1].trim();
+      save("miuInterest", interest);
+      say(["You like " + interest + "!"]);
+      return true;
+    }
+    if (
+      /^(what do i (like|enjoy)|what am i interested in|what are my interests)\??$/i.test(
+        text,
+      )
+    ) {
+      say([interest ? "You like " + interest + "." : "What do you like?"]);
+      return true;
+    }
+    if (/^forget my interests?[.!]?$/i.test(text)) {
+      interest = "";
+      save("miuInterest", "");
+      say(["Done!"]);
+      return true;
+    }
+    const waiting = askingName;
+    askingName = false;
+    if (/^(forget (me|my name)|clear my name|reset chat)[.!]?$/i.test(text)) {
+      visitor = "";
+      save("miuName", "");
+      say(["I’ve forgotten your name."]);
+      return true;
+    }
+    if (
+      /^(what('s| is) my name|who am i|do you (remember|know) (me|my name))\??$/i.test(
+        text,
+      )
+    ) {
+      askingName = !visitor;
+      say([visitor ? "You’re " + visitor + "!" : "What should I call you?"]);
+      return true;
+    }
+    const match = text.match(
+      /^(?:(?:hi|hey|hello)[,!. ]+)?(my name is|call me|i am|i'm|this is)\s+(.+?)[.!]*$/i,
+    );
+    const name = (match?.[2] || (waiting ? text : ""))
+      .trim()
+      .replace(/\s+/g, " ");
+    if (
+      !name ||
+      /^(interested|looking|here|from|a|an|fine|good|curious|just|trying|not|happy|doing|ok|tired|hungry|bored|new|learning|studying|working|show|what|where|who|tell|help|no|skip|projects|articles|skills|hi|hello|hey)\b/i.test(
+        name,
+      )
+    )
+      return false;
+    if (
+      !/^[\p{L}][\p{L}\p{M}'-]*(?: [\p{L}][\p{L}\p{M}'-]*){0,2}$/u.test(name) ||
+      name.length > 32
+    )
+      return false;
+    visitor = name;
+    save("miuName", name);
+    say(["Nice to meet you, " + visitor + "!"]);
+    return true;
+  }
   function animate(now) {
     const dt = Math.min(70, now - lastPaint);
     if (dt > 15) {
@@ -422,7 +542,8 @@ body:has(#navigation.open) #miu {
     }
     frame = requestAnimationFrame(animate);
   }
-  let timer,
+  let destination,
+    timer,
     lines = [],
     index = 0;
   function stop() {
@@ -438,6 +559,8 @@ body:has(#navigation.open) #miu {
       timer = setTimeout(type, 42);
     } else {
       line.classList.remove("typing");
+      if (index + 1 === lines.length && destination)
+        line.setAttribute("href", destination);
       if (index + 1 < lines.length)
         timer = setTimeout(() => {
           index++;
@@ -457,20 +580,15 @@ body:has(#navigation.open) #miu {
     lines = messages;
     index = 0;
     status.textContent = messages.join(" ");
-    choices.querySelectorAll("a").forEach((a, i) => (a.hidden = i !== route));
-    choices
-      .querySelectorAll("button")
-      .forEach((b) => (b.hidden = route !== -1));
+    line.removeAttribute("href");
+    destination = choices.querySelectorAll("a")[route]?.getAttribute("href");
+    if (still() && destination) line.setAttribute("href", destination);
     if (still()) line.textContent = messages[0];
     else if (line.textContent) erase();
     else type();
   }
   function sync() {
     cancelAnimationFrame(frame);
-    motion.hidden = reduced.matches;
-    motion.title = paused ? "Resume motion" : "Pause motion";
-    motion.setAttribute("aria-label", motion.title);
-    motion.dataset.paused = String(paused);
     if (still()) {
       stop();
       line.textContent = lines[0] || "";
@@ -497,16 +615,12 @@ body:has(#navigation.open) #miu {
     if (open) {
       if (performance.now() - hopStart > 1350)
         hopStart = performance.now() + sleep * 240;
-      say([
-        "Hi, I’m Miu!",
-        "I’m Senithu’s little guide.",
-        "What would you like to know?",
-      ]);
+      greet();
       if (!still()) panel.classList.add("pop");
-      else line.textContent = "Hi, I’m Miu! Ask me a question.";
       if (matchMedia("(pointer:fine)").matches)
         input.focus({ preventScroll: true });
     } else {
+      clearTimeout(hintTimer);
       lines = [];
       status.textContent = "";
       input.value = "";
@@ -568,7 +682,10 @@ body:has(#navigation.open) #miu {
       "Try Pico, a desktop pet concept.",
       0,
     ],
-    [/who.*(you|miu)|your name|what is miu/, "I’m Miu, your portfolio guide."],
+    [
+      /who.*(you|miu)|your name|what is miu/,
+      "I will guide you through this page.",
+    ],
     [
       /senithu|about|who.*(he|owner)|whose/,
       "Meet Senithu Sethmin.",
@@ -580,10 +697,13 @@ body:has(#navigation.open) #miu {
     [/help|what can|^hi\b|^hello\b|^hey\b/, "Ask about projects or studies."],
   ];
   function answer(q) {
+    if (visitor && /^(hi|hey|hello)[!. ]*$/i.test(q))
+      return say(["Hey, " + visitor + "!"]);
     const match = faq.find(([pattern]) =>
       pattern.test(q.toLowerCase().replace(/[-_]/g, " ")),
     );
-    if (!match) return say(["I’m not sure about that.", "Try a topic below."]);
+    if (!match)
+      return say(["I’m not sure about that.", "Ask about Pico or his skills."]);
     const parts = match.slice(1);
     const route = typeof parts.at(-1) === "number" ? parts.pop() : -1;
     if (!still() && performance.now() - hopStart > 1350)
@@ -595,32 +715,22 @@ body:has(#navigation.open) #miu {
     const q = input.value.trim();
     if (!q) return;
     input.value = "";
-    answer(q);
+    if (!personal(q)) answer(q);
+    hint++;
+    suggest();
     input.focus({ preventScroll: true });
   };
-  choices.querySelectorAll("button").forEach(
-    (b) =>
-      (b.onclick = () => {
-        answer(b.textContent);
-        input.focus({ preventScroll: true });
-      }),
-  );
   trigger.onclick = () => show(panel.hidden);
   trigger.onpointerenter = (e) => (hover = e.pointerType === "mouse");
   trigger.onpointerleave = () => (hover = false);
-  motion.onclick = () => {
-    paused = !paused;
-    try {
-      localStorage.setItem("miuPaused", String(paused));
-    } catch {}
-    sync();
-  };
-  widget.querySelector("#miu-close").onclick = () => show(false, true);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !panel.hidden) show(false, true);
   });
   document.addEventListener("click", (e) => {
-    if (!panel.hidden && (!widget.contains(e.target) || e.target.closest("a")))
+    if (
+      !panel.hidden &&
+      (!widget.contains(e.target) || e.target.closest("a[href]"))
+    )
       show(false);
   });
   document.addEventListener("focusin", (e) => {
