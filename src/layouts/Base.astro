@@ -7,6 +7,7 @@ import { Sun, Moon, Menu, X, ArrowUp } from "@lucide/astro";
 import { profile as p, navigation } from "../data/profile";
 import { link } from "../utils";
 import Social from "../components/Social.astro";
+import Miu from "../components/Miu.astro";
 const { title, summary = p.intro, article = false } = Astro.props;
 const name = title ? title + " — " + p.name : p.name;
 const url = new URL(Astro.url.pathname, Astro.site);
@@ -124,6 +125,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
         Back to top <ArrowUp />
       </a>
     </footer>
+    <Miu />
     <script is:inline>
       const $ = (id) => document.getElementById(id);
       $("theme").onclick = () => {

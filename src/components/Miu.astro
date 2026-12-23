@@ -1,0 +1,343 @@
+---
+import { link } from "../utils";
+---
+<div id="miu" hidden>
+  <button id="miu-trigger" type="button" aria-expanded="false" aria-controls="miu-panel" aria-label="Miu, portfolio guide" title="Ask Miu for directions">
+    <canvas width="240" height="240" aria-hidden="true"></canvas>
+  </button>
+  <div id="miu-panel" hidden>
+    <strong>Hi, I’m Miu!</strong>
+    <p>What would you like to explore?</p>
+    <a href={link("projects/")}>Explore projects <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10m-5-5 5 5-5 5"/></svg></span></a>
+    <a href={link("blog/")}>Read articles <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10m-5-5 5 5-5 5"/></svg></span></a>
+    <a href={link("about/")}>Meet Senithu <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10m-5-5 5 5-5 5"/></svg></span></a>
+    <div><button id="miu-motion" type="button">Pause motion</button>
+    <button id="miu-close" type="button">Close</button></div>
+  </div>
+</div>
+<style is:global>
+#miu {
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(4px, env(safe-area-inset-bottom));
+  z-index: 9;
+}
+#miu [hidden],
+#miu[hidden],
+body:has(#navigation.open) #miu {
+  display: none;
+}
+#miu-trigger {
+  display: block;
+  width: clamp(76px, 9vw, 112px);
+  padding: 0;
+  border-radius: 50%;
+}
+#miu canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+#miu-panel {
+  position: absolute;
+  bottom: 92%;
+  right: 10px;
+  width: min(284px, calc(100vw - 40px));
+  max-height: calc(100dvh - 204px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 20px 20px 4px 20px;
+  box-shadow: 0 14px 44px #291d1517;
+  padding: 18px 20px 8px;
+}
+#miu-panel strong {
+  font-size: 20px;
+  letter-spacing: -0.04em;
+}
+#miu-panel p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 2px 0 14px;
+}
+#miu-panel a,
+#miu-panel div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+}
+#miu-panel button {
+  font-size: 13px;
+  min-height: 44px;
+}
+#miu-motion:not(:hover) {
+  color: var(--muted);
+}
+#miu :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+@media (max-width: 760px) {
+  #miu {
+    right: 2px;
+  }
+  #miu-panel {
+    right: 14px;
+  }
+  body:has(#miu) footer.wrap {
+    padding-bottom: 88px;
+  }
+}
+@media (max-height: 460px) {
+  #miu-panel {
+    right: 78px;
+    bottom: 4px;
+    max-height: calc(100dvh - 96px);
+    width: min(260px, calc(100vw - 100px));
+  }
+}
+</style>
+<script is:inline>
+(() => {
+  const loops = { Idle: 4, Curious: 4, Hop: 2, Sleep: 6 };
+  function draw(c, name, t) {
+    const g = c.getContext("2d"),
+      { sin, cos, PI, exp, abs, pow } = Math,
+      A = 2 * PI * t;
+    g.setTransform(c.width / 320, 0, 0, c.height / 320, 0, 0);
+    g.clearRect(0, 0, 320, 320);
+    const blob = (x, y, w, h, f, r = 0) => {
+      g.beginPath();
+      g.ellipse(x, y, w, h, r, 0, 2 * PI);
+      g.fillStyle = f;
+      g.fill();
+    };
+    function glow(x, y, w, h, col, angle = 0) {
+      g.save();
+      g.translate(x, y);
+      g.rotate(angle);
+      g.scale(w, h);
+      let f = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      f.addColorStop(0, col);
+      f.addColorStop(1, col.slice(0, 7) + "00");
+      blob(0, 0, 1, 1, f);
+      g.restore();
+    }
+    function grad(x, y, X, Y, ...colors) {
+      let f = g.createLinearGradient(x, y, X, Y);
+      colors.forEach((q, i) => f.addColorStop(i / (colors.length - 1), q));
+      return f;
+    }
+    const p = (at, w) => exp(-pow(sin(PI * (t - at)) / (PI * w), 2));
+    let sleep = name == "Sleep",
+      hop = name == "Hop",
+      look = name == "Curious",
+      breath = sin(A * 2),
+      tilt = 0.04 * sin(A),
+      rise = 0,
+      h = 163 + 4 * breath,
+      w = 104 - 1.3 * breath,
+      shift = 0,
+      blink = 1 - p(0.23, 0.021) - p(0.81, 0.019);
+    if (look) {
+      shift = 18 * sin(A) ** 3;
+      tilt = 0.28 * sin(A - 0.22) ** 3;
+      h += 9 * sin(A) ** 4;
+      blink = 1 - p(0.49, 0.022);
+    }
+    if (sleep) {
+      h = 104 + 5 * breath;
+      w = 121 - 2 * breath;
+      tilt = 0.025 * cos(A * 2);
+    }
+    if (hop) {
+      let u = Math.max(0, Math.min(1, (t - 0.23) / 0.36));
+      rise = 74 * 4 * u * (1 - u);
+      let squash =
+        0.21 * p(0.16, 0.052) +
+        0.28 * p(0.637, 0.047) -
+        0.118 * p(0.27, 0.052) -
+        0.098 * p(0.55, 0.042) -
+        0.066 * p(0.724, 0.044) +
+        0.026 * p(0.81, 0.04);
+      h *= 1 - squash;
+      w *= 1 + 0.52 * squash;
+      tilt = 0.19 * sin(A + 0.4);
+    }
+    const base = 257 - rise,
+      L = tilt * 64;
+    glow(160, 259, 147 - rise * 0.55, 20, "#b94b2740");
+    glow(160, 257, 120, 10, "#db612d" + (rise > 0 ? "15" : "40"));
+    g.save();
+    g.translate(160, base);
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.bezierCurveTo(-w * 0.79, 0, -w * 1.09, -h * 0.046, -w * 0.98, -h * 0.427);
+    g.bezierCurveTo(-w * 0.89, -h * 0.76, L - w * 0.52, -h, L, -h);
+    g.bezierCurveTo(
+      L + w * 0.52,
+      -h,
+      w * 0.89,
+      -h * 0.76,
+      w * 0.98,
+      -h * 0.427,
+    );
+    g.bezierCurveTo(w * 1.09, -h * 0.046, w * 0.79, 0, 0, 0);
+    g.closePath();
+    g.fillStyle = grad(0, -h, 0, 0, "#ffe8db", "#ffceaf", "#ffbf98", "#ffad69");
+    g.fill();
+    g.clip();
+    glow(-w * 0.82, -h * 0.56, w * 1.45, h, "#ffecadcf");
+    glow(w * 0.8, -h * 0.46, w * 1.25, h, "#ffadc2ed");
+    glow(L - 35, -h * 0.89, 83, h * 0.29, "#fffbd5bf", -0.48);
+    glow(L - 51, -h * 0.85, 39, h * 0.065, "#ffffffba", -0.56);
+    glow(L + 54, -h * 0.803, 50, h * 0.22, "#fff3ffd0", 0.57);
+    glow(L + 53, -h * 0.82, 25, h * 0.057, "#ffffffaa", 0.59);
+    glow(0, -h * 0.12, w * 1.05, h * 0.33, "#ffe1bf9a");
+    g.restore();
+    g.save();
+    g.translate(
+      160 + shift + L * 0.65,
+      base - h * 0.528 - (look ? 8 * sin(A) ** 4 : 0),
+    );
+    g.rotate(tilt);
+    for (let i of [-1, 1]) {
+      glow(i * 49, 11, 20, 13, "#ff7e7e61");
+      blob(i * 49, 11, 9, 3.75, "#ff918ddd");
+      g.beginPath();
+      g.lineWidth = 7;
+      g.lineCap = "round";
+      g.strokeStyle = "#61342c";
+      let x = i * 19;
+      if (sleep) {
+        g.moveTo(x - 8, 1);
+        g.lineTo(x + 8, 1);
+      } else if (hop) {
+        g.moveTo(x - 8, 3);
+        g.quadraticCurveTo(x, -11, x + 8, 3);
+      } else {
+        g.lineWidth = 9;
+        g.moveTo(x, -6 * blink);
+        g.lineTo(x, 6 * blink + 0.01);
+      }
+      g.stroke();
+    }
+    g.restore();
+    for (let i of [-1, 1]) {
+      let x = 160 + i * (w * 0.435 + rise * 0.14),
+        y = base - 8 - (hop ? rise * 0.07 * i : 0);
+      glow(x, base, 36, 11, "#bc512861");
+      blob(
+        x,
+        y,
+        22,
+        16,
+        grad(x - 5, y - 16, x + 3, y + 16, "#fff3db", "#ffd6b0", "#ffba86"),
+        i * 0.14,
+      );
+      glow(x - 7, y - 9, 12, 5, "#ffffffa6", -0.45);
+    }
+    if (sleep)
+      for (let j = 0; j < 3; j++) {
+        let u = (t + j / 3) % 1;
+        g.save();
+        g.globalAlpha = sin(u * PI) ** 2;
+        g.translate(214 + 56 * u + 6 * sin(2 * PI * u), 155 - 95 * u);
+        g.rotate(-0.27);
+        g.font = "bold " + (18 + 18 * u) + "px sans-serif";
+        g.fillStyle = "#8b5449";
+        g.fillText("z", 0, 0);
+        g.restore();
+      }
+  }
+  const widget = document.getElementById("miu");
+  const trigger = widget.querySelector("#miu-trigger");
+  const panel = widget.querySelector("#miu-panel");
+  const canvas = trigger.querySelector("canvas");
+  const motion = widget.querySelector("#miu-motion");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = false,
+    hover = false,
+    lastActive = performance.now(),
+    hopStart = -Infinity,
+    frame = 0,
+    lastPaint = -Infinity;
+  try {
+    paused = localStorage.getItem("miuPaused") === "true";
+  } catch {}
+  function animate(now) {
+    if (now - lastPaint >= 32) {
+      const pose =
+        now - hopStart < 2000
+          ? "Hop"
+          : now - lastActive > 30000
+            ? "Sleep"
+            : hover || !panel.hidden
+              ? "Curious"
+              : "Idle";
+      draw(
+        canvas,
+        pose,
+        ((now - (pose === "Hop" ? hopStart : 0)) / 1000 / loops[pose]) % 1,
+      );
+      lastPaint = now;
+    }
+    frame = requestAnimationFrame(animate);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    motion.hidden = reduced.matches;
+    motion.textContent = paused ? "Resume motion" : "Pause motion";
+    draw(canvas, "Idle", 0);
+    if (!document.hidden && !paused && !reduced.matches)
+      frame = requestAnimationFrame(animate);
+  }
+  function show(open, focus = false) {
+    panel.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+    if (open) {
+      hopStart = performance.now();
+      panel.querySelector("a").focus({ preventScroll: true });
+    } else if (focus) trigger.focus({ preventScroll: true });
+  }
+  trigger.onclick = () => show(panel.hidden);
+  trigger.onpointerenter = (e) => {
+    hover = e.pointerType === "mouse";
+  };
+  trigger.onpointerleave = () => {
+    hover = false;
+  };
+  motion.onclick = () => {
+    paused = !paused;
+    try {
+      localStorage.setItem("miuPaused", String(paused));
+    } catch {}
+    sync();
+  };
+  widget.querySelector("#miu-close").onclick = () => show(false, true);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !panel.hidden) show(false, true);
+  });
+  document.addEventListener("click", (e) => {
+    if (!panel.hidden && (!widget.contains(e.target) || e.target.closest("a")))
+      show(false);
+  });
+  document.addEventListener("focusin", (e) => {
+    if (!panel.hidden && !widget.contains(e.target)) show(false);
+  });
+  for (const event of ["pointermove", "pointerdown", "keydown", "scroll"])
+    document.addEventListener(
+      event,
+      () => {
+        lastActive = performance.now();
+      },
+      { passive: true },
+    );
+  document.addEventListener("visibilitychange", sync);
+  reduced.addEventListener("change", sync);
+  sync();
+  widget.hidden = false;
+})();
+</script>
