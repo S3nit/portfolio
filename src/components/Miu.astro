@@ -2,17 +2,30 @@
 import { link } from "../utils";
 ---
 <div id="miu" hidden>
-  <button id="miu-trigger" type="button" aria-expanded="false" aria-controls="miu-panel" aria-label="Miu, portfolio guide" title="Ask Miu for directions">
+  <button id="miu-trigger" type="button" aria-expanded="false" aria-controls="miu-panel" aria-label="Chat with Miu" title="Chat with Miu">
     <canvas width="240" height="240" aria-hidden="true"></canvas>
   </button>
-  <div id="miu-panel" hidden>
-    <strong>Hi, I’m Miu!</strong>
-    <p>What would you like to explore?</p>
-    <a href={link("projects/")}>Explore projects <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10m-5-5 5 5-5 5"/></svg></span></a>
-    <a href={link("blog/")}>Read articles <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10m-5-5 5 5-5 5"/></svg></span></a>
-    <a href={link("about/")}>Meet Senithu <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10m-5-5 5 5-5 5"/></svg></span></a>
-    <div><button id="miu-motion" type="button">Pause motion</button>
-    <button id="miu-close" type="button">Close</button></div>
+  <div id="miu-panel" role="region" aria-label="Ask Miu" hidden>
+    <div class="miu-top">
+      <strong>Miu</strong>
+      <button type="button" id="miu-motion" aria-label="Pause motion" title="Pause motion"></button>
+      <button type="button" id="miu-close" aria-label="Close chat">×</button>
+    </div>
+    <div id="miu-line" aria-hidden="true"></div>
+    <span class="miu-sr" role="status"></span>
+    <div class="miu-choices">
+      <button type="button">Projects</button><button type="button">Skills</button><button type="button">Articles</button>
+      <a href={link("projects/")} hidden>All projects →</a>
+      <a href={link("about/")} hidden>About Senithu →</a>
+      <a href={link("blog/")} hidden>Read articles →</a>
+      <a href={link("projects/pico/")} hidden>Explore Pico →</a>
+      <a href={link("projects/perabots/")} hidden>Explore PeraBots →</a>
+      <a href={link("projects/line-robot/")} hidden>Line following robot →</a>
+    </div>
+    <form>
+      <input aria-label="Ask Miu a question" placeholder="Ask about Senithu…" maxlength="240" autocomplete="off" required />
+      <button type="submit" aria-label="Send question"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 15V3M3 9l6-6 6 6"/></svg></button>
+    </form>
   </div>
 </div>
 <style is:global>
@@ -40,42 +53,140 @@ body:has(#navigation.open) #miu {
 }
 #miu-panel {
   position: absolute;
-  bottom: 92%;
-  right: 10px;
-  width: min(284px, calc(100vw - 40px));
-  max-height: calc(100dvh - 204px);
+  bottom: 96%;
+  right: 14px;
+  width: min(344px, calc(100vw - 32px));
+  max-height: calc(100dvh - 200px);
   overflow: auto;
-  border: 1px solid var(--line);
+  color: var(--ink);
   background: var(--surface);
-  border-radius: 20px 20px 4px 20px;
-  box-shadow: 0 14px 44px #291d1517;
-  padding: 18px 20px 8px;
+  border: 1px solid var(--line);
+  border-radius: 22px 22px 5px 22px;
+  box-shadow:
+    0 12px 42px #23160b14,
+    0 2px 6px #28150806;
+  padding: 12px 16px 16px;
+  transform-origin: 90% 100%;
 }
-#miu-panel strong {
-  font-size: 20px;
-  letter-spacing: -0.04em;
+#miu-panel.pop {
+  animation: miu-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
-#miu-panel p {
-  font-size: 14px;
-  color: var(--muted);
-  margin: 2px 0 14px;
+@keyframes miu-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.73);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    transform: none;
+  }
 }
-#miu-panel a,
-#miu-panel div {
+#miu-panel :is(button, a) {
+  justify-content: center;
+  line-height: 1.2;
+}
+.miu-top,
+.miu-choices,
+#miu form {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  border-top: 1px solid var(--line);
+  gap: 6px;
 }
-#miu-panel button {
-  font-size: 13px;
-  min-height: 44px;
+.miu-top strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-right: auto;
+  font-size: 15px;
 }
-#miu-motion:not(:hover) {
+.miu-top strong::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 60% 60% 40% 40%;
+  background: linear-gradient(145deg, #ffdeae, #ff9684);
+}
+.miu-top button {
+  width: 32px;
+  height: 32px;
   color: var(--muted);
+  border-radius: 50%;
 }
-#miu :focus-visible {
+#miu-close {
+  font-size: 22px;
+}
+#miu-line {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+#miu-line.typing:after {
+  content: "";
+  width: 2px;
+  height: 1em;
+  background: var(--blue);
+  margin-left: 3px;
+}
+.miu-sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.miu-choices {
+  margin: 3px 0 16px;
+  min-height: 34px;
+}
+.miu-choices button,
+.miu-choices a {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 8px 11px;
+  font-size: 13px;
+}
+.miu-choices a {
+  color: var(--blue);
+}
+.miu-top button:hover,
+.miu-choices :is(button, a):hover {
+  background: var(--bg);
+  color: var(--blue);
+}
+#miu form {
+  background: var(--bg);
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+#miu form:focus-within {
+  border-color: var(--blue);
+}
+#miu form input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  padding-left: 7px;
+}
+#miu form button {
+  background: var(--ink);
+  color: var(--bg);
+  height: 34px;
+  width: 34px;
+  border-radius: 10px;
+}
+#miu :is(button, a):focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 1px;
 }
@@ -83,26 +194,55 @@ body:has(#navigation.open) #miu {
   #miu {
     right: 2px;
   }
-  #miu-panel {
-    right: 14px;
-  }
   body:has(#miu) footer.wrap {
     padding-bottom: 88px;
   }
 }
-@media (max-height: 460px) {
+@media (max-width: 374px) {
+  #miu-line {
+    font-size: 14px;
+  }
+  .miu-choices button {
+    padding: 8px;
+  }
+}
+@media (max-height: 470px) {
   #miu-panel {
-    right: 78px;
     bottom: 4px;
-    max-height: calc(100dvh - 96px);
-    width: min(260px, calc(100vw - 100px));
+    right: 14px;
+    max-height: calc(100dvh - 86px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #miu-panel.pop {
+    animation: none;
+  }
+}
+#miu-motion::before {
+  content: "";
+  width: 9px;
+  height: 11px;
+  border-inline: 3px solid currentColor;
+}
+#miu-motion[data-paused="true"]::before {
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-left: 10px solid currentColor;
+  transform: translateX(4px);
+}
+#miu {
+  bottom: max(4px, env(safe-area-inset-bottom), var(--miu-keyboard, 0px));
+}
+@media (max-width: 350px) {
+  #miu-line {
+    font-size: 13px;
   }
 }
 </style>
 <script is:inline>
 (() => {
-  const loops = { Idle: 4, Curious: 4, Hop: 2, Sleep: 6 };
-  function draw(c, name, t) {
+  function draw(c, t, sleep, look, hop) {
     const g = c.getContext("2d"),
       { sin, cos, PI, exp, abs, pow } = Math,
       A = 2 * PI * t;
@@ -131,45 +271,39 @@ body:has(#navigation.open) #miu {
       return f;
     }
     const p = (at, w) => exp(-pow(sin(PI * (t - at)) / (PI * w), 2));
-    let sleep = name == "Sleep",
-      hop = name == "Hop",
-      look = name == "Curious",
-      breath = sin(A * 2),
-      tilt = 0.04 * sin(A),
-      rise = 0,
-      h = 163 + 4 * breath,
-      w = 104 - 1.3 * breath,
-      shift = 0,
+    const breath = sin(2 * A),
       blink = 1 - p(0.23, 0.021) - p(0.81, 0.019);
-    if (look) {
-      shift = 18 * sin(A) ** 3;
-      tilt = 0.28 * sin(A - 0.22) ** 3;
-      h += 9 * sin(A) ** 4;
-      blink = 1 - p(0.49, 0.022);
-    }
-    if (sleep) {
-      h = 104 + 5 * breath;
-      w = 121 - 2 * breath;
-      tilt = 0.025 * cos(A * 2);
-    }
-    if (hop) {
-      let u = Math.max(0, Math.min(1, (t - 0.23) / 0.36));
-      rise = 74 * 4 * u * (1 - u);
-      let squash =
-        0.21 * p(0.16, 0.052) +
-        0.28 * p(0.637, 0.047) -
-        0.118 * p(0.27, 0.052) -
-        0.098 * p(0.55, 0.042) -
-        0.066 * p(0.724, 0.044) +
-        0.026 * p(0.81, 0.04);
-      h *= 1 - squash;
-      w *= 1 + 0.52 * squash;
-      tilt = 0.19 * sin(A + 0.4);
-    }
+    const u = Math.max(0, Math.min(1, (hop - 0.19) / 0.4)),
+      rise = 65 * 4 * u * (1 - u);
+    const pulse = (at, w) => exp(-pow((hop - at) / w, 2));
+    const squash =
+      0.18 * pulse(0.13, 0.05) +
+      0.23 * pulse(0.635, 0.05) -
+      0.1 * pulse(0.25, 0.05) -
+      0.075 * pulse(0.55, 0.04) -
+      0.052 * pulse(0.73, 0.045) +
+      0.022 * pulse(0.82, 0.04);
+    const happy = pulse(0.4, 0.26),
+      shift = look * 16 * sin(A) ** 3;
+    const tilt =
+      0.04 * sin(A) * (1 - sleep) +
+      0.025 * cos(A * 2) * sleep +
+      0.22 * look * sin(A - 0.22) ** 3 +
+      0.14 * happy * sin(hop * 2 * PI);
+    const h =
+      (163 + 4 * breath + look * 8 * sin(A) ** 4 - sleep * (59 - breath)) *
+      (1 - squash);
+    const w = (104 - 1.3 * breath + 17 * sleep) * (1 + 0.52 * squash);
     const base = 257 - rise,
       L = tilt * 64;
     glow(160, 259, 147 - rise * 0.55, 20, "#b94b2740");
-    glow(160, 257, 120, 10, "#db612d" + (rise > 0 ? "15" : "40"));
+    glow(
+      160,
+      257,
+      120,
+      10,
+      "#db612d" + Math.round(64 - (41 * rise) / 65).toString(16),
+    );
     g.save();
     g.translate(160, base);
     g.beginPath();
@@ -200,7 +334,7 @@ body:has(#navigation.open) #miu {
     g.save();
     g.translate(
       160 + shift + L * 0.65,
-      base - h * 0.528 - (look ? 8 * sin(A) ** 4 : 0),
+      base - h * 0.528 - look * 8 * sin(A) ** 4,
     );
     g.rotate(tilt);
     for (let i of [-1, 1]) {
@@ -211,23 +345,17 @@ body:has(#navigation.open) #miu {
       g.lineCap = "round";
       g.strokeStyle = "#61342c";
       let x = i * 19;
-      if (sleep) {
-        g.moveTo(x - 8, 1);
-        g.lineTo(x + 8, 1);
-      } else if (hop) {
-        g.moveTo(x - 8, 3);
-        g.quadraticCurveTo(x, -11, x + 8, 3);
-      } else {
-        g.lineWidth = 9;
-        g.moveTo(x, -6 * blink);
-        g.lineTo(x, 6 * blink + 0.01);
-      }
+      const span = 8 * (sleep + happy * (1 - sleep)),
+        half = 6 * blink * (1 - sleep) * (1 - happy);
+      g.lineWidth = 9 - span / 4;
+      g.moveTo(x - span, 3 * happy - half);
+      g.quadraticCurveTo(x, -11 * happy, x + span, 3 * happy + half + 0.01);
       g.stroke();
     }
     g.restore();
     for (let i of [-1, 1]) {
       let x = 160 + i * (w * 0.435 + rise * 0.14),
-        y = base - 8 - (hop ? rise * 0.07 * i : 0);
+        y = base - 8 - rise * 0.07 * i;
       glow(x, base, 36, 11, "#bc512861");
       blob(
         x,
@@ -239,11 +367,11 @@ body:has(#navigation.open) #miu {
       );
       glow(x - 7, y - 9, 12, 5, "#ffffffa6", -0.45);
     }
-    if (sleep)
+    if (sleep > 0.001)
       for (let j = 0; j < 3; j++) {
         let u = (t + j / 3) % 1;
         g.save();
-        g.globalAlpha = sin(u * PI) ** 2;
+        g.globalAlpha = sleep * sin(u * PI) ** 2;
         g.translate(214 + 56 * u + 6 * sin(2 * PI * u), 155 - 95 * u);
         g.rotate(-0.27);
         g.font = "bold " + (18 + 18 * u) + "px sans-serif";
@@ -253,62 +381,233 @@ body:has(#navigation.open) #miu {
       }
   }
   const widget = document.getElementById("miu");
-  const trigger = widget.querySelector("#miu-trigger");
-  const panel = widget.querySelector("#miu-panel");
-  const canvas = trigger.querySelector("canvas");
-  const motion = widget.querySelector("#miu-motion");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const trigger = widget.querySelector("#miu-trigger"),
+    panel = widget.querySelector("#miu-panel");
+  const canvas = trigger.querySelector("canvas"),
+    motion = widget.querySelector("#miu-motion");
+  const line = widget.querySelector("#miu-line"),
+    status = widget.querySelector("[role=status]");
+  const input = widget.querySelector("input"),
+    choices = widget.querySelector(".miu-choices");
+  const reduced = matchMedia("(prefers-reduced-motion:reduce)");
   let paused = false,
     hover = false,
     lastActive = performance.now(),
-    hopStart = -Infinity,
-    frame = 0,
-    lastPaint = -Infinity;
+    hopStart = -5000,
+    frame,
+    lastPaint = 0,
+    sleep = 0,
+    look = 0;
   try {
     paused = localStorage.getItem("miuPaused") === "true";
   } catch {}
+  const still = () => paused || reduced.matches;
   function animate(now) {
-    if (now - lastPaint >= 32) {
-      const pose =
-        now - hopStart < 2000
-          ? "Hop"
-          : now - lastActive > 30000
-            ? "Sleep"
-            : hover || !panel.hidden
-              ? "Curious"
-              : "Idle";
+    const dt = Math.min(70, now - lastPaint);
+    if (dt > 15) {
+      const resting = now - lastActive > 30000 && panel.hidden;
+      sleep +=
+        (Number(resting) - sleep) * (1 - Math.exp(-dt / (resting ? 300 : 115)));
+      look +=
+        (Number(!resting && (hover || !panel.hidden)) - look) *
+        (1 - Math.exp(-dt / 175));
       draw(
         canvas,
-        pose,
-        ((now - (pose === "Hop" ? hopStart : 0)) / 1000 / loops[pose]) % 1,
+        (now / 4400) % 1,
+        sleep,
+        look,
+        Math.min(2, Math.max(0, (now - hopStart) / 1350)),
       );
       lastPaint = now;
     }
     frame = requestAnimationFrame(animate);
   }
+  let timer,
+    lines = [],
+    index = 0;
+  function stop() {
+    clearTimeout(timer);
+    line.classList.remove("typing");
+    panel.classList.remove("pop");
+  }
+  function type() {
+    const target = lines[index];
+    line.classList.add("typing");
+    if (line.textContent.length < target.length) {
+      line.textContent = target.slice(0, line.textContent.length + 1);
+      timer = setTimeout(type, 42);
+    } else {
+      line.classList.remove("typing");
+      if (index + 1 < lines.length)
+        timer = setTimeout(() => {
+          index++;
+          erase();
+        }, 1850);
+    }
+  }
+  function erase() {
+    line.classList.add("typing");
+    if (line.textContent) {
+      line.textContent = line.textContent.slice(0, -1);
+      timer = setTimeout(erase, 20);
+    } else timer = setTimeout(type, 120);
+  }
+  function say(messages, route = -1) {
+    stop();
+    lines = messages;
+    index = 0;
+    status.textContent = messages.join(" ");
+    choices.querySelectorAll("a").forEach((a, i) => (a.hidden = i !== route));
+    choices
+      .querySelectorAll("button")
+      .forEach((b) => (b.hidden = route !== -1));
+    if (still()) line.textContent = messages[0];
+    else if (line.textContent) erase();
+    else type();
+  }
   function sync() {
     cancelAnimationFrame(frame);
     motion.hidden = reduced.matches;
-    motion.textContent = paused ? "Resume motion" : "Pause motion";
-    draw(canvas, "Idle", 0);
-    if (!document.hidden && !paused && !reduced.matches)
-      frame = requestAnimationFrame(animate);
+    motion.title = paused ? "Resume motion" : "Pause motion";
+    motion.setAttribute("aria-label", motion.title);
+    motion.dataset.paused = String(paused);
+    if (still()) {
+      stop();
+      line.textContent = lines[0] || "";
+      draw(canvas, 0, 0, 0, 2);
+    } else if (!document.hidden) frame = requestAnimationFrame(animate);
   }
+  function keyboard() {
+    const view = window.visualViewport;
+    if (!view) return;
+    const offset = panel.hidden
+      ? 0
+      : Math.max(0, innerHeight - view.height - view.offsetTop);
+    widget.style.setProperty("--miu-keyboard", offset + "px");
+    panel.style.maxHeight = Math.max(110, view.height - 100) + "px";
+  }
+  window.visualViewport?.addEventListener("resize", keyboard);
+  window.visualViewport?.addEventListener("scroll", keyboard);
   function show(open, focus = false) {
     panel.hidden = !open;
+    keyboard();
     trigger.setAttribute("aria-expanded", String(open));
+    stop();
+    line.textContent = "";
     if (open) {
-      hopStart = performance.now();
-      panel.querySelector("a").focus({ preventScroll: true });
-    } else if (focus) trigger.focus({ preventScroll: true });
+      if (performance.now() - hopStart > 1350)
+        hopStart = performance.now() + sleep * 240;
+      say([
+        "Hi, I’m Miu!",
+        "I’m Senithu’s little guide.",
+        "What would you like to know?",
+      ]);
+      if (!still()) panel.classList.add("pop");
+      else line.textContent = "Hi, I’m Miu! Ask me a question.";
+      if (matchMedia("(pointer:fine)").matches)
+        input.focus({ preventScroll: true });
+    } else {
+      lines = [];
+      status.textContent = "";
+      input.value = "";
+      if (focus) trigger.focus({ preventScroll: true });
+    }
   }
+  // One short thought at a time. Each optional route indexes the links in the panel.
+  const faq = [
+    [
+      /who (is|s) senithu|your (creator|owner)|who (made|created|built) (you|this)/,
+      "Senithu Sethmin made this site.",
+      1,
+    ],
+    [/what (can|do) you/, "I can help you find your way."],
+    [/favorite project|recommend a project/, "I’d start with Pico.", 3],
+    [/how many projects/, "There are three sample projects.", 0],
+    [/\b(pico|desktop pet|companion)\b/, "Pico is a desktop pet concept.", 3],
+    [
+      /\bpera\s*bots?|leaderboard/,
+      "PeraBots is a robotics event.",
+      "See the leaderboard concept.",
+      4,
+    ],
+    [/robot|line follow/, "See the line follower plan.", 5],
+    [/\b(github|source code|repo)\b/, "GitHub username: S3nit.", 1],
+    [
+      /contact|reach|email|social|linkedin|hire|message/,
+      "No email is listed here yet.",
+      1,
+    ],
+    [/resume|\bcv\b/, "There’s no CV here yet.", 1],
+    [
+      /based|lives?\b|where.*from|location|country/,
+      "Peradeniya, Sri Lanka.",
+      1,
+    ],
+    [/school|university|college|campus/, "University of Peradeniya.", 1],
+    [
+      /stud(y|ies)|degree|major|engineering|course/,
+      "Electrical & electronic eng.",
+      1,
+    ],
+    [
+      /skills?|tech stack|languages?|program|good at|technolog/,
+      "He works on embedded systems.",
+      "He also explores on-device AI.",
+      1,
+    ],
+    [
+      /hobb|interest|enjoy|design/,
+      "He loves graphic design.",
+      "Typography is a favorite.",
+      1,
+    ],
+    [/articles?|writ|blog|read|posts?/, "Try his piece on simplicity.", 2],
+    [
+      /projects?|work|built|portfolio|demo/,
+      "There are three sample projects.",
+      "Try Pico, a desktop pet concept.",
+      0,
+    ],
+    [/who.*(you|miu)|your name|what is miu/, "I’m Miu, your portfolio guide."],
+    [
+      /senithu|about|who.*(he|owner)|whose/,
+      "Meet Senithu Sethmin.",
+      "He’s an engineering student.",
+      1,
+    ],
+    [/thank/, "You’re welcome!"],
+    [/how are you/, "Peachy! Thanks for asking."],
+    [/help|what can|^hi\b|^hello\b|^hey\b/, "Ask about projects or studies."],
+  ];
+  function answer(q) {
+    const match = faq.find(([pattern]) =>
+      pattern.test(q.toLowerCase().replace(/[-_]/g, " ")),
+    );
+    if (!match) return say(["I’m not sure about that.", "Try a topic below."]);
+    const parts = match.slice(1);
+    const route = typeof parts.at(-1) === "number" ? parts.pop() : -1;
+    if (!still() && performance.now() - hopStart > 1350)
+      hopStart = performance.now();
+    say(parts, route);
+  }
+  panel.querySelector("form").onsubmit = (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = "";
+    answer(q);
+    input.focus({ preventScroll: true });
+  };
+  choices.querySelectorAll("button").forEach(
+    (b) =>
+      (b.onclick = () => {
+        answer(b.textContent);
+        input.focus({ preventScroll: true });
+      }),
+  );
   trigger.onclick = () => show(panel.hidden);
-  trigger.onpointerenter = (e) => {
-    hover = e.pointerType === "mouse";
-  };
-  trigger.onpointerleave = () => {
-    hover = false;
-  };
+  trigger.onpointerenter = (e) => (hover = e.pointerType === "mouse");
+  trigger.onpointerleave = () => (hover = false);
   motion.onclick = () => {
     paused = !paused;
     try {
