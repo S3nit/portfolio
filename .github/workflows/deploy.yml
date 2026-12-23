@@ -17,13 +17,42 @@ jobs:
       SITE_URL: ${{ vars.SITE_URL }}
     steps:
       - uses: actions/checkout@v7
+      - name: Prepare maintenance site
+        if: vars.MAINTENANCE_MODE == 'on'
+        shell: bash
+        run: |
+          set -eu
+          test -s maintenance.html
+          mkdir -p _maintenance
+          cp maintenance.html _maintenance/index.html
+          cp maintenance.html _maintenance/404.html
+          for route in about projects blog; do
+            mkdir -p "_maintenance/$route"
+            cp maintenance.html "_maintenance/$route/index.html"
+          done
+          shopt -s nullglob
+          for file in src/content/{projects,blog}/*.{md,mdx}; do
+            section=$(basename "$(dirname "$file")")
+            slug=$(basename "${file%.*}")
+            mkdir -p "_maintenance/$section/$slug"
+            cp maintenance.html "_maintenance/$section/$slug/index.html"
+          done
+      - name: Upload maintenance site
+        if: vars.MAINTENANCE_MODE == 'on'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _maintenance
       - uses: actions/setup-node@v6
+        if: vars.MAINTENANCE_MODE != 'on'
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+        if: vars.MAINTENANCE_MODE != 'on'
       - run: npm run check
+        if: vars.MAINTENANCE_MODE != 'on'
       - uses: withastro/action@v6
+        if: vars.MAINTENANCE_MODE != 'on'
         with:
           node-version: 24
   deploy:
@@ -36,3 +65,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
