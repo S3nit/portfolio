@@ -65,3 +65,26 @@ gallery:
 ```
 
 Leave `repo` out when no source repository is available.
+
+## Project image slideshow
+
+To replace the single image after a project's summary with a swipeable slideshow, add this unique `projectCarousel` YAML block to the existing front matter in any project `.md` file. The order of `slides` determines the order shown, starting with the first image.
+
+```yaml
+projectCarousel:
+  interval: 5000
+  autoplay: true
+  slides:
+    - image: images/planty.webp
+      alt: PLANTY prototype
+      caption: Original prototype
+      fit: contain
+    - image: images/planty-temperature-humidity.png
+      caption: Temperature and humidity results
+      fit: contain
+```
+
+- Upload local image files into `public/images/` (or another folder under `public/`). Reference paths relative to `public/`, like `images/my-project/photo.webp`. Direct HTTPS image URLs are also supported; use the image file URL, not a webpage or private sharing URL. The remote host must allow embedding.
+- Each slide needs an `image`. `alt` describes the image to screen readers; `caption` is optional visible text. `fit: contain` (default) keeps the whole image visible; `fit: cover` fills the frame and may crop the edges.
+- `interval` is in milliseconds (2000–60000, default 5000). Set `autoplay: false` to start paused. The gallery loops forward and backward, with touch swipes, mouse dragging, arrows, dots and keyboard navigation. Autoplay pauses on hover, keyboard focus, off-screen and hidden tabs, and starts paused for reduced-motion visitors.
+- One slide shows a single image without slideshow controls. Omit the entire block to keep the existing `cover` behavior. `thumbnail`, `cover` and the below-content `gallery` remain separate features.

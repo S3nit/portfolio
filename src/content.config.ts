@@ -26,6 +26,16 @@ export const collections = {
       cover: z.string(),
       thumbnail: z.string().optional(),
       coverFit: z.enum(["cover", "contain"]).default("cover"),
+      projectCarousel: z.object({
+        interval: z.number().int().min(2000).max(60000).default(5000),
+        autoplay: z.boolean().default(true),
+        slides: z.array(z.object({
+          image: z.string().trim().min(1).refine(value => /^https:\/\/[^\s]+$/i.test(value) || /^\/?[\w-][^:\\\\]*$/.test(value), "Use a public-relative image path or a direct HTTPS image URL"),
+          alt: z.string().optional(),
+          caption: z.string().optional(),
+          fit: z.enum(["contain", "cover"]).default("contain"),
+        })).min(1),
+      }).optional(),
       status: z.string(),
       period: z.string().trim().min(1).optional(),
       repo: z.url().optional(),

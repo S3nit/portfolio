@@ -1,0 +1,243 @@
+---
+import { ChevronLeft, ChevronRight, Pause, Play } from "@lucide/astro";
+import { link } from "../utils";
+
+interface Slide {
+  image: string;
+  alt?: string;
+  caption?: string;
+  fit: "contain" | "cover";
+}
+interface Props {
+  slides: Slide[];
+  interval: number;
+  autoplay: boolean;
+  title: string;
+}
+const { slides, interval, autoplay, title } = Astro.props;
+const multiple = slides.length > 1;
+const sources = multiple
+  ? [{ slide: slides[slides.length - 1], clone: true }, ...slides.map(slide => ({slide, clone: false})), { slide: slides[0], clone: true }]
+  : [{ slide: slides[0], clone: false }];
+const source = (image: string) => /^https:\/\//i.test(image) ? image : link(image);
+---
+
+<div class="project-carousel" role="group" aria-roledescription="carousel" aria-label={title + " images"} data-project-carousel data-interval={interval} data-autoplay={autoplay} data-count={slides.length}>
+  <div class="carousel-frame">
+    <div class="carousel-viewport" tabindex={multiple ? 0 : undefined} aria-label={multiple ? "Swipe or use left and right arrow keys to browse images" : undefined}>
+      {sources.map(({slide, clone}, i) => (
+        <figure class="carousel-slide" data-clone={clone ? "" : undefined} hidden={clone} aria-hidden={clone ? "true" : undefined}
+          data-caption={slide.caption || ""} role={clone ? undefined : "group"} aria-roledescription={clone ? undefined : "slide"}
+          aria-label={clone ? undefined : `${multiple ? i : 1} of ${slides.length}`}>
+          <img src={source(slide.image)} alt={clone ? "" : slide.alt || slide.caption || title}
+            data-fit={slide.fit} width="720" height="468" decoding="async" draggable="false"
+            loading={(!multiple || i === 1) ? "eager" : "lazy"} />
+        </figure>
+      ))}
+    </div>
+    {multiple && (
+      <>
+        <button class="carousel-arrow prev" type="button" aria-label="Previous image" data-step="-1" hidden><ChevronLeft /></button>
+        <button class="carousel-arrow next" type="button" aria-label="Next image" data-step="1" hidden><ChevronRight /></button>
+      </>
+    )}
+  </div>
+  <div class="carousel-meta">
+    <p class="carousel-caption" data-caption-output hidden={!slides[0].caption}>{slides[0].caption}</p>
+    {multiple && (
+      <div class="carousel-controls" hidden>
+        <div class="carousel-dots" aria-label="Choose image">
+          {slides.map((_,i) => <button type="button" data-index={i} aria-label={`Show image ${i+1} of ${slides.length}`} aria-current={i===0 ? "true" : undefined}><span></span></button>)}
+        </div>
+        <span class="carousel-count" data-count-output>1 / {slides.length}</span>
+        <button class="carousel-play" type="button" data-play aria-label="Pause autoplay" title="Pause autoplay"><Pause /><Play /></button>
+      </div>
+    )}
+  </div>
+</div>
+
+<script>
+  const carousels = document.querySelectorAll<HTMLElement>("[data-project-carousel]");
+  carousels.forEach(root => {
+    const count = Number(root.dataset.count);
+    if (count < 2) return;
+    const viewport = root.querySelector<HTMLElement>(".carousel-viewport")!;
+    const slides = Array.from(root.querySelectorAll<HTMLElement>(".carousel-slide:not([data-clone])"));
+    const clones = root.querySelectorAll<HTMLElement>("[data-clone]");
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-index]"));
+    const caption = root.querySelector<HTMLElement>("[data-caption-output]")!;
+    const counter = root.querySelector<HTMLElement>("[data-count-output]")!;
+    const play = root.querySelector<HTMLButtonElement>("[data-play]")!;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let active = 0, timer = 0, settleTimer = 0, visible = !("IntersectionObserver" in window);
+    let hovered = false, focused = false, touching = false, playing = root.dataset.autoplay === "true" && !reduce.matches;
+    let drag: { id: number; startX: number; startLeft: number; page: number; moved: boolean } | null = null;
+    const interval = Number(root.dataset.interval);
+    const page = () => Math.round(viewport.scrollLeft / Math.max(1, viewport.clientWidth));
+    const normalized = (physical: number) => ((physical - 1) % count + count) % count;
+    const stop = () => window.clearTimeout(timer);
+    const canPlay = () => playing && visible && !hovered && !focused && !touching && !drag && !document.hidden;
+    const schedule = () => {
+      stop();
+      if (canPlay()) timer = window.setTimeout(() => step(1), interval);
+    };
+    const show = (i: number) => {
+      active = i;
+      const text = slides[i].dataset.caption || "";
+      caption.textContent = text;
+      caption.hidden = !text;
+      counter.textContent = (i + 1) + " / " + count;
+      dots.forEach((dot,j) => j === i ? dot.setAttribute("aria-current","true") : dot.removeAttribute("aria-current"));
+      slides.forEach((slide,j) => slide.setAttribute("aria-hidden", String(j !== i)));
+    };
+    const toPage = (i: number, instant = false) => {
+      stop();
+      viewport.scrollTo({left: i * viewport.clientWidth, behavior: instant || reduce.matches ? "auto" : "smooth"});
+    };
+    const settle = () => {
+      if (drag || touching) return;
+      const p = page();
+      if (p === 0 || p === count + 1) toPage(normalized(p) + 1, true);
+      show(normalized(p));
+      schedule();
+    };
+    const step = (direction: number) => {
+      const p = page();
+      const target = p + direction;
+      toPage(Math.max(0, Math.min(count + 1, target)));
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(settle, 160);
+    };
+    const syncPlay = () => {
+      root.dataset.playing = String(playing);
+      play.setAttribute("aria-label", playing ? "Pause autoplay" : "Start autoplay");
+      play.title = playing ? "Pause autoplay" : "Start autoplay";
+    };
+
+    clones.forEach(slide => slide.hidden = false);
+    root.dataset.ready = "";
+    root.querySelectorAll<HTMLElement>(".carousel-arrow, .carousel-controls").forEach(el => el.hidden = false);
+    toPage(1, true);
+    show(0);
+    syncPlay();
+
+    viewport.addEventListener("scroll", () => {
+      stop();
+      show(normalized(page()));
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(settle, 160);
+    }, { passive: true });
+    root.querySelectorAll<HTMLButtonElement>("[data-step]").forEach(button => button.addEventListener("click", () => step(Number(button.dataset.step))));
+    dots.forEach((dot, i) => dot.addEventListener("click", () => {
+      toPage(i + 1);
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(settle, 160);
+    }));
+    play.addEventListener("click", () => { playing = !playing; syncPlay(); schedule(); });
+    root.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") { hovered = true; stop(); } });
+    root.addEventListener("pointerleave", event => { if (event.pointerType === "mouse") { hovered = false; schedule(); } });
+    root.addEventListener("focusin", event => { focused = event.target instanceof HTMLElement && event.target.matches(":focus-visible"); if (focused) stop(); });
+    root.addEventListener("focusout", event => {
+      if (!root.contains(event.relatedTarget as Node | null)) { focused = false; schedule(); }
+    });
+    viewport.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        step(event.key === "ArrowRight" ? 1 : -1);
+      }
+    });
+    viewport.addEventListener("pointerdown", event => {
+      if (event.pointerType !== "mouse") { touching = true; stop(); return; }
+      if (event.button !== 0) return;
+      stop();
+      drag = {id: event.pointerId, startX: event.clientX, startLeft: viewport.scrollLeft, page: page(), moved: false};
+      viewport.setPointerCapture(event.pointerId);
+    });
+    viewport.addEventListener("pointermove", event => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.startX;
+      if (!drag.moved && Math.abs(dx) < 5) return;
+      drag.moved = true;
+      viewport.classList.add("dragging");
+      viewport.scrollLeft = drag.startLeft - dx;
+    });
+    function finish(event: PointerEvent, cancelled = false) {
+      touching = false;
+      if (!drag || drag.id !== event.pointerId) { window.clearTimeout(settleTimer); settleTimer = window.setTimeout(settle, 180); return; }
+      const current = drag;
+      drag = null;
+      viewport.classList.remove("dragging");
+      const dx = event.clientX - current.startX;
+      const target = !cancelled && Math.abs(dx) > Math.min(70, viewport.clientWidth * .18)
+        ? current.page + (dx < 0 ? 1 : -1) : current.page;
+      toPage(Math.max(0, Math.min(count + 1, target)));
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(settle, 160);
+    }
+    viewport.addEventListener("pointerup", e => finish(e));
+    viewport.addEventListener("pointercancel", e => finish(e, true));
+    viewport.addEventListener("lostpointercapture", e => { if (drag) finish(e, true); });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(entries => {
+        visible = entries[0].intersectionRatio >= .25;
+        schedule();
+      }, { threshold: 0.25 }).observe(root);
+    }
+    if ("ResizeObserver" in window) {
+      let width = viewport.clientWidth;
+      new ResizeObserver(() => {
+        if (width === viewport.clientWidth) return;
+        width = viewport.clientWidth;
+        toPage(active + 1, true);
+        schedule();
+      }).observe(viewport);
+    }
+    reduce.addEventListener("change", () => { if (reduce.matches) { playing = false; syncPlay(); stop(); } });
+    document.addEventListener("visibilitychange", schedule);
+    schedule();
+  });
+</script>
+
+<style>
+  .project-carousel { margin: 32px 0; min-width: 0; }
+  .carousel-frame { position: relative; overflow: hidden; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+  .carousel-viewport {
+    display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x pan-y;
+    aspect-ratio: 720 / 468;
+  }
+  .carousel-viewport::-webkit-scrollbar { display: none; }
+  .carousel-viewport:focus-visible { outline-offset: -3px; }
+  .carousel-slide { flex: 0 0 100%; min-width: 0; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; }
+  .carousel-slide img { display:block; width:100%; height:100%; object-fit:contain; user-select:none; -webkit-user-drag:none; }
+  .carousel-slide img[data-fit="cover"] { object-fit:cover; }
+  .carousel-arrow {
+    position:absolute; top:50%; transform:translateY(-50%); z-index:1;
+    display:grid; place-items:center; width:36px;height:36px;border:1px solid var(--line);border-radius:50%;
+    background:var(--bg);color:var(--ink);box-shadow:0 2px 12px #0002;
+  }
+  .carousel-arrow:active { transform:translateY(-50%) scale(.94); }
+  .carousel-arrow:hover { color:var(--blue); }
+  .carousel-arrow.prev { left:12px; }
+  .carousel-arrow.next { right:12px; }
+  .carousel-meta { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; margin-top:8px; }
+  .carousel-caption { font-size:12px; line-height:1.5; margin:0; color:var(--muted); flex:1; overflow-wrap:anywhere; }
+  .carousel-controls { margin-left:auto; display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .carousel-dots { display:flex; flex-wrap:wrap; gap:0; justify-content:center; }
+  .carousel-dots button { display:grid; place-items:center; width:20px; height:30px; }
+  .carousel-dots button span { width:7px; height:7px; border-radius:100px; background:var(--muted); opacity:.4; transition:width .2s, opacity .2s, background .2s; }
+  .carousel-dots button[aria-current="true"] span { width:13px; opacity:1; background:var(--blue); }
+  .carousel-count { font-size:11px; font-variant-numeric:tabular-nums; color:var(--muted); white-space:nowrap; }
+  .carousel-play { width:30px;height:30px;border-radius:50%;border:1px solid var(--line);justify-content:center; }
+  .carousel-play :global(svg) { width:13px; height:13px; }
+  [data-playing="true"] .carousel-play :global(svg:last-child), [data-playing="false"] .carousel-play :global(svg:first-child) { display:none; }
+  @media (pointer:fine) { [data-ready] .carousel-viewport { cursor:grab; } [data-ready] .carousel-viewport.dragging { cursor:grabbing;scroll-snap-type:none; } }
+  @media (max-width:500px) {
+    .carousel-meta { flex-wrap:wrap;gap:2px; }
+    .carousel-caption { flex-basis:100%; }
+    .carousel-controls { margin-inline:auto; }
+    .carousel-arrow { width:32px;height:32px; }
+    .carousel-arrow.prev { left:7px; } .carousel-arrow.next { right:7px; }
+  }
+  @media(prefers-reduced-motion:reduce) { .carousel-dots button span { transition:none; } }
+</style>

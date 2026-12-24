@@ -4,6 +4,7 @@ import { render } from "astro:content";
 import Base from "./Base.astro";
 import Entries from "../components/Entries.astro";
 import Documents from "../components/Documents.astro";
+import ProjectCarousel from "../components/ProjectCarousel.astro";
 import Workflow from "../components/Workflow.astro";
 import Discussion from "../components/Discussion.astro";
 import { link, date, path, minutes, type Entry } from "../utils";
@@ -47,14 +48,11 @@ const related = items
     <p class="intro">{d.summary}</p>
     {project && (
       <>
-        <img
-          width="720"
-          height="468"
-          class="banner"
-          data-fit={project.coverFit}
-          src={link(project.cover)}
-          alt={d.title}
-        />
+        {project.projectCarousel ? (
+          <ProjectCarousel {...project.projectCarousel} title={d.title} />
+        ) : (
+          <img width="720" height="468" class="banner" data-fit={project.coverFit} src={link(project.cover)} alt={d.title} />
+        )}
         <div class="actions">
           {project.repo && <a class="repo-action" href={project.repo} target="_blank" rel="noopener noreferrer"><GitBranch /> View Repository <ArrowUpRight /></a>}
           {project.live && <a href={project.live}>Live demo ↗</a>}

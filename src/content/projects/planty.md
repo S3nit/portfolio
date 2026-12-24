@@ -46,13 +46,20 @@ workflow:
 pdfs:
   - title: "CO1010 — Team A17 project report"
     file: documents/planty-report.pdf
-gallery:
-  - image: images/planty-temperature-humidity.png
-    caption: Temperature and relative humidity trends — original report figure.
-  - image: images/planty-moisture.png
-    caption: Soil hydration and evaporation patterns — original report figure.
-  - image: images/planty-forecast.png
-    caption: Soil moisture depletion and linear-regression forecast — original report figure.
+projectCarousel:
+  interval: 5000
+  autoplay: true
+  slides:
+    - image: images/planty.webp
+      alt: PLANTY prototype with a plant, sensor probes and touchscreen
+      caption: Original PLANTY prototype
+      fit: contain
+    - image: images/planty-temperature-humidity.png
+      caption: Temperature and relative humidity trends — original report figure
+    - image: images/planty-moisture.png
+      caption: Soil hydration and evaporation patterns — original report figure
+    - image: images/planty-forecast.png
+      caption: Soil moisture depletion and linear-regression forecast — original report figure
 ---
 ## Project overview
 
@@ -76,4 +83,4 @@ A linear-regression model extrapolates the soil-moisture drying trend toward a s
 
 The project combined hardware integration, sensor validation, data logging, visualization and predictive modelling. AI-assisted development helped with software optimization and plotting, while biological assumptions and wilting thresholds required manual review.
 
-The original report and its figures are included below. The source repository contains firmware, the Python dashboard and data-analysis scripts.
+The original report is included below, and its figures can be viewed in the image slideshow above. The source repository contains firmware, the Python dashboard and data-analysis scripts.
