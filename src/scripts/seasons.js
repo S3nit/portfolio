@@ -11,6 +11,7 @@ function installSeason(hero, miu) {
   layer.style.cssText = "position:absolute;bottom:0;right:0;pointer-events:none;height:154px;max-width:100%";
   const ctx = layer.getContext("2d");
   if (!ctx) return;
+  const nav = document.getElementById("navigation");
   const face = miu.querySelector("canvas");
   let scene, year, width, origin, visible = false, frame, last, elapsed = 0, act = 0;
   const height = 154;
@@ -41,13 +42,14 @@ function installSeason(hero, miu) {
     }
     sync();
   }
-  let yearHeight;
+  let yearHeight, miuWidth;
   function measure() {
     width = hero.clientWidth;
     const links = hero.querySelector(".hero-links");
     const room = links ? hero.getBoundingClientRect().bottom - links.getBoundingClientRect().bottom : 128;
     yearHeight = Math.min(104, (width-124)/3.3, Math.max(32,room-13));
-    origin = width - miu.offsetWidth/2;
+    miuWidth = miu.offsetWidth;
+    origin = width - miuWidth/2;
     const scale = Math.min(devicePixelRatio || 1, 2);
     layer.width = Math.round(width*scale);
     layer.height = Math.round(height*scale);
@@ -84,13 +86,14 @@ function installSeason(hero, miu) {
     elapsed += dt;
     const dark = document.documentElement.dataset.theme === "dark";
     const home = miu.hasAttribute("data-at-start");
-    const playing = home && miu.getAttribute("aria-expanded") === "false";
+    const menuOpen = nav?.classList.contains("open");
+    const playing = home && !menuOpen && miu.getAttribute("aria-expanded") === "false";
     // Leave the completed sculpture on the bar if Miu is carried away.
     // Only an uninterrupted show goes on to collapse and rebuild it.
     const holding = act>=capTime && act<collapseTime;
     if (!home) {
       if (!holding) act = 0;
-    } else if (playing || act>=capTime) {
+    } else if (!menuOpen && (playing || act>=capTime)) {
       act = (act+(holding ? seconds : dt))%cycle;
     }
     ctx.clearRect(0,0,width,height);
@@ -263,7 +266,11 @@ function installSeason(hero, miu) {
     const wiggle=sin(t*8)*trim;
     if (home) {
       const nap = t>=capTime+4 && t<collapseTime-.8;
-      pose(center-(92+shift+wiggle*2)*scale,cover,!nap,nap);
+      // Scoot up beside the snowman, then step back as it falls.
+      const snuggle = phase(capTime+1,1.8)-phase(collapseTime-.75,1.35);
+      const distance = (92+shift+wiggle*2)*scale;
+      const beside = miuWidth*.40+17*scale+5;
+      pose(center-distance+(92*scale-beside)*snuggle,cover,!nap,nap);
     }
     if (playing && t>=capTime && t-dt<capTime) cheer();
     ctx.save();

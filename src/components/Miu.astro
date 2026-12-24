@@ -41,10 +41,11 @@ import { link } from "../utils";
   pointer-events: none;
 }
 #miu [hidden],
-#miu[hidden],
-body:has(#navigation.open) #miu {
+#miu[hidden] {
   display: none;
 }
+/* Keep Miu measurable and on his bar while the sticky menu covers the page. */
+body:has(#navigation.open) #miu { z-index: 9 !important; }
 #miu-trigger {
   display: block;
   width: clamp(62px, 6vw, 76px);
@@ -92,22 +93,8 @@ body:has(#navigation.open) #miu {
 }
 #miu-panel.hello form { display: none; }
 #miu-panel.hello .miu-speech { padding: 2px; min-height: 26px; }
-#miu-panel.pop {
-  animation: miu-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes miu-pop {
-  0% {
-    opacity: 0;
-    transform: translateY(14px) scale(0.73);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.03);
-  }
-  100% {
-    transform: none;
-  }
-}
+#miu-panel[inert] { pointer-events: none; overflow: hidden; }
+#miu-panel.resizing { overflow: hidden; }
 #miu-panel :is(button, a) {
   justify-content: center;
   line-height: 1.2;
@@ -220,11 +207,6 @@ body:has(#navigation.open) #miu {
   #miu input:placeholder-shown { touch-action: pan-y pinch-zoom; }
   #miu form input {
     font-size: 16px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #miu-panel.pop {
-    animation: none;
   }
 }
 #miu-trigger,
@@ -564,7 +546,9 @@ body:has(#navigation.open) #miu {
     input.placeholder = askingName
       ? "Your first name"
       : prompts[hint % prompts.length];
-    panel.dataset.hint = input.placeholder;
+    // Keep the current width through backspacing, including a new suggestion.
+    if (still() || !sizer.textContent) panel.dataset.hint = input.placeholder;
+    else if (!erasing && !panel.inert) fitPhrase(sizer.textContent);
     widget.querySelector("kbd").hidden = askingName;
     if (!still() && !askingName && !input.value && !panel.hidden)
       hintTimer = setTimeout(() => {
@@ -746,13 +730,34 @@ body:has(#navigation.open) #miu {
     lines = [],
     index = 0;
   function stop() {
+    erasing = false;
     clearTimeout(timer);
     line.classList.remove("typing");
-    panel.classList.remove("pop");
+  }
+  let resizing, popping, erasing = false;
+  function fitPhrase(target) {
+    // Measure once per phrase. Resize while the previous line is empty.
+    const from = {width:panel.offsetWidth+"px",height:panel.offsetHeight+"px"};
+    resizing?.cancel();
+    panel.classList.remove("resizing");
+    panel.dataset.hint = input.placeholder;
+    sizer.textContent = target;
+    const to = {width:panel.offsetWidth+"px",height:panel.offsetHeight+"px"};
+    if (still() || !lines.length || (from.width===to.width && from.height===to.height)) return;
+    panel.classList.add("resizing");
+    resizing = panel.animate([from,to], {duration:260,easing:"cubic-bezier(.22,.8,.3,1)"});
+    resizing.onfinish = () => panel.classList.remove("resizing");
   }
   function type() {
+    erasing = false;
     const target = lines[index];
-    if (!line.textContent) sizer.textContent = target;
+    if (!line.textContent && !still()) {
+      if (sizer.textContent) {
+        fitPhrase(target);
+        line.animate([{opacity:0,transform:"translateY(3px)"},{opacity:1,transform:"none"}],
+          {duration:190,easing:"ease-out"});
+      } else sizer.textContent = target;
+    }
     line.classList.add("typing");
     if (line.textContent.length < target.length) {
       line.textContent = target.slice(0, line.textContent.length + 1);
@@ -769,11 +774,12 @@ body:has(#navigation.open) #miu {
     }
   }
   function erase() {
+    erasing = true;
     line.classList.add("typing");
     if (line.textContent) {
       line.textContent = line.textContent.slice(0, -1);
-      timer = setTimeout(erase, line.textContent.length > 45 ? 6 : 16);
-    } else timer = setTimeout(type, 120);
+      timer = setTimeout(erase, 8 + 14*Math.exp(-line.textContent.length/6));
+    } else timer = setTimeout(type, 85);
   }
   function say(messages, route = -1) {
     stop();
@@ -1058,7 +1064,7 @@ body:has(#navigation.open) #miu {
       blockClick = false;
       return;
     }
-    show(panel.hidden || welcoming);
+    show(panel.hidden || panel.inert || welcoming);
   };
   trigger.addEventListener("keydown", (e) => {
     if (!e.key.startsWith("Arrow") || drag) return;
@@ -1089,17 +1095,51 @@ body:has(#navigation.open) #miu {
   });
   trigger.addEventListener("blur", letGo);
   let welcoming = false, welcomeTimer;
+  function pop(open) {
+    const current = getComputedStyle(panel);
+    const start = {opacity:current.opacity, transform:current.transform};
+    const small = {opacity:0, transform:"scale(.8)"};
+    const full = {opacity:1, transform:"scale(1)"};
+    const interrupted = popping?.playState==="running";
+    popping?.cancel();
+    function finish() {
+      if (!open) {
+        panel.hidden = true;
+        panel.inert = false;
+        panel.classList.remove("hello");
+        sizer.textContent = line.textContent = input.value = "";
+      }
+      popping = null;
+    }
+    if (still()) return finish();
+    const frames = open
+      ? [interrupted ? start : small, {opacity:1,transform:"scale(1.022)",offset:.72},full]
+      : [start,small];
+    const motion = popping = panel.animate(frames, {
+      duration:open ? 320 : 195,
+      easing:open ? "cubic-bezier(.2,.68,.31,1)" : "cubic-bezier(.45,0,.72,.48)",
+      fill:"both"
+    });
+    motion.onfinish = () => {
+      if (popping!==motion) return;
+      motion.cancel();
+      finish();
+    };
+  }
   function show(open, focus = false, automatic = false) {
+    if (!open && (panel.hidden || panel.inert)) return;
     clearTimeout(welcomeTimer);
     welcoming = open && automatic;
-    panel.classList.toggle("hello", welcoming);
-    if (open) save("miuWelcomed", "1");
-    panel.hidden = !open;
-    schedule();
     trigger.setAttribute("aria-expanded", String(open));
     stop();
-    line.textContent = "";
     if (open) {
+      resizing?.cancel();
+      panel.classList.remove("resizing");
+      panel.classList.toggle("hello", welcoming);
+      save("miuWelcomed", "1");
+      panel.inert = panel.hidden = false;
+      line.textContent = sizer.textContent = "";
+      schedule();
       measure();
       if (!turning && performance.now() - hopStart > 1350)
         hopStart = performance.now() + sleep * 240;
@@ -1110,15 +1150,17 @@ body:has(#navigation.open) #miu {
         save("miuVisits", String(visits), true);
         welcomeTimer = setTimeout(() => show(false), messages.length > 1 ? 7500 : 4900);
       } else greet();
-      if (!still()) panel.classList.add("pop");
+      place();
+      pop(true);
       if (!automatic && matchMedia("(pointer:fine)").matches)
         input.focus({ preventScroll: true });
     } else {
       clearTimeout(hintTimer);
       lines = [];
       status.textContent = "";
-      input.value = "";
+      panel.inert = true;
       if (focus) trigger.focus({ preventScroll: true });
+      pop(false);
     }
   }
   const summaries = {
@@ -1267,7 +1309,7 @@ body:has(#navigation.open) #miu {
       observer.disconnect();
       welcomeTimer = setTimeout(() => {
         const r = trigger.getBoundingClientRect();
-        if (document.hidden || !initial || drag || held || !panel.hidden ||
+        if (document.hidden || document.querySelector("#navigation.open") || !initial || drag || held || !panel.hidden ||
             document.activeElement !== document.body || r.bottom < 60 || r.top > innerHeight - 40) return;
         show(true, false, true);
       }, 850);
