@@ -60,7 +60,6 @@ const related = items
         </div>
       </>
     )}
-    {project?.workflow && <Workflow flow={project.workflow} />}
     {toc.length >= 3 && (
       <aside>
         <small>On this page</small>
@@ -69,6 +68,7 @@ const related = items
         ))}
       </aside>
     )}
+    {project?.workflow && <Workflow flow={project.workflow} />}
     <div class="prose">
       <Content />
     </div>
