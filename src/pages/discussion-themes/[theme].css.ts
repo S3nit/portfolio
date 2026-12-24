@@ -24,7 +24,7 @@ main {
   --color-border-muted: var(--line);
 }
 main .gsc-main {
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  display:flex; flex-flow:row wrap; align-items:center; justify-content:space-between;
   gap:12px; font: 400 14px/1.55 system-ui,sans-serif; letter-spacing:-.015em;
 }
 main .gsc-comments {display:contents}
@@ -32,7 +32,10 @@ main .gsc-comments > :not(.gsc-header) {flex:1 0 100%;min-width:0;margin-top:0}
 main .gsc-header, main .gsc-reactions {
   display:flex; flex-flow:row wrap; align-items:center; gap:8px; margin:0; padding:0; width:auto;
 }
-main .gsc-header {order:-1}
+main .gsc-header {order:-1;flex-wrap:wrap}
+main .gsc-reactions {flex:0 1 auto;margin-inline-start:auto}
+main .gsc-left-header {white-space:normal}
+main .gsc-right-header .btn {font-size:12px;border-radius:99px;padding:5px 10px}
 main .gsc-reactions > div {margin:0;flex:auto}
 main .gsc-main h4,main .gsc-main h4 a {font-size:13px;font-weight:500;color:var(--muted);text-decoration:none}
 main .gsc-comment-box {
@@ -45,7 +48,7 @@ main .gsc-comment-box-textarea-extras,main .gsc-comment-box-preview {
 }
 main .gsc-comment-box:focus-within {border-color:${colors[0]}}
 main .gsc-comment-box-tabs button {border-radius:12px;border-color:transparent;font-size:13px}
-main .gsc-comment-box-bottom {padding:8px;align-items:center}
+main .gsc-comment-box-bottom {padding:8px;align-items:center;margin:0}
 main .gsc-comment-box-buttons .btn-primary {
   display:inline-flex; align-items:center; justify-content:center; min-height:38px;
   background:var(--ink);color:var(--paper);border:0;border-radius:99px;
