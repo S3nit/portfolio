@@ -10,11 +10,11 @@ const title = blog ? "Blogs and Articles" : "Projects";
 ---
 
 <Base title={title}>
-  <hr class="archive-divider" aria-hidden="true" />
   <h1>
     {title}
     <b>.</b>
   </h1>
+  <hr class="archive-divider" aria-hidden="true" />
   {featured && (
     <a class="feature" href={path(featured)}>
       <small>
@@ -83,11 +83,9 @@ const title = blog ? "Blogs and Articles" : "Projects";
     border-top: 1px solid var(--line);
     margin: 0 0 clamp(24px, 3vw, 40px);
   }
+  /* Leave a landing area below wrapped titles on narrow screens. */
   @media (max-width: 760px) {
-    .archive-divider {
-      /* Leave room for Miu below the sticky navigation. */
-      margin-top: 20px;
-    }
+    h1:has(+ .archive-divider) { margin-bottom: 60px; }
   }
 </style>
 <script>
