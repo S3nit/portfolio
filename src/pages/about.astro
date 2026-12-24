@@ -1,4 +1,5 @@
 ---
+import { peradeniya, eees, comsoc } from "../data/organizationLogos";
 import Base from "../layouts/Base.astro";
 import { profile as p } from "../data/profile";
 import { link } from "../utils";
@@ -11,6 +12,10 @@ const linkedIn = p.social.LinkedIn || "https://www.linkedin.com/in/senithu-sethm
 const github = p.social.GitHub || "https://github.com/S3nit";
 const email = p.email || "wmsenithusethmin@gmail.com";
 const [first, ...rest] = p.name.split(" ");
+const marks = new Map([
+  ["Electrical and Electronic Engineering Society (EEES), University of Peradeniya", eees],
+  ["IEEE ComSoc Student Chapter, University of Peradeniya", comsoc],
+]);
 const groups = new Map<string, typeof p.experience>();
 for (const role of p.experience) {
   const organization = role.organization;
@@ -65,9 +70,12 @@ for (const role of p.experience) {
     </div>
     <section class="record">
       <h2>Education</h2>
-      <div>
-        <h3>{p.school}</h3>
-        <p>Undergraduate in {p.degree}</p>
+      <div class="affiliation">
+        <img class="emblem" src={peradeniya} alt="" width="76" height="68" />
+        <div>
+          <h3>{p.school}</h3>
+          <p>Undergraduate in {p.degree}</p>
+        </div>
       </div>
     </section>
     {groups.size > 0 && (
@@ -77,10 +85,19 @@ for (const role of p.experience) {
           {Array.from(groups, ([organization, roles]) => {
             const suffix = ", " + p.school;
             const atSchool = organization.endsWith(suffix);
+            const mark = marks.get(organization);
             return (
               <div class="organization">
-                <h3>{atSchool ? organization.slice(0, -suffix.length) : organization}</h3>
-                {atSchool && <p>{p.school}</p>}
+                <div class="affiliation">
+                  {mark && (
+                    <img class="emblem" class:list={{ reversed: mark === eees, wide: mark === comsoc }}
+                      src={mark} alt="" width="76" height="68" />
+                  )}
+                  <div>
+                    <h3>{atSchool ? organization.slice(0, -suffix.length) : organization}</h3>
+                    {atSchool && <p>{p.school}</p>}
+                  </div>
+                </div>
                 <ol>
                   {roles.map(role => (
                     <li>
@@ -174,7 +191,23 @@ for (const role of p.experience) {
   .record h3 { margin: 0 0 5px; font-size: 17px; line-height: 1.35; text-wrap: pretty; }
   .record p { font-size: 15px; }
   .organization + .organization { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 26px; }
-  .organization ol { margin-top: 14px; }
+  .affiliation { display: flex; align-items: center; gap: 18px; }
+  .emblem {
+    width: 76px; height: 68px; flex: none; object-fit: contain;
+    background: white; padding: 7px; border-radius: 11px;
+    border: 1px solid var(--line);
+  }
+  .emblem.reversed { background: #172946; padding: 9px; }
+  .emblem.wide { padding: 5px; }
+  .organization ol { margin-top: 16px; }
+  @media (min-width: 761px) {
+    .affiliation:has(.emblem) + ol { margin-left: 94px; }
+  }
+  @media (max-width: 540px) {
+    .affiliation { gap: 12px; align-items: flex-start; }
+    .emblem { width: 60px; height: 56px; padding: 5px; }
+    .emblem.wide { padding: 3px; }
+  }
   .role { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; justify-content: space-between; }
   .role strong { font-weight: 500; }
   .role span { font: 400 12px/1.6 "Geist Mono", monospace; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--muted); }
