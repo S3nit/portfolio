@@ -133,6 +133,8 @@ main .gsc-timeline:not(.hidden) {
 #__next .gsc-comment-reactions, #__next .gsc-comment-replies-count {margin:0;align-items:center;gap:5px}
 #__next .gsc-comment-replies-count {color:var(--muted);font-size:11px}
 #__next .gsc-comment-footer button, #__next .gsc-reply-footer button {font-size:12px}
+/* GitHub app-issued tokens cannot upvote discussion comments. Keep supported reactions. */
+#__next .gsc-upvote-button {display:none !important}
 #__next .gsc-comment > div:has(.gsc-replies) > :is(.gsc-comment-content,.gsc-comment-footer)::before {
   content:""; position:absolute; inset-inline-start:calc(var(--thread-spine) - var(--thread-indent)); top:0; bottom:0;
   border-inline-start:1.5px solid var(--line); pointer-events:none;

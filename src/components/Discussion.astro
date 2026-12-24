@@ -121,7 +121,7 @@ const github = "https://github.com/" + g.repo + "/discussions";
     };
     const theme = () => {
       const mode = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-      return new URL(box.dataset.styles + topic + "-" + mode + (expanded ? "" : "-compact") + ".css?v=6", location.origin).href;
+      return new URL(box.dataset.styles + topic + "-" + mode + (expanded ? "" : "-compact") + ".css?v=7", location.origin).href;
     };
     const applyTheme = () => host.querySelector("iframe")?.contentWindow?.postMessage(
       { giscus: { setConfig: { theme: theme() } } }, origin
