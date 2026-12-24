@@ -1,4 +1,5 @@
 ---
+import { profile } from "../data/profile";
 import { link } from "../utils";
 ---
 <div id="miu" hidden>
@@ -15,6 +16,13 @@ import { link } from "../utils";
       <a href={link("projects/pico/")} hidden>Explore Pico →</a>
       <a href={link("projects/perabots/")} hidden>Explore PeraBots →</a>
       <a href={link("projects/line-robot/")} hidden>Line following robot →</a>
+      <a href={link("blog/small-models/")} hidden>Small models</a>
+      <a href={link("blog/following-a-line/")} hidden>Robot control</a>
+      <a href={link("blog/simplicity/")} hidden>Simplicity</a>
+      <a href={link("")} hidden>Home</a>
+      <a href={profile.social.GitHub || "https://github.com/S3nit"} hidden>GitHub</a>
+      <a href={profile.social.LinkedIn || "https://www.linkedin.com/in/senithu-sethmin-warnakulasooriya-099327351/"} hidden>LinkedIn</a>
+      <a href={"mailto:" + (profile.email || "wmsenithusethmin@gmail.com")} hidden>Email</a>
     </div>
     <form>
       <input aria-label="Ask Miu a question" aria-describedby="miu-help" placeholder="Show me projects" maxlength="240" autocomplete="off" required />
@@ -404,16 +412,120 @@ body:has(#navigation.open) #miu {
   let askingName = false,
     hintTimer,
     hint = 0;
-  const prompts = [
-    "Show me projects",
-    "Who is Senithu?",
-    "What is Pico?",
-    "Show me articles",
-    "What are his skills?",
-    "My name is ",
-  ];
+  // Use the same clock for the hero, page greetings and chat replies.
+  const preview = new URLSearchParams(location.search).get("season");
+  function season() {
+    const now = new Date(), month = now.getMonth()+1, day = now.getDate();
+    const holiday = ["christmas","new-year","off"].includes(preview) ? preview
+      : month === 12 && day < 31 ? "christmas"
+      : month === 12 || (month === 1 && day <= 3) ? "new-year" : "off";
+    const year = String(now.getFullYear() + Number(month === 12));
+    if (trigger.dataset.holiday !== holiday || trigger.dataset.celebrationYear !== year) {
+      trigger.dataset.holiday = holiday;
+      trigger.dataset.celebrationYear = year;
+      trigger.dispatchEvent(new Event("miu-season"));
+    }
+    return holiday;
+  }
+  season();
+  setInterval(season,60000);
+  document.addEventListener("visibilitychange",season);
+  window.addEventListener("pageshow",season);
+
+  const desktop = matchMedia("(min-width: 761px)");
+  const home = !!document.querySelector("main .hero .aurora");
+  const paths = [...choices.querySelectorAll("a")].map(a=>a.href);
+  const page = location.pathname.replace(/\/+$/,"").split("/").slice(-2);
+  const slug = page.at(-1);
+  const project = page[0] === "projects" && !!document.getElementById("discussion");
+  const story = page[0] === "blog";
+  const heading = document.querySelector("main h1")?.textContent.trim();
+  // Each page has its own opening lines, Tab hints and next step.
+  const guides = {
+    home: [
+      ["Want to see what Senithu builds?", "Try dragging me to another bar.", "Pick a project to explore."],
+      ["Show me projects","Who is Senithu?","What is Pico?"],
+      ["Start with the projects.",0],
+    ],
+    projects: [
+      ["A robot or a desktop pet?", "Ask me about any project.", "Got an idea? Open a project."],
+      ["Recommend a project","PeraBots","Line robot"],
+      ["Try Pico, the desktop pet.",3],
+    ],
+    about: [
+      ["Curious about his studies?", "Ask about his IEEE work.", "Want his contact links?"],
+      ["His skills","IEEE experience","Email"],
+      ["See his skills and tools.","#skill-list"],
+    ],
+    blog: [
+      ["In a reading mood?", "AI, robotics or design?", "Want a short read?"],
+      ["AI article","Robotics article","Design article"],
+      ["Read about small AI models.",6],
+    ],
+    pico: [
+      ["Pico lives on the desktop.", "Pico and I are different pets!", "What should Pico learn next?"],
+      ["What is Pico?","Ideas","Local AI"],
+      ["Read about small AI models.",6],
+    ],
+    perabots: [
+      ["Meet the PeraBots scoreboard.", "Curious how the scores go live?", "Have a leaderboard idea?"],
+      ["Leaderboard","Tech stack","Share an idea"],
+      ["Explore the line follower.",5],
+    ],
+    "line-robot": [
+      ["How does a robot steer?", "Ask me about line sensors.", "Curious about the turns?"],
+      ["Sensors","Steering","Robotics article"],
+      ["Read how line tracking works.",7],
+    ],
+    "small-models": [
+      ["Can a tiny model feel personal?", "This one’s about small AI.", "Want to meet Pico next?"],
+      ["Summary","What is Pico?","More articles"],
+      ["Meet Pico, the desktop pet.",3],
+    ],
+    "following-a-line": [
+      ["Spot the line. Then steer!", "This one’s about robot control.", "Want to see the robot project?"],
+      ["Summary","Line robot","More articles"],
+      ["See the line follower project.",5],
+    ],
+    simplicity: [
+      ["What would you leave out?", "This one’s about simpler design.", "One less button, maybe?"],
+      ["Summary","Design","More articles"],
+      ["Find another article.",2],
+    ],
+  };
+  const key = home ? "home" : slug;
+  const guide = Object.hasOwn(guides,key) ? guides[key] : guides[story ? "blog" : project ? "projects" : "home"];
+  const prompts = [...guide[1], "Where am I?", "Contact", "My name is "];
+  if (project) prompts.push("Discussion","Report a bug");
+  const lastPicks = new Map();
+  function pick(options) {
+    const key = options[0];
+    const old = lastPicks.get(key);
+    const n = old === undefined ? Math.floor(Math.random()*options.length)
+      : (old+1+Math.floor(Math.random()*(options.length-1)))%options.length;
+    lastPicks.set(key,n);
+    return options[n];
+  }
+  function welcome(first) {
+    const name = visitor ? ", "+visitor : "";
+    if (first && !visitor) return ["Hi, I’m Miu!", "I will guide you through this page."];
+    const local = guide[0][visits%guide[0].length];
+    const holiday = season();
+    const seasonal = holiday === "christmas"
+      ? ["Merry Christmas"+name+"!", "Happy holidays"+name+"!", "Snow day"+name+"!"]
+      : holiday === "new-year"
+      ? ["Happy New Year"+name+"!", "Cheers to "+trigger.dataset.celebrationYear+name+"!", "New year, new ideas"+name+"!"]
+      : [];
+    if (seasonal.length && visits%2 === 1) return [seasonal[Math.floor(visits/2)%3],local];
+    if (interest && !visitor && visits%4===2) return ["Still into "+interest+"?"];
+    if (visitor) return [["Hi again","Welcome back","Hey"][visits%3]+name+"!",local];
+    return [local];
+  }
   function suggest() {
     clearTimeout(hintTimer);
+    const current = season();
+    prompts.length = project ? 8 : 6;
+    if (current !== "off") prompts.push(current === "christmas" ? "Xmas" : "HNY");
     prompts[5] = visitor ? "I like " : "My name is ";
     input.placeholder = askingName
       ? "Your first name"
@@ -446,21 +558,10 @@ body:has(#navigation.open) #miu {
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
   function greet() {
-    const name = visitor ? ", " + visitor : "";
-    const greetings = [
-      "Welcome back" + name + "!",
-      "Hi again" + name + "!",
-      "Good to see you" + name + "!",
-      "Ready to explore" + name + "?",
-    ];
-    if (interest && !visitor) greetings[2] = "Still into " + interest + "?";
-    const intro = ["Hi, I’m Miu!", "I will guide you through this page."];
-    hint = visits % prompts.length;
+    hint = visits % 3;
     askingName = false;
     suggest();
-    if (visitor && !visits) say(["Hi, " + visitor + "!"]);
-    else if (visits === 0) say(still() ? [intro[0]] : intro);
-    else say([greetings[(visits - 1) % greetings.length]]);
+    say(welcome(visits===0));
     visits++;
     save("miuVisits", String(visits), true);
   }
@@ -506,7 +607,7 @@ body:has(#navigation.open) #miu {
       say(["Done!"]);
       return true;
     }
-    const waiting = askingName;
+    const waiting = askingName && !/^(?:yo|sup|hru|gh|li|proj|prj|abt|ty|thx|uni|xmas|hny|gm|gn|cv|exp|ai|dm|pb|lfr|ee|eee|uop|email|contact|blog|home|help|skills|miu|next|about|pico|summary|ideas|bugs|merry christmas|happy new year)[.!?]*$/i.test(text);
     askingName = false;
     if (/^(forget (me|my name)|clear my name|reset chat)[.!]?$/i.test(text)) {
       visitor = "";
@@ -548,7 +649,7 @@ body:has(#navigation.open) #miu {
   }
   function animate(now) {
     const dt = Math.min(70, now - lastPaint);
-    if (dt > 15) {
+    if (dt >= 1000/120 - .5) {
       const resting = now - lastActive > 30000 && panel.hidden;
       sleep +=
         (Number(resting) - sleep) * (1 - Math.exp(-dt / (resting ? 300 : 115)));
@@ -580,7 +681,7 @@ body:has(#navigation.open) #miu {
     line.classList.add("typing");
     if (line.textContent.length < target.length) {
       line.textContent = target.slice(0, line.textContent.length + 1);
-      timer = setTimeout(type, target.length > 65 ? 16 : 36);
+      timer = setTimeout(type, target.length > 45 ? 22 : 30);
     } else {
       line.classList.remove("typing");
       if (index + 1 === lines.length && destination)
@@ -605,9 +706,9 @@ body:has(#navigation.open) #miu {
     index = 0;
     status.textContent = messages.join(" ");
     line.removeAttribute("href");
-    destination = choices.querySelectorAll("a")[route]?.getAttribute("href");
+    destination = typeof route === "string" ? route : paths[route];
     if (still() && destination) line.setAttribute("href", destination);
-    if (still()) line.textContent = messages[0];
+    if (still()) line.textContent = messages.join(" ");
     else if (line.textContent) erase();
     else type();
   }
@@ -615,7 +716,7 @@ body:has(#navigation.open) #miu {
     cancelAnimationFrame(frame);
     if (still()) {
       stop();
-      line.textContent = lines[0] || "";
+      line.textContent = lines.join(" ");
       draw(canvas, 0, 0, 0, 2);
     } else if (!document.hidden) frame = requestAnimationFrame(animate);
   }
@@ -650,20 +751,22 @@ body:has(#navigation.open) #miu {
     widget.style.zIndex = anchored ? "9" : "11";
     const leftEdge = x - size / 2 + (anchored ? window.scrollX : 0);
     const topEdge = y - size * 0.83 + (anchored ? window.scrollY : 0);
-    widget.style.transform = "translate3d(" + leftEdge + "px," + topEdge + "px,0)";
+    // Placement must survive the global reduced-motion transform reset.
+    widget.style.translate = leftEdge + "px " + topEdge + "px";
     if (panel.hidden) return;
+    const lift = home && initial && desktop.matches ? 16 : 0;
     const w = panel.offsetWidth,
       h = panel.offsetHeight;
     if (panel.classList.contains("hello") && x - size / 2 - w >= viewLeft + 10) {
       panel.style.left = -w + "px";
-      panel.style.top = size * .54 - h / 2 + "px";
+      panel.style.top = size * .54 - h / 2 - lift + "px";
       panel.style.transformOrigin = "100% 50%";
       return;
     }
     const left = clamp(x - w + size * 0.28, viewLeft + 8, viewRight - w - 8);
     const above = y - size * 0.83 - h > topLimit - size * 0.83 + 6;
     panel.style.left = left - x + size / 2 + "px";
-    panel.style.top = (above ? -h - 2 : size * 0.93) + "px";
+    panel.style.top = (above ? -h - 2 - lift : size * 0.93) + "px";
     panel.style.transformOrigin =
       clamp(x - left, 12, w - 12) + "px " + (above ? "100%" : "0%");
   }
@@ -900,14 +1003,11 @@ body:has(#navigation.open) #miu {
       if (performance.now() - hopStart > 1350)
         hopStart = performance.now() + sleep * 240;
       if (welcoming) {
-        const hello = visitor
-          ? ["Welcome back, ", "Hi again, ", "Good to see you, "][visits % 3] + visitor + "!"
-          : ["Hi, I’m Miu!", "Hey, Miu here!", "Hello, I’m Miu!"][visits % 3];
-        const intro = !visitor && !visits && !still();
-        say(intro ? [hello, "I’ll show you around."] : [hello]);
+        const messages = welcome(!visitor && !visits);
+        say(messages);
         visits++;
         save("miuVisits", String(visits), true);
-        welcomeTimer = setTimeout(() => show(false), intro ? 7100 : 4900);
+        welcomeTimer = setTimeout(() => show(false), messages.length > 1 ? 7500 : 4900);
       } else greet();
       if (!still()) panel.classList.add("pop");
       if (!automatic && matchMedia("(pointer:fine)").matches)
@@ -920,88 +1020,101 @@ body:has(#navigation.open) #miu {
       if (focus) trigger.focus({ preventScroll: true });
     }
   }
-  // One short thought at a time. Each optional route indexes the links in the panel.
-  const faq = [
-    [
-      /who (is|s) senithu|your (creator|owner)|who (made|created|built) (you|this)/,
-      "Senithu Sethmin made this site.",
-      1,
-    ],
-    [/what (can|do) you/, "I can help you find your way."],
-    [/favorite project|recommend a project/, "I’d start with Pico.", 3],
-    [/how many projects/, "There are three sample projects.", 0],
-    [/\b(pico|desktop pet|companion)\b/, "Pico is a desktop pet concept.", 3],
-    [
-      /\bpera\s*bots?|leaderboard/,
-      "PeraBots is a robotics event.",
-      "See the leaderboard concept.",
-      4,
-    ],
-    [/robot|line follow/, "See the line follower plan.", 5],
-    [/\b(github|source code|repo)\b/, "GitHub username: S3nit.", 1],
-    [
-      /contact|reach|email|social|linkedin|hire|message/,
-      "No email is listed here yet.",
-      1,
-    ],
-    [/resume|\bcv\b/, "There’s no CV here yet.", 1],
-    [
-      /based|lives?\b|where.*from|location|country/,
-      "Peradeniya, Sri Lanka.",
-      1,
-    ],
-    [/school|university|college|campus/, "University of Peradeniya.", 1],
-    [
-      /stud(y|ies)|degree|major|engineering|course/,
-      "Electrical & electronic eng.",
-      1,
-    ],
-    [
-      /skills?|tech stack|languages?|program|good at|technolog/,
-      "He works on embedded systems.",
-      "He also explores on-device AI.",
-      1,
-    ],
-    [
-      /hobb|interest|enjoy|design/,
-      "He loves graphic design.",
-      "Typography is a favorite.",
-      1,
-    ],
-    [/articles?|writ|blog|read|posts?/, "Try his piece on simplicity.", 2],
-    [
-      /projects?|work|built|portfolio|demo/,
-      "There are three sample projects.",
-      "Try Pico, a desktop pet concept.",
-      0,
-    ],
-    [
-      /who.*(you|miu)|your name|what is miu/,
-      "I will guide you through this page.",
-    ],
-    [
-      /senithu|about|who.*(he|owner)|whose/,
-      "Meet Senithu Sethmin.",
-      "He’s an engineering student.",
-      1,
-    ],
-    [/thank/, "You’re welcome!"],
-    [/how are you/, "Peachy! Thanks for asking."],
-    [/help|what can|^hi\b|^hello\b|^hey\b/, "Ask about projects or studies."],
-  ];
+  const summaries = {
+    pico: "Pico is a desktop pet that could run AI locally.",
+    perabots: "A live scoreboard for line-following races.",
+    "line-robot": "Sensors guide the robot along a line.",
+    "small-models": "A well-timed pause can make a small AI feel more personal.",
+    "following-a-line": "Sensing a line is only step one. The robot still has to steer.",
+    simplicity: "Before removing a button, ask what the user would lose.",
+  };
   function answer(q) {
-    if (visitor && /^(hi|hey|hello)[!. ]*$/i.test(q))
-      return say(["Hey, " + visitor + "!"]);
-    const match = faq.find(([pattern]) =>
-      pattern.test(q.toLowerCase().replace(/[-_]/g, " ")),
-    );
-    if (!match)
-      return say(["I’m not sure about that.", "Ask about Pico or his skills."]);
-    const parts = match.slice(1);
-    const route = typeof parts.at(-1) === "number" ? parts.pop() : -1;
-    if (!still() && performance.now() - hopStart > 1350)
-      hopStart = performance.now();
-    say(parts, route);
+    const text = q.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim()
+      .replace(/^(?:hey miu |miu |pls |plz |please )/, "")
+      .replace(/ (?:pls|plz|please)$/, "")
+      .replace(/^(?:im|i am) (?:looking for|interested in) /,"");
+    const name = visitor ? ", "+visitor : "";
+    const holiday = season();
+    const year = trigger.dataset.celebrationYear;
+    const reply = (options,route) => say([pick(options)],route);
+    const next = () => say([guide[2][0]],guide[2][1]);
+    if (!still() && performance.now()-hopStart>1350) hopStart=performance.now();
+    if (/^(?:merry (?:xmas|christmas)|happy christmas)$/.test(text))
+      return reply(["Merry Christmas"+name+"!", "Happy holidays"+name+"!"]);
+    if (/^(?:hny|happy new year)$/.test(text))
+      return reply(["Happy New Year"+name+"!", "Here’s to a great year"+name+"!"]);
+    if (/\b(snowman|snow|santa)\b/.test(text) && holiday==="christmas")
+      return reply(["I roll the biggest snowball first.", "I saved my peachiest hat for the snowman."],home ? -1 : 9);
+    if (/\b(merry christmas|merry xmas|xmas|christmas|snowman|snow|santa)\b/.test(text))
+      return reply(holiday==="christmas" ? ["Merry Christmas"+name+"!", "I made a snowman. The hat was tricky!", "My snowman needs a name."] : ["My snowman visits in December.", "Christmas means snow on my home bar!"],home ? -1 : 9);
+    if (/\b(hny|new year|new years|ny|fireworks)\b/.test(text))
+      return reply(holiday==="new-year" ? ["Happy New Year"+name+"!", "Here’s to "+year+"!", "Make a wish before the next burst!"] : ["Fireworks start on December 31.", "My New Year show runs through January 3."],home ? -1 : 9);
+    if (/\b(season|holiday|holidays|celebrate|festive)\b/.test(text))
+      return reply(holiday==="christmas" ? ["I’m building a snowman for Christmas!", "It’s snowing on the home page."] : holiday==="new-year" ? ["Happy New Year"+name+"!", "The home page has fireworks!"] : ["My holiday shows start in December.", "Snow in December, then fireworks!"],home ? -1 : 9);
+    if (/^(hi+|hey+|hello+|yo|sup|hiya|gm|gn|good morning|good evening|good night)( miu)?$/.test(text)) {
+      if (/^(gn|good night)/.test(text)) return reply(["Sleep well"+name+"!", "Night"+name+"!"]);
+      const options=["Hey"+name+"!", "Hi there"+name+"!", "Good to see you"+name+"!"];
+      if (holiday!=="off") options.push((holiday==="christmas"?"Happy holidays":"Happy New Year")+name+"!");
+      return say([pick(options),pick(guide[0])]);
+    }
+    if (/\b(thx|ty|tysm|thanks?|thank you|tnx)\b/.test(text)) return reply(["Anytime"+name+"!", "Happy to help!", "You’re welcome"+name+"!"]);
+    if (/^(bye|cya|ttyl|goodbye)/.test(text)) return reply(["See you soon"+name+"!", "Catch you later!"]);
+    if (/^(hru|wyd|how (are|r) (you|u)|whats up)/.test(text))
+      return reply(holiday==="christmas" ? ["Keeping my snowman company.", "Counting snowflakes!"] : holiday==="new-year" ? ["Watching fireworks!", "Making a wish for "+year+"."] : ["Peachy! How about you?", "Just balancing on this bar."]);
+    if (/^(where am i|here|this page|what is this page|where r we|current page|where am i now|where are we)$/.test(text))
+      return say([home ? "You’re on Senithu’s home page." : heading || "Senithu’s portfolio",pick(guide[0])]);
+    if (/^(help|menu|tips|what can (u|you) do|what do (u|you) do|commands)$/.test(text) || q==="?")
+      return say(["Try “"+guide[1][0]+"” or “"+guide[1][1]+"”." ]);
+    if (/^(next|more|suggest|recommend|what next|whats next|what should i (read|see) next)$/.test(text)) return next();
+    if (/\b(summary|summarize|tldr|tl dr|about this|this project|this article|explain this)\b/.test(text))
+      return say([summaries[slug] || pick(guide[0])]);
+    if (/\b(ideas?|bugs?|issues?|comments?|reply|replies|discussions?|feedback)\b/.test(text)) {
+      if (!project) return say(["Open a project and choose a discussion topic."],0);
+      const key=/bugs?|issues?/.test(text)?"bugs":/ideas?/.test(text)?"ideas":"general";
+      return say([key==="bugs"?"Report a bug here.":key==="ideas"?"Share your idea here.":"Join this project’s discussion."],"?topic="+key+"#discussion");
+    }
+    if (/\b(github|gh|repo|source code)\b/.test(text)) return reply(["Find Senithu on GitHub.", "Open S3nit’s GitHub profile."],10);
+    if (/\b(linkedin|linked in|li)\b/.test(text)) return reply(["Connect on LinkedIn.", "Here’s Senithu’s LinkedIn."],11);
+    if (/\b(contact|reach|e ?mail|mail|hire|dm|msg|message)\b/.test(text))
+      return say([paths[12].slice(7)],12);
+    if (/\b(socials?|links)\b/.test(text)) return say(["His social links are in About Me."],1);
+    if (/\b(cv|resume)\b/.test(text)) return say(["You can ask Senithu for his CV by email."],12);
+    if (/\bcomsoc\b/.test(text)) return say(["See his IEEE ComSoc role in Experience."],1);
+    if (/\b(ieee|ias|exp|experience|orgs|organizations)\b/.test(text))
+      return reply(["He’s on the IEEE IAS marketing team.", "See his IEEE roles in Experience."],1);
+    if (/\b(uni|uop|school|university|college|campus|edu|education|where does he study)\b/.test(text)) return reply(["University of Peradeniya.", "He studies at Peradeniya."],1);
+    if (/\b(ee|eee|degree|study|studies|studying|major|engineering|course)\b/.test(text))
+      return say(["Electrical and electronic engineering."],1);
+    if (/\b(location|country|based|where is he from)\b/.test(text)) return say(["Peradeniya, Sri Lanka."],1);
+    if (/\b(skills?|tech|stack|tools|languages?|programming|technologies)\b/.test(text)) {
+      if (project && !/his|senithu/.test(text)) return say([{pico:"Python and local AI.",perabots:"Node.js, SQLite and JavaScript.","line-robot":"C++ and embedded systems."}[slug] || heading]);
+      return reply(["Explore his embedded systems skills.", "See his skills and tools."],paths[1]+"#skill-list");
+    }
+    if (/\b(home|homepage)\b/.test(text)) return say(["Back to the home page."],9);
+    if (/^(?:what is|whats|tell me about) (?:this|it)$/.test(text)) return say([summaries[slug] || pick(guide[0])]);
+    if (/\b(articles?|blogs?|posts?|read|writing|art|blogs and articles)\b/.test(text) || /small models|simplicity|local ai/.test(text)) {
+      if (/robot|line/.test(text)) return say(["Teaching a robot to follow a line."],7);
+      if (/simplicity|design/.test(text)) return say(["Read about simpler interfaces."],8);
+      if (/ai|models/.test(text)) return say(["Can small language models feel personal?"],6);
+      return reply(["Browse the articles.", "Here’s Senithu’s writing."],2);
+    }
+    if (/\b(pico|desktop pet|companion)\b/.test(text)) return reply(["Pico is a desktop pet concept.", "Meet Pico, a tiny desktop companion."],3);
+    if (/\b(pera ?bots?|pb|leaderboard|scoreboard)\b/.test(text)) return reply(["PeraBots tracks live race scores.", "Explore the PeraBots leaderboard."],4);
+    if (/\b(robot[s]?|robotics|line follow\w*|lfr|sensors?|steering)\b/.test(text))
+      return reply(["Sensors help this robot follow a line.", "Explore how the robot steers."],5);
+    if (/\b(ai|llm|ml)\b/.test(text)) return say(["Read about small language models."],6);
+    if (/\b(design|hobbies|interests?)\b/.test(text)) return reply(["Senithu enjoys graphic design.", "He’s interested in typography."],1);
+    if (/favorite project|recommend a project/.test(text)) return say(["Try Pico, the desktop pet."],3);
+    if (/how many projects/.test(text)) return say(["Three sample projects so far."],0);
+    if (/who (made|built|created) (you|u|this)/.test(text)) return say(["Senithu Sethmin created me."],1);
+    if (/^(?:what did he build|what has he built|what did senithu build|built)$/.test(text)) return say(["See what Senithu’s working on."],0);
+    if (/\b(projects?|proj[s]?|prj[s]?|work|portfolio|demos?)\b/.test(text))
+      return reply(["Browse Senithu’s projects.", "Explore Pico, PeraBots and the robot."],0);
+    if (/who (are|r) (you|u)|who is miu|your name|ur name|^miu$|^wru$|what is miu/.test(text))
+      return reply(["I’m Miu. I’ll guide you around!", "I’m Miu, Senithu’s little site companion."]);
+    if (/\b(senithu|about|abt|bio|owner|creator|ssw|who is he)\b/.test(text))
+      return reply(["Meet Senithu Sethmin.", "He’s an engineering student at Peradeniya."],1);
+    return reply(["Try “"+guide[1][0]+"”.", "I’m not sure. Try “"+guide[1][1]+"”.", "Type help for ideas."]);
   }
   panel.querySelector("form").onsubmit = (e) => {
     e.preventDefault();
@@ -1062,3 +1175,4 @@ body:has(#navigation.open) #miu {
   }
 })();
 </script>
+

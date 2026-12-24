@@ -5,7 +5,6 @@ const miu = document.querySelector("#miu-trigger");
 if (hero && miu) installSeason(hero, miu);
 
 function installSeason(hero, miu) {
-  const preview = new URLSearchParams(location.search).get("season");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const layer = document.createElement("canvas");
   layer.setAttribute("aria-hidden", "true");
@@ -20,13 +19,8 @@ function installSeason(hero, miu) {
   }));
 
   function calendar() {
-    const date = new Date();
-    const month = date.getMonth()+1, day = date.getDate();
-    const next = preview === "christmas" || preview === "new-year" || preview === "off"
-      ? preview
-      : month === 12 && day < 31 ? "christmas"
-      : (month === 12 || (month === 1 && day <= 3)) ? "new-year" : "off";
-    year = date.getFullYear() + Number(month === 12);
+    const next = miu.dataset.holiday || "off";
+    year = miu.dataset.celebrationYear;
     if (scene !== next) {
       scene = next;
       act = elapsed = 0;
@@ -71,10 +65,10 @@ function installSeason(hero, miu) {
     }
     frame = requestAnimationFrame(tick);
   }
+  let lean = 0;
   function tick(now) {
     frame = requestAnimationFrame(tick);
-    if (last && now-last < 30) return;
-    const dt = last ? Math.min(.08,(now-last)/1000) : 0;
+    const dt = last ? Math.min(.05,(now-last)/1000) : 0;
     last = now;
     elapsed += dt;
     const dark = document.documentElement.dataset.theme === "dark";
@@ -87,8 +81,9 @@ function installSeason(hero, miu) {
     ctx.translate(origin,height);
     if (scene === "christmas") {
       snow(dark);
-      if (home && act>0) build(act%19, dt, playing);
-      if (!playing) face.style.rotate = "";
+      const target = home && act>0 ? build(act%19,dt,playing) : 0;
+      lean = home ? lean + ((playing ? target : 0)-lean)*(1-Math.exp(-dt*16)) : 0;
+      face.style.rotate = Math.abs(lean) > .01 ? lean+"deg" : "";
     } else {
       fireworks(dark,playing,dt);
     }
@@ -107,18 +102,32 @@ function installSeason(hero, miu) {
   }
   function snow(dark) {
     const t = elapsed;
+    const flakes = dark ? ["#d3e9ff","#f5e6ff","#bdeee7"] : ["#85afd9","#b299d6","#76b8b5"];
     const count = Math.min(particles.length,Math.ceil(width/11));
     for (let i=0;i<count;i++) {
       const p=particles[i];
-      const y = (p.y*height + t*(14+19*p.size))%height;
-      const x = p.x*width-origin + sin(p.phase+t*.85)*9;
-      ctx.globalAlpha = ease(y/58)*(.38+.48*p.size);
-      if (width<680 && Math.abs(x+origin-width/2)<70 && y<height-61) continue;
-      dot(x,y-height,.65+p.size*1.55,dark ? "#e0f4ff" : "#9abed9");
+      const y = (p.y*height + t*(12+17*p.size))%height;
+      const x = p.x*width-origin + sin(p.phase+t*.75)*9+sin(t*.37)*6;
+      const clear = width<680 ? Math.max(ease((Math.abs(x+origin-width/2)-66)/18),ease((y-height+62)/18)) : 1;
+      ctx.globalAlpha = clear*ease(y/58)*ease((height-y)/10)*(.3+.44*p.size);
+      const radius=.6+p.size*1.35;
+      dot(x,y-height,radius,flakes[i%3]);
+      if (i%9===0) {
+        const ray=radius*(1.6+.6*sin(p.phase+t*2));
+        dot(x,y-height,.55,flakes[i%3],ray);
+        dot(x,y-height,ray,flakes[i%3],.55);
+      }
     }
-    ctx.globalAlpha = 1;
-    for (let i=0;i<15;i++)
-      dot(-123+i*10,0,14,dark ? "#a9c4dc" : "#d8e8f5",2+1.5*cos(i*1.8));
+    ctx.globalAlpha=1;
+    const bank=ctx.createLinearGradient(-150,0,width-origin,0);
+    const frost=dark ? "#c1d7ef" : "#d1e3f2";
+    bank.addColorStop(0,frost+"00");
+    bank.addColorStop(.4,frost);
+    bank.addColorStop(1,frost+"00");
+    ctx.fillStyle=bank;
+    ctx.beginPath();ctx.moveTo(-150,0);
+    ctx.bezierCurveTo(-105,-9,-79,0,-53,-4);
+    ctx.quadraticCurveTo(-12,-6,38,0);ctx.fill();
   }
   function ball(x,y,r) {
     if (r <= 0) return;
@@ -139,12 +148,16 @@ function installSeason(hero, miu) {
     const dress = ease((t-3.8)/.5);
     const finish = ease((t-4.3)/.8);
     const lean = sin(PI*roll) + sin(PI*toss) + .6*sin(PI*finish);
-    face.style.rotate = -14*lean+"deg";
+
     if (playing && t>=5.1 && t-dt<5.1) cheer();
     ctx.save();
     ctx.translate(-68,0);
-    ctx.globalAlpha = 1-ease((t-17)/1.9);
+    ctx.globalAlpha = ease(t/.32)*(1-ease((t-17)/1.9));
+    const settle = Math.max(0,t-3.8);
+    const bounce = Math.exp(-settle*8)*sin(settle*19);
+    ctx.scale(1+.05*bounce,1-.075*bounce);
     const r = 4+roll*12;
+    dot(42*(1-roll),-2,r+3,"#7d86b333",2.8);
     ball(42*(1-roll),2-r,r);
     if (t>2.55) {
       const h = 12*ease((t-2.55)/.35);
@@ -153,17 +166,20 @@ function installSeason(hero, miu) {
     if (dress>0) {
       ctx.save();
       ctx.globalAlpha *= dress;
+      ctx.translate(0,-25);
+      ctx.scale(.5+.5*dress,.5+.5*dress);
+      ctx.translate(0,25);
       ctx.lineCap = "round";
-      ctx.strokeStyle = "#ad3749";
+      ctx.strokeStyle = "#ca6577";
       ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.moveTo(-10,-26);ctx.quadraticCurveTo(0,-22,10,-26);
       ctx.moveTo(-6,-24);ctx.lineTo(-9,-15);ctx.stroke();
       for(const side of [-1,1]){
-        dot(side*5,-38,1.45,"#364058");
+        dot(side*5,-38,1.35,"#604550",1.6-1.4*Math.exp(-Math.pow(((t-8)%5)/.095,2)));
         dot(side*8,-34,2,"#ffadac",1.1);
       }
-      dot(0,-17,1.4,"#364058");dot(0,-10,1.4,"#364058");
+      dot(0,-17,1.4,"#604550");dot(0,-10,1.4,"#604550");
       ctx.fillStyle="#ed8a3d";
       ctx.beginPath();ctx.moveTo(0,-37);ctx.lineTo(7,-34);ctx.lineTo(0,-33);ctx.fill();
       ctx.restore();
@@ -171,18 +187,20 @@ function installSeason(hero, miu) {
     if (finish>0) {
       ctx.save();
       ctx.translate(38*(1-finish),-14-30*finish-27*sin(PI*finish));
-      ctx.rotate(.7*(1-finish)-.045);
+      const hatTime=Math.max(0,t-5.1);
+      ctx.rotate(.7*(1-finish)-.045+.17*sin(hatTime*17)*Math.exp(-hatTime*6));
       ctx.scale(finish,finish);
-      dot(0,-4,10,"#db4957",9);
-      dot(0,-13,3.2,"#ffda9b");
-      dot(0,0,12,"#ac3046",3);
+      dot(0,-4,10,"#f28d78",9);
+      dot(0,-13,3.6,"#fff2d7");
+      dot(0,0,12,"#c85c74",3);
       ctx.restore();
     }
     ctx.restore();
+    return -14*lean;
   }
   function fireworks(dark,playing,dt) {
     const t=elapsed%9;
-    const colors=dark ? ["#ffd58f","#95dfff","#ffa6c9"] : ["#ce812a","#557bc6","#d15480"];
+    const colors=dark ? ["#ffc3a1","#a1e5d8","#c5b2ff"] : ["#e08966","#509ab4","#9274c7"];
     if (playing && t>=1 && t-dt<1) cheer();
     for(let i=0;i<3;i++){
       const u=t-i*2.5;
@@ -191,37 +209,51 @@ function installSeason(hero, miu) {
       const x=compact ? (i===1 ? 34-origin : -8-i*4) : -[80,Math.min(width*.58,255),Math.min(width*.39,164)][i];
       const y=compact ? -[93,79,84][i] : -[96,83,110][i];
       const color=colors[i];
+      const halo=ctx.createRadialGradient(x,y,0,x,y,34);
+      halo.addColorStop(0,color+"45");
+      halo.addColorStop(1,color+"00");
+      ctx.globalAlpha=ease((u-.85)/.16)*(1-ease((u-1)/.55));
+      dot(x,y,34,halo);
+      ctx.globalAlpha=1;
       if (u<1) {
-        for(let j=0;j<7;j++) dot(x,y*ease(u-j*.03),2-j*.28,color);
+        for(let j=0;j<9;j++) {
+          const phase=Math.max(0,u-j*.022);
+          ctx.globalAlpha=ease(phase*6)*(1-j/10);
+          dot(x+sin(PI*phase)*5,y*(1-(1-phase)**2),2-j*.18,color);
+        }
+        ctx.globalAlpha=1;
       } else {
         const p=(u-1)/1.45;
         ctx.globalAlpha=1-ease((p-.36)/.64);
         for(let j=0;j<26;j++){
-          const angle=j*PI/13;
+          const angle=j*PI/13+i*.45;
           const distance=(j%2?29:42)*(compact ? .67 : 1)*(1-(1-p)**3);
           const dx=cos(angle), dy=sin(angle);
           const px=x+distance*dx, py=y+distance*dy+26*p*p;
           ctx.beginPath();
           ctx.moveTo(px,py);
           ctx.lineTo(px-dx*6*(1-p),py-(dy+1.4*p)*6*(1-p));
-          ctx.lineWidth=1.6;
+          ctx.lineWidth=1.7-p;
           ctx.strokeStyle=color;
           ctx.stroke();
-          dot(px,py,1.8-p,color);
+          dot(px,py,(1.8-p)*(.9+.18*sin(15*p+j)),color);
         }
         ctx.globalAlpha=1;
       }
     }
-    ctx.fillStyle=dark ? "#ffda95" : "#aa6929";
+    const gold=ctx.createLinearGradient(-103,0,-43,0);
+    gold.addColorStop(0,dark ? "#ffcbac" : "#b85d46");
+    gold.addColorStop(1,dark ? "#dcc0ff" : "#8054ab");
+    ctx.fillStyle=gold;
     ctx.font="700 21px system-ui,sans-serif";
     ctx.textAlign="center";
     ctx.globalAlpha=ease((t-1)*2)*(1-ease(t-8));
-    ctx.fillText(String(year),-73,-6);
+    ctx.fillText(String(year),-73,-6+7*(1-ease((t-1)*2)));
   }
   document.addEventListener("visibilitychange",calendar);
   reduced.addEventListener("change",sync);
   window.addEventListener("pageshow",calendar);
   calendar();
-  // Re-evaluate through midnight, even when the page stays open.
-  setInterval(calendar,60000);
+  miu.addEventListener("miu-season",calendar);
 }
+
