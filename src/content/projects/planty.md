@@ -1,6 +1,7 @@
 ---
 title: "PLANTY — Advanced Plant Analysis System"
 date: 2026-03-01
+period: February–March 2026
 category: Embedded systems
 tags: [Arduino, C++, Python, Streamlit, IoT, Data analysis]
 summary: A multi-sensor plant monitoring prototype that connects an Arduino, a live dashboard and predictive analysis to help understand when a plant needs water.

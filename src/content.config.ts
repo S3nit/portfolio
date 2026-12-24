@@ -26,6 +26,7 @@ export const collections = {
       cover: z.string(),
       coverFit: z.enum(["cover", "contain"]).default("cover"),
       status: z.string(),
+      period: z.string().trim().min(1).optional(),
       repo: z.url().optional(),
       live: z.url().optional(),
       gallery: z

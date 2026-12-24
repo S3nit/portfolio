@@ -36,7 +36,7 @@ const related = items
     </a>
     <h1>{d.title}</h1>
     <small>
-      {project ? project.status : profile.name} · {date(e)} ·{" "}
+      {project ? project.status : profile.name} · {project?.period || date(e)} ·{" "}
       {project ? d.tags.join(" / ") : minutes(e)}
     </small>
     {d.sample && (
