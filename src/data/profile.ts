@@ -67,9 +67,6 @@ export const navigation = {
   about: "About Me",
 };
 export const giscus = {
-  repo: "",
-  repoId: "",
-  category: "",
-  categoryId: "",
+  repo: "S3nit/portfolio",
   articles: false,
 };
