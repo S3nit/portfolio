@@ -1,0 +1,37 @@
+---
+import { ChevronDown } from "@lucide/astro";
+interface Props { id: string; limit: number; }
+const { id, limit } = Astro.props;
+---
+<div id={id}><slot /></div>
+<button type="button" data-limit={limit} aria-controls={id} aria-expanded="false" hidden>
+  <span>Show more</span><ChevronDown size={16} aria-hidden="true" />
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("button[data-limit][aria-controls]").forEach(button => {
+    const group = document.getElementById(button.getAttribute("aria-controls")!);
+    if (!group) return;
+    const extra = Array.from(group.children).slice(Number(button.dataset.limit));
+    if (!extra.length) return;
+    const label = button.querySelector("span")!;
+    function expand(open: boolean) {
+      extra.forEach(item => item.toggleAttribute("hidden", !open));
+      button.setAttribute("aria-expanded", String(open));
+      label.textContent = open ? "Show less" : "Show more";
+    }
+    expand(false);
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      expand(open);
+      if (!open) button.scrollIntoView({block:"nearest"});
+    });
+  });
+</script>
+
+<style>
+  button[hidden], div > :global([hidden]) { display:none; }
+  button { margin-top: 20px; min-height: 40px; font-size: 14px; gap: 6px; }
+  button[aria-expanded="true"] :global(svg) { transform: rotate(180deg); }
+</style>

@@ -9,6 +9,18 @@ sample: true
 featured: true
 discussion: line-robot
 cover: images/robot.svg
+workflow:
+  title: Line follower control loop
+  steps:
+    - title: Sense
+      detail: Read reflected light across the sensor array.
+    - title: Find the error
+      detail: Measure how far the line is from the center.
+    - title: Steer
+      detail: Multiply the error by the steering gain.
+    - title: Drive
+      detail: Speed up one wheel and slow the other.
+  feedback: Read the new line position after each correction.
 ---
 ## Reading the track
 

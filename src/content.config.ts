@@ -27,6 +27,14 @@ export const collections = {
         .array(z.object({ image: z.string(), caption: z.string() }))
         .optional(),
       video: z.string().optional(),
+      workflow: z.object({
+        title: z.string().trim().min(1).optional(),
+        steps: z.array(z.object({
+          title: z.string().trim().min(1),
+          detail: z.string().optional(),
+        })).min(2),
+        feedback: z.string().trim().min(1).optional(),
+      }).optional(),
     }),
   }),
   blog: defineCollection({

@@ -9,6 +9,17 @@ sample: true
 featured: true
 discussion: perabots
 cover: images/perabots.svg
+workflow:
+  title: From a timed run to the live leaderboard
+  steps:
+    - title: Record
+      detail: Enter the team, category and time.
+    - title: Review
+      detail: Check the pending run before approval.
+    - title: Save
+      detail: Store the approved result in SQLite.
+    - title: Publish
+      detail: Update the standings for that category.
 ---
 ## The moment before a result goes live
 

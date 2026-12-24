@@ -1,5 +1,6 @@
 ---
 import { peradeniya, eees, comsoc, ias } from "../data/organizationLogos";
+import MoreEntries from "../components/MoreEntries.astro";
 import Credentials from "../components/Credentials.astro";
 import Base from "../layouts/Base.astro";
 import { profile as p } from "../data/profile";
@@ -84,6 +85,7 @@ for (const role of p.experience) {
       <section class="record">
         <h2>Experience</h2>
         <div>
+          <MoreEntries id="experience-list" limit={3}>
           {Array.from(groups, ([organization, roles]) => {
             const suffix = ", " + p.school;
             const atSchool = organization.endsWith(suffix);
@@ -111,6 +113,7 @@ for (const role of p.experience) {
               </div>
             );
           })}
+          </MoreEntries>
         </div>
       </section>
     )}

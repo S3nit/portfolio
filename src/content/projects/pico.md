@@ -9,6 +9,17 @@ sample: true
 featured: true
 discussion: pico
 cover: images/pico.svg
+workflow:
+  title: How Pico reacts to a moving window
+  steps:
+    - title: Observe
+      detail: Detect a change in the window position.
+    - title: Wait
+      detail: Ignore brief or repeated movements.
+    - title: React
+      detail: Glance toward the edge or walk over.
+    - title: Rest
+      detail: Allow a pause before reacting again.
 ---
 ## A quiet companion
 

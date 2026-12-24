@@ -3,6 +3,7 @@ import "katex/dist/katex.min.css";
 import { render } from "astro:content";
 import Base from "./Base.astro";
 import Entries from "../components/Entries.astro";
+import Workflow from "../components/Workflow.astro";
 import Discussion from "../components/Discussion.astro";
 import { link, date, path, minutes, type Entry } from "../utils";
 import { profile } from "../data/profile";
@@ -58,6 +59,7 @@ const related = items
         </div>
       </>
     )}
+    {project?.workflow && <Workflow flow={project.workflow} />}
     {toc.length >= 3 && (
       <aside>
         <small>On this page</small>
