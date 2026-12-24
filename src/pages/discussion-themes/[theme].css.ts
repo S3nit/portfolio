@@ -44,6 +44,7 @@ main .gsc-reactions {flex:0 1 auto;margin-inline-start:auto;justify-content:flex
 /* The picker is absolutely positioned inside an auto-sized iframe. */
 main .gsc-main:has(.gsc-reactions details[open]) {row-gap:164px}
 main .gsc-left-header {white-space:normal}
+main .gsc-left-header > em:has(a[href="https://giscus.app"]) {display:none}
 main .gsc-right-header .btn {font-size:12px;border-radius:99px;padding:5px 10px}
 /* Override the widget's ID-scoped spacing so the icon shares the count's center. */
 #__next .gsc-reactions > div {margin:0;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end}
