@@ -9,6 +9,8 @@ const email = p.email || "wmsenithusethmin@gmail.com";
 const work = (await published("projects"))
   .filter((e) => e.data.featured)
   .slice(0, 3);
+// Add competition photos under public/achievements and list newest results first.
+const achievements: { image: string; alt: string; caption: string }[] = [];
 const posts = (await published("blog")).slice(0, 3);
 ---
 
@@ -85,48 +87,44 @@ const posts = (await published("blog")).slice(0, 3);
   )}
   <section id="achievements" aria-labelledby="achievements-title">
     <h2 id="achievements-title">Achievements</h2>
-    <ul class="milestones">
-      <li>
-        <time datetime="2026-12">Dec 2026</time>
-        <div>
-          <h3>Launched my portfolio with Miu</h3>
-          <p>I built a draggable guide who answers questions and celebrates the holidays.</p>
-        </div>
-      </li>
-      <li>
-        <time datetime="2026-12">Dec 2026</time>
-        <div>
-          <h3>Joined the IEEE IAS marketing team</h3>
-          <p>IEEE Industry Applications Society Student Chapter, University of Peradeniya</p>
-        </div>
-      </li>
-      <li>
-        <time datetime="2026-07">Jul 2026</time>
-        <div>
-          <h3>Joined two engineering design teams</h3>
-          <p>Electrical and Electronic Engineering Society and IEEE ComSoc Student Chapter, University of Peradeniya</p>
-        </div>
-      </li>
-    </ul>
+    <div class="results">
+      {achievements.map(({ image, alt, caption }) => (
+        <figure>
+          <img src={link(image)} alt={alt} loading="lazy" decoding="async" />
+          <figcaption>{caption}</figcaption>
+        </figure>
+      ))}
+      {achievements.length === 0 && (
+        <figure class="upcoming">
+          <div class="competition-art" aria-hidden="true">
+            <svg viewBox="0 0 180 112" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M64 27H49C49 46 58 54 72 54M116 27H131C131 46 122 54 108 54M90 69V86M74 92H106L103 86H77Z"/>
+              <path d="M63 20H117C116 52 103 69 90 69S64 52 63 20Z" fill="var(--surface)"/>
+              <path d="M90 31L93 39L102 42L93 45L90 53L87 45L78 42L87 39Z" fill="#ffcf82" stroke="#dca44a" stroke-width="1.4"/>
+              <path d="M27 53V63M22 58H32M148 17V31M141 24H155M134 73V81M130 77H138" stroke="var(--blue)"/>
+              <path d="M36 29L32 24M50 79L44 84M151 51L157 46" stroke="#e7906b" stroke-width="3"/>
+            </svg>
+          </div>
+          <figcaption>Competition photos and results coming soon.</figcaption>
+        </figure>
+      )}
+    </div>
   </section>
 </Base>
 
 <style>
-  .milestones { list-style: none; margin: 0; padding: 0; }
-  .milestones li {
-    display: grid;
-    grid-template-columns: clamp(110px, 16vw, 190px) 1fr;
-    gap: 22px;
-    align-items: baseline;
+  .results { display: grid; gap: 30px 24px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .results figure { margin: 0; min-width: 0; }
+  .results figure:only-child { grid-column: 1 / -1; }
+  .results img { display: block; width: 100%; max-height: 580px; object-fit: contain; background: var(--surface); border-radius: 12px; }
+  .results figcaption { font-family: inherit; margin-top: 12px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .competition-art {
+    display: grid; place-items: center; height: clamp(150px,19vw,230px); border-radius: 12px;
+    background: radial-gradient(ellipse at 0 100%,#9abdec45,transparent 66%),
+      radial-gradient(ellipse at 100% 0,#ffb48844,transparent 62%),var(--surface);
   }
-  .milestones li + li { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
-  .milestones time { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-  .milestones h3 { font-size: clamp(18px, 1.6vw, 21px); margin: 0; }
-  .milestones p { margin: 5px 0 0; font-size: 15px; max-width: 70ch; }
-  @media (max-width: 640px) {
-    .milestones li { grid-template-columns: 1fr; gap: 7px; }
-    .milestones time { font-size: 13px; }
-  }
+  .competition-art svg { width: clamp(134px,17vw,205px); height: auto; }
+  @media (max-width: 700px) { .results { grid-template-columns: 1fr; } }
   .hero { display: flow-root; position: relative; isolation: isolate; }
   :global(body:has(.aurora)) { overflow-x: clip; }
   .aurora {
