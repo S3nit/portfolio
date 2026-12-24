@@ -5,6 +5,7 @@ const miu = document.querySelector("#miu-trigger");
 if (hero && miu) installSeason(hero, miu);
 
 function installSeason(hero, miu) {
+  const mobile = matchMedia("(max-width: 760px)");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const layer = document.createElement("canvas");
   layer.setAttribute("aria-hidden", "true");
@@ -261,7 +262,7 @@ function installSeason(hero, miu) {
     const scale=width<430 ? .86 : 1;
     const center=-9;
     // Keep the reveal, hat toss and nap at the same wider spacing.
-    const beside = 3*Math.max(46*scale, miuWidth*.38+17*scale+1.5);
+    const beside = (mobile.matches ? 1.5 : 3)*Math.max(46*scale, miuWidth*.38+17*scale+1.5);
     const release = phase(collapseTime-.75,1.35);
     const shift=-53*roll*(1-retreat)-27*push*(1-approach)-92*(approach-reveal);
     const step=sin(PI*roll)+sin(PI*push)+sin(PI*retreat)+sin(PI*reveal);
