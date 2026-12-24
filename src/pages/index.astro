@@ -1,10 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
 import Entries from "../components/Entries.astro";
-import Social from "../components/Social.astro";
 import { profile as p } from "../data/profile";
-import { ArrowRight, ArrowUpRight, Plus, MapPin } from "@lucide/astro";
+import { ArrowRight, ArrowUpRight, Plus, Mail } from "@lucide/astro";
 import { link, published } from "../utils";
+const linkedIn = p.social.LinkedIn || "https://www.linkedin.com/in/senithu-sethmin-warnakulasooriya-099327351/";
+const email = p.email || "wmsenithusethmin@gmail.com";
 const work = (await published("projects"))
   .filter((e) => e.data.featured)
   .slice(0, 3);
@@ -13,11 +14,10 @@ const posts = (await published("blog")).slice(0, 3);
 
 <Base>
   <div class="hero">
+    <div class="aurora" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
     <div>
-      <small class="location">
-        <MapPin />
-        {p.location}
-      </small>
       <h1>
         Hi, I’m <em>{p.name.split(" ")[0]}</em>
         <b>.</b>
@@ -32,7 +32,20 @@ const posts = (await published("blog")).slice(0, 3);
           More about me <ArrowUpRight />
         </a>
       </div>
-      <Social />
+      <div class="hero-links">
+        <a href={p.social.GitHub || "https://github.com/S3nit"} aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 22v-3.6c-4.1 1.3-4.1-2.2-6-2.6M15 22v-4.1c0-1-.3-1.8-1-2.3 3.4-.4 7-1.7 7-7a5.6 5.6 0 0 0-1.6-4A5.1 5.1 0 0 0 19.2 1S18 0.6 15 2.5a14 14 0 0 0-6 0C6 .6 4.8 1 4.8 1a5.1 5.1 0 0 0-.2 3.6A5.6 5.6 0 0 0 3 8.6c0 5.3 3.6 6.6 7 7-.7.5-1 1.3-1 2.3v1"/>
+          </svg>
+        </a>
+        <a href={linkedIn} aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="4"/>
+            <path d="M7 10v7M7 6.8v.4M11 17v-7m0 3c0-4 6-4 6 0v4"/>
+          </svg>
+        </a>
+        <a href={"mailto:" + email} aria-label="Email" title="Email"><Mail /></a>
+      </div>
     </div>
   </div>
   {work.length > 0 && (
@@ -71,3 +84,85 @@ const posts = (await published("blog")).slice(0, 3);
     </section>
   )}
 </Base>
+
+<style>
+  .hero { position: relative; isolation: isolate; }
+  :global(body:has(.aurora)) { overflow-x: clip; }
+  .aurora {
+    --blue: #9abdec;
+    --violet: #c4afe9;
+    --mint: #a9d9d0;
+    --peach: #ffb488;
+    position: absolute;
+    inset: -76px auto 0 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+    opacity: .30;
+    mask-image: linear-gradient(black 80%, transparent);
+  }
+  :global([data-theme="dark"]) .aurora {
+    --blue: #315d98;
+    --violet: #674d98;
+    --mint: #29685f;
+    --peach: #a85235;
+  }
+  .aurora span {
+    position: absolute;
+    width: 78%;
+    height: 118%;
+    background: radial-gradient(ellipse, currentColor, transparent 69%);
+    animation: drift 30s ease-in-out infinite;
+    translate: var(--dx, 0px) var(--dy, 0px);
+    transition: translate 1.2s ease-out;
+  }
+  .aurora span:nth-child(1) { color: var(--blue); left: -33%; top: -42%; }
+  .aurora span:nth-child(2) { color: var(--violet); right: -33%; top: -42%; animation-delay: -7.5s; }
+  .aurora span:nth-child(3) { color: var(--mint); left: -33%; bottom: -43%; animation-delay: -15s; }
+  .aurora span:nth-child(4) { color: var(--peach); right: -30%; bottom: -42%; animation-delay: -22.5s; }
+  @keyframes drift {
+    0%, 100% { transform: translate3d(-7%, 0, 0) scale(1); }
+    25% { transform: translate3d(2%, 12%, 0) scale(1.08); }
+    50% { transform: translate3d(9%, -2%, 0) scale(.99); }
+    75% { transform: translate3d(0, -11%, 0) scale(1.06); }
+  }
+  .hero-links {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+    color: var(--muted);
+  }
+  .hero-links a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+  .hero-links a:is(:hover,:focus-visible) { color: var(--ink); }
+  .hero-links :global(svg) {
+    width: 19px; height: 19px; fill: none; stroke: currentColor;
+    stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7;
+  }
+  @media (max-width: 760px) {
+    .aurora { top: -44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aurora span { animation: none; translate: none; transition: none; }
+  }
+</style>
+
+<script>
+  const sky = document.querySelector<HTMLElement>(".aurora");
+  const motion = matchMedia("(prefers-reduced-motion: no-preference) and (pointer: fine)");
+  if (sky) {
+    const reset = () => {
+      sky.style.removeProperty("--dx");
+      sky.style.removeProperty("--dy");
+    };
+    document.addEventListener("pointermove", (event) => {
+      if (!motion.matches) return;
+      const box = sky.getBoundingClientRect();
+      if (event.clientY < box.top || event.clientY > box.bottom) return reset();
+      sky.style.setProperty("--dx", (event.clientX / innerWidth - .5) * 52 + "px");
+      sky.style.setProperty("--dy", ((event.clientY - box.top) / box.height - .5) * 38 + "px");
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", reset);
+  }
+</script>
