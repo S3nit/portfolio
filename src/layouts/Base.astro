@@ -68,9 +68,9 @@ const structuredData = { "@context": "https://schema.org", "@graph": [person, we
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{name}</title>
     <meta name="description" content={summary} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="robots" content={noindex ? "noindex, follow, max-image-preview:none" : "max-image-preview:none"} />
     <link rel="canonical" href={url} />
-    <link rel="icon" href={link("ssw.svg")} />
+    <link rel="icon" type="image/png" sizes="96x96" href={link("favicon.png")} />
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -118,7 +118,7 @@ const structuredData = { "@context": "https://schema.org", "@graph": [person, we
             alt="SSW"
           />
         </a>
-        <nav id="navigation">
+        <nav id="navigation" aria-label="Main navigation">
           {Object.entries(navigation).map(([key, text]) => (
             <a
               href={link(key ? key + "/" : "")}
