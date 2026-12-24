@@ -18,7 +18,7 @@ const github = "https://github.com/" + g.repo + "/discussions";
     data-styles={link("discussion-themes/")}>
     <div class="thread-heading">
       <h2 id="thread-title">Discussion</h2>
-      {config && <a href={github}>View on GitHub ↗</a>}
+      {config && <a href={github}>GitHub <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>}
     </div>
     <div class="topics" role="group" aria-label="Discussion categories">
       {topics.map(topic => {
@@ -27,6 +27,13 @@ const github = "https://github.com/" + g.repo + "/discussions";
           <a href={"?topic=" + topic.key + "#discussion"} data-topic={topic.key}
             data-category={category?.name} data-id={category?.id}
             style={`--fg:${topic.light[0]};--bg-pill:${topic.light[1]};--fg-dark:${topic.dark[0]};--bg-dark:${topic.dark[1]}`}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d={{
+                general: "M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5ZM8 10h8m-8 4h5",
+                ideas: "M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8ZM10 21h4",
+                bugs: "M7 9h10v7a5 5 0 0 1-10 0ZM9 9V7a3 3 0 1 1 6 0v2M8 3l2 2m6-2-2 2M3 8l4 3m10 0 4-3M3 14h4m10 0h4M3 20l4-3m10 0 4 3M12 13v7"
+              }[topic.key]}/>
+            </svg>
             {topic.label}
           </a>
         );
@@ -42,7 +49,6 @@ const github = "https://github.com/" + g.repo + "/discussions";
       </div>
     ))}
     <div class="connected" hidden>
-      <p>Read freely. Sign in with GitHub to comment, reply or react.</p>
       <p class="thread-status" role="status">Loading discussion…</p>
       <div class="giscus" id="comments"></div>
     </div>
@@ -50,25 +56,28 @@ const github = "https://github.com/" + g.repo + "/discussions";
   </section>
 )}
 <style>
-  #discussion { padding: 36px 0; scroll-margin-top: 18px; }
-  .thread-heading, .topics { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-  .thread-heading { justify-content: space-between; margin-bottom: 20px; }
-  .thread-heading h2 { margin: 0; }
-  .thread-heading a, .connected p { font-size: 13px; color: var(--muted); }
-  .topics { margin-bottom: 16px; }
+  #discussion {padding:36px 0 42px;scroll-margin-top:18px}
+  .thread-heading,.topics,#discussion a {display:flex;align-items:center}
+  .thread-heading {justify-content:space-between;margin-bottom:20px;gap:10px;flex-wrap:wrap}
+  .thread-heading h2 {margin:0}
+  .thread-heading a {gap:5px;color:var(--muted);font-size:13px;min-height:36px}
+  .topics {gap:6px;flex-wrap:wrap}
   .topics a {
-    padding: 7px 14px; border-radius: 999px; font-size: 13px;
-    background: var(--bg-pill); color: var(--fg); border: 1px solid transparent;
+    gap:7px;padding:0 clamp(9px,3vw,16px);min-height:38px;font-size:13px;font-weight:550;
+    border-radius:100px;color:var(--muted);transition:background .18s,color .18s;
   }
-  :global([data-theme="dark"]) .topics a { background: var(--bg-dark); color: var(--fg-dark); }
-  .topics a[aria-current], .topics a:hover { border-color: currentColor; }
-  .topics a[aria-current]::before {
-    content: ""; background: currentColor; height: 6px; width: 6px; border-radius: 50%;
+  .topics svg {color:var(--fg)}
+  .topics a:is([aria-current],:hover) {background:var(--bg-pill);color:var(--fg)}
+  :global([data-theme="dark"]) .topics a {--fg:var(--fg-dark);--bg-pill:var(--bg-dark)}
+  #discussion p {font-size:14px;color:var(--muted);line-height:1.5;margin:14px 0 0}
+  .draft {margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:16px;font-size:14px}
+  .draft button,.thread-heading a:hover {color:var(--blue)}
+  .connected {margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+  .giscus {min-height:135px}
+  @media(max-width:390px){
+    .topics {gap:2px}
+    .topics a {gap:5px;padding:0 8px;font-size:12px}
   }
-  #discussion p { margin: 4px 0 10px; }
-  .draft { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-size: 14px; }
-  .draft button, .thread-heading a:hover { color: var(--blue); }
-  .giscus { margin-top: 20px; }
 </style>
 <script>
   function init(box: HTMLElement) {
@@ -88,7 +97,7 @@ const github = "https://github.com/" + g.repo + "/discussions";
     const origin = "https://giscus.app";
     const theme = () => {
       const mode = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-      return new URL(box.dataset.styles + topic + "-" + mode + ".css", location.origin).href;
+      return new URL(box.dataset.styles + topic + "-" + mode + ".css?v=2", location.origin).href;
     };
     const fail = () => {
       status.hidden = false;
