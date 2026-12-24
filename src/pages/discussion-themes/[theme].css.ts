@@ -1,14 +1,14 @@
 import { topics } from "../../utils/discussions";
 
 export function getStaticPaths() {
-  return topics.flatMap(topic => (["light", "dark"] as const).map(mode => ({
-    params: { theme: topic.key + "-" + mode },
-    props: { label: topic.label, mode, colors: topic[mode] }
-  })));
+  return topics.flatMap(topic => (["light", "dark"] as const).flatMap(mode => [false, true].map(compact => ({
+    params: { theme: topic.key + "-" + mode + (compact ? "-compact" : "") },
+    props: { label: topic.label, mode, colors: topic[mode], compact }
+  }))));
 }
 
-export function GET({ props }: { props: { label: string; mode: string; colors: readonly string[] } }) {
-  const {label, mode, colors} = props;
+export function GET({ props }: { props: { label: string; mode: string; colors: readonly string[]; compact: boolean } }) {
+  const {label, mode, colors, compact} = props;
   return new Response(`
 @import url("https://giscus.app/themes/${mode}.css");
 main {
@@ -89,19 +89,102 @@ main .gsc-comment-box-bottom:has(a.btn-primary)::before {
   main .gsc-comment-box-bottom:has(a.btn-primary)::before {display:none}
   main .gsc-comment-box-buttons:has(a.btn-primary),main a.btn-primary {width:100%}
 }
-main .gsc-comment {background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding-block:18px}
-main .gsc-comment-header, main .gsc-reply-header {background:transparent;border:0}
-main .gsc-reply-box {background:transparent}
-main .gsc-reply-box button {border-radius:14px;padding:10px 14px;background:var(--paper)}
-main .gsc-comment-content,main .gsc-reply-content {font-size:15px;line-height:1.65}
-.gsc-comment-header, .gsc-comment-author { flex-wrap: wrap; row-gap: 6px; }
-.gsc-comment-author::after {
-  content: "${label}"; display: inline-block; margin-left: 6px; padding: 2px 9px;
-  border-radius: 999px; background: ${colors[1]}; color: ${colors[0]};
-  font: 600 12px/1.5 system-ui,sans-serif;
+
+/* One clean discussion surface. The avatar visually anchors the author and body. */
+main .gsc-timeline:not(.hidden) {
+  position:relative; gap:20px; padding:16px; border:1px solid var(--line);
+  background:var(--paper); border-radius:16px;
+  --thread-avatar:36px; --thread-indent:48px; --thread-spine:17px;
 }
-.gsc-replies { margin-inline-start: clamp(8px, 3vw, 28px); border-inline-start: 2px solid ${colors[1]}; }
-.gsc-reply { position: relative; }
-.gsc-reply + .gsc-reply { border-top: 1px solid var(--color-border-muted); }
+#__next .gsc-timeline > .gsc-comment {
+  position:relative; padding:0; margin:0; border:0; background:transparent; min-width:0;
+}
+#__next .gsc-timeline > .gsc-comment > div {
+  position:relative; background:transparent; border:0; border-radius:0; min-width:0;
+}
+#__next .gsc-comment-header {
+  margin-inline-start:var(--thread-indent); min-height:26px; padding:0;
+  border:0; background:transparent; align-items:flex-start;
+}
+#__next .gsc-comment-author, #__next .gsc-reply-author {
+  display:flex; align-items:center; flex-wrap:wrap; column-gap:8px; row-gap:3px; min-width:0;
+}
+#__next .gsc-comment-author-avatar img {
+  position:absolute; inset-inline-start:0; top:0; width:var(--thread-avatar); height:var(--thread-avatar);
+  margin:0; border-radius:50%; object-fit:cover; z-index:1;
+}
+#__next .gsc-comment-author-avatar, #__next .gsc-reply-author a:first-child {
+  color:var(--ink); font-size:13px; font-weight:650; min-width:0;
+}
+#__next .gsc-comment-author time, #__next .gsc-reply-author time {font-size:11px;color:var(--muted)}
+.gsc-comment-author::after {
+  content: "${label}"; display:inline-block; padding:2px 8px; border-radius:999px;
+  background:${colors[1]}; color:${colors[0]}; font:600 10px/1.45 system-ui,sans-serif;
+}
+#__next .gsc-comment-content {
+  position:relative; margin-inline-start:var(--thread-indent); padding:2px 0 7px;
+  font-size:14px; line-height:1.55; min-width:0; overflow-wrap:anywhere;
+}
+#__next .gsc-comment-content > :last-child, #__next .gsc-reply-content > :last-child {margin-bottom:0}
+#__next .gsc-comment-footer {
+  position:relative; margin:0 0 0 var(--thread-indent); padding:0 0 8px; gap:8px; flex-wrap:wrap;
+  align-items:center; justify-content:flex-start;
+}
+#__next .gsc-comment-reactions, #__next .gsc-comment-replies-count {margin:0;align-items:center;gap:5px}
+#__next .gsc-comment-replies-count {color:var(--muted);font-size:11px}
+#__next .gsc-comment-footer button, #__next .gsc-reply-footer button {font-size:12px}
+#__next .gsc-comment > div:has(.gsc-replies) > :is(.gsc-comment-content,.gsc-comment-footer)::before {
+  content:""; position:absolute; inset-inline-start:calc(var(--thread-spine) - var(--thread-indent)); top:0; bottom:0;
+  border-inline-start:1.5px solid var(--line); pointer-events:none;
+}
+#__next .gsc-comment > div:has(.gsc-replies) > .gsc-comment-content::before {top:8px}
+/* GitHub replies share one actual nesting level; each branch curves into its avatar. */
+#__next .gsc-replies {
+  margin:0 0 0 var(--thread-spine); padding:0; border:0; background:transparent; border-radius:0;
+}
+#__next .gsc-replies > :not(.gsc-reply) {border-inline-start:1.5px solid var(--line);margin-bottom:0}
+#__next .gsc-reply {
+  position:relative; margin:0; padding:4px 0 12px 27px; border:0; background:transparent;
+}
+#__next .gsc-reply .gsc-tl-line {display:none}
+#__next .gsc-reply::before {
+  content:""; position:absolute; inset-inline-start:0; top:0; width:27px; height:20px;
+  border-inline-start:1.5px solid var(--line); border-bottom:1.5px solid var(--line);
+  border-end-start-radius:12px; pointer-events:none;
+}
+#__next .gsc-reply:not(:last-child)::after {
+  content:""; position:absolute; top:0; bottom:0; inset-inline-start:0;
+  border-inline-start:1.5px solid var(--line); pointer-events:none;
+}
+#__next .gsc-reply:last-child {padding-bottom:0}
+#__next .gsc-reply-author-avatar img {width:32px;height:32px;object-fit:cover}
+#__next .gsc-reply-header {margin:0 0 3px; padding:0; border:0; min-height:20px; background:transparent}
+#__next .gsc-reply-content {font-size:14px;line-height:1.55;padding-bottom:4px;overflow-wrap:anywhere}
+#__next .gsc-reply-reactions {margin:0;align-items:center}
+#__next .gsc-reply-box, #__next .gsc-comment-box-is-reply {
+  margin-inline-start:var(--thread-indent); width:calc(100% - var(--thread-indent));
+  padding:0; background:transparent; border:0;
+}
+#__next .gsc-reply-box button {border-radius:99px;padding:5px 9px;background:transparent;font-size:12px;color:var(--muted)}
+#__next .gsc-comment-box-is-reply .gsc-comment-box-tabs {border-top:0}
+@media(max-width:420px) {
+  main .gsc-timeline:not(.hidden) {padding:12px;--thread-avatar:32px;--thread-indent:42px;--thread-spine:15px;gap:18px}
+  #__next .gsc-reply {padding-inline-start:21px}
+  #__next .gsc-reply::before {width:21px}
+  #__next .gsc-reply-author-avatar img {width:28px;height:28px}
+  #__next .gsc-comment-content,#__next .gsc-reply-content {font-size:13px}
+}
+${compact ? `
+/* Limit only top-level threads, not their replies or the sign-in/composer. */
+#__next .gsc-timeline > .gsc-comment ~ .gsc-comment ~ .gsc-comment,
+#__next .gsc-timeline > .gsc-pagination {display:none !important}
+#__next .gsc-timeline:has(> .gsc-comment ~ .gsc-comment ~ .gsc-comment),
+#__next .gsc-timeline:has(> .gsc-pagination) {padding-bottom:16px}
+#__next .gsc-timeline:has(> .gsc-comment ~ .gsc-comment ~ .gsc-comment)::after,
+#__next .gsc-timeline:has(> .gsc-pagination)::after {
+  content:""; position:absolute; inset: auto 1px 1px; height:44px; border-radius:0 0 15px 15px;
+  background:linear-gradient(to bottom,transparent 0%,color-mix(in srgb,var(--paper) 55%,transparent) 70%,var(--paper) 100%); pointer-events:none;
+}
+` : ""}
 `, { headers: { "Content-Type": "text/css; charset=utf-8", "Access-Control-Allow-Origin": "*" } });
 }

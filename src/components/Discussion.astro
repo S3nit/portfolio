@@ -51,6 +51,9 @@ const github = "https://github.com/" + g.repo + "/discussions";
     <div class="connected" hidden>
       <p class="thread-status" role="status">Loading discussion…</p>
       <div class="giscus" id="comments"></div>
+      <div class="thread-more" hidden>
+        <button type="button" aria-controls="comments" aria-expanded="false"><span>Show more</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
     </div>
     <noscript>Enable JavaScript to load comments and replies.</noscript>
   </section>
@@ -77,6 +80,11 @@ const github = "https://github.com/" + g.repo + "/discussions";
   .draft button,.thread-heading a:hover {color:var(--blue)}
   .connected {margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
   .giscus :global(iframe) {display:block}
+  .thread-more {display:flex;justify-content:center;padding-top:12px}
+  .thread-more button {min-height:38px;border:1px solid var(--line);border-radius:99px;padding:8px 16px;gap:6px;background:var(--surface);font-size:13px;font-weight:550;color:var(--ink)}
+  .thread-more button:hover {color:var(--blue);border-color:var(--blue)}
+  .thread-more svg {width:14px;height:14px;transition:transform .2s ease}
+  .thread-more [aria-expanded="true"] svg {transform:rotate(180deg)}
   @media(max-width:480px){
     #discussion {padding:26px 0 30px}
     .topics {max-width:none;gap:6px}
@@ -103,10 +111,26 @@ const github = "https://github.com/" + g.repo + "/discussions";
     const status = box.querySelector<HTMLElement>(".thread-status")!;
     box.querySelector<HTMLElement>(".connected")!.hidden = false;
     const origin = "https://giscus.app";
+    const more = box.querySelector<HTMLElement>(".thread-more")!;
+    const moreButton = more.querySelector<HTMLButtonElement>("button")!;
+    let expanded = false, count = 0;
+    const syncMore = () => {
+      more.hidden = count <= 2;
+      moreButton.setAttribute("aria-expanded", String(expanded));
+      moreButton.querySelector("span")!.textContent = expanded ? "Show less" : `Show more (${count - 2})`;
+    };
     const theme = () => {
       const mode = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-      return new URL(box.dataset.styles + topic + "-" + mode + ".css?v=5", location.origin).href;
+      return new URL(box.dataset.styles + topic + "-" + mode + (expanded ? "" : "-compact") + ".css?v=6", location.origin).href;
     };
+    const applyTheme = () => host.querySelector("iframe")?.contentWindow?.postMessage(
+      { giscus: { setConfig: { theme: theme() } } }, origin
+    );
+    moreButton.addEventListener("click", () => {
+      expanded = !expanded;
+      syncMore();
+      applyTheme();
+    });
     const fail = () => {
       status.hidden = false;
       status.textContent = "Comments couldn’t load. Refresh or open GitHub above.";
@@ -136,12 +160,15 @@ const github = "https://github.com/" + g.repo + "/discussions";
           clearTimeout(timeout);
           status.hidden = true;
         }
+        if (data.discussion && typeof data.discussion.totalCommentCount === "number") {
+          count = data.discussion.totalCommentCount;
+          syncMore();
+        } else if (data.error && String(data.error).includes("Discussion not found")) {
+          count = 0;
+          syncMore();
+        }
       });
-      new MutationObserver(() => {
-        host.querySelector("iframe")?.contentWindow?.postMessage(
-          { giscus: { setConfig: { theme: theme() } } }, origin
-        );
-      }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+      new MutationObserver(applyTheme).observe(document.documentElement, { attributeFilter: ["data-theme"] });
       host.append(script);
     }
     if (new URLSearchParams(location.search).has("giscus") || !("IntersectionObserver" in window)) {
