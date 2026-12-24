@@ -1,5 +1,6 @@
 ---
 import { peradeniya, eees, comsoc, ias } from "../data/organizationLogos";
+import Credentials from "../components/Credentials.astro";
 import Base from "../layouts/Base.astro";
 import { profile as p } from "../data/profile";
 import { link } from "../utils";
@@ -123,13 +124,14 @@ for (const role of p.experience) {
           {[false, true].map(copy => (
             <ul aria-hidden={copy ? "true" : undefined}>
               {badges.map(({ label, Icon }) => (
-                <li><Icon aria-hidden="true" />{label}</li>
+                <li id={copy ? undefined : "skill-"+label.toLowerCase().replaceAll(" ", "-")}><Icon aria-hidden="true" />{label}</li>
               ))}
             </ul>
           ))}
         </div>
       </div>
     </section>
+    <Credentials />
   </div>
 </Base>
 
@@ -139,6 +141,18 @@ for (const role of p.experience) {
   if (toggle && list) {
     toggle.hidden = false;
     list.classList.add("animated");
+    function revealSkill() {
+      const badge = document.getElementById(location.hash.slice(1));
+      if (!badge || !list?.contains(badge) || !toggle) return;
+      list.classList.add("expanded");
+      toggle.textContent = "Resume scroll";
+      badge.scrollIntoView({block:"center"});
+    }
+    window.addEventListener("hashchange", revealSkill);
+    document.querySelectorAll('#credentials a[href^="#skill-"]').forEach(a => {
+      a.addEventListener("click", () => requestAnimationFrame(revealSkill));
+    });
+    if (location.hash.startsWith("#skill-")) revealSkill();
     toggle.onclick = () => {
       const expanded = list.classList.toggle("expanded");
       toggle.textContent = expanded ? "Resume scroll" : "Show all";
@@ -258,6 +272,7 @@ for (const role of p.experience) {
     background: var(--surface); border: 1px solid var(--line);
     border-radius: 999px; padding: 10px 17px; font-weight: 500; font-size: 14px;
   }
+  .skill-track li:target { color: var(--blue); border-color: var(--blue); }
   .skill-track :global(svg) { width: 17px; height: 17px; color: var(--blue); }
   @keyframes skills-left { to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: no-preference) {
