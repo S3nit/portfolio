@@ -22,7 +22,13 @@ export const profile = {
     Design: "Typography and visual identity",
     "Development tools": "GitHub Pages",
   },
-  experience: [] as { year: string; title: string; description: string }[],
+  // List newest positions first. Matching organization names share a timeline.
+  experience: [] as {
+    organization: string;
+    year: string;
+    title: string;
+    description?: string;
+  }[],
   curiosities: [
     [
       "How small can a useful AI model be?",
