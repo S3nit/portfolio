@@ -5,6 +5,7 @@ import Base from "./Base.astro";
 import Entries from "../components/Entries.astro";
 import Documents from "../components/Documents.astro";
 import ProjectCarousel from "../components/ProjectCarousel.astro";
+import Contributors from "../components/Contributors.astro";
 import Workflow from "../components/Workflow.astro";
 import Discussion from "../components/Discussion.astro";
 import { link, date, path, minutes, type Entry } from "../utils";
@@ -55,6 +56,7 @@ const related = items
         )}
         <div class="actions">
           {project.repo && <a class="repo-action" href={project.repo} target="_blank" rel="noopener noreferrer"><GitBranch /> View Repository <ArrowUpRight /></a>}
+          {Array.isArray(project.contributors) && project.contributors.length > 0 && <Contributors contributors={project.contributors} />}
           {project.live && <a href={project.live}>Live demo ↗</a>}
         </div>
       </>

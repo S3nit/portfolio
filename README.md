@@ -88,3 +88,27 @@ projectCarousel:
 - Each slide needs an `image`. `alt` describes the image to screen readers; `caption` is optional visible text. `fit: contain` (default) keeps the whole image visible; `fit: cover` fills the frame and may crop the edges.
 - `interval` is in milliseconds (2000–60000, default 5000). Set `autoplay: false` to start paused. The gallery loops forward and backward, with touch swipes, mouse dragging, arrows, dots and keyboard navigation. Autoplay pauses on hover, keyboard focus, off-screen and hidden tabs, and starts paused for reduced-motion visitors.
 - One slide shows a single image without slideshow controls. Omit the entire block to keep the existing `cover` behavior. `thumbnail`, `cover` and the below-content `gallery` remain separate features.
+
+## Project contributors
+
+Add the optional `contributors` list to a project's existing front matter. Its presence enables contributor circles next to the repository button. Link-only entries are accepted using this shorthand:
+
+```yaml
+contributors:
+  - https://www.linkedin.com/in/contributor-one/
+  - https://www.linkedin.com/in/contributor-two/
+```
+
+For an exact name on hover and a real photo, use the expanded form (replace the example names and paths with actual contributor-provided information):
+
+```yaml
+contributors:
+  - linkedin: https://www.linkedin.com/in/contributor-one/
+    name: Contributor One
+    avatar: images/contributors/contributor-one.webp
+  - linkedin: https://www.linkedin.com/in/contributor-two/
+    name: Contributor Two
+    avatar: https://example.com/contributor-two.jpg
+```
+
+You can mix both forms. Put local photos under `public/images/contributors/`, or use a direct public HTTPS image URL with permission to display it. LinkedIn's member profile API is restricted; the website does not scrape private profiles or assume a profile URL exposes a name or photo. A link-only entry shows a neutral LinkedIn circle and the profile handle on hover; a named entry without a usable photo uses initials. The full circles are clickable and accessible by keyboard. Set `contributors: false`, use an empty list, or omit the field to hide the feature.

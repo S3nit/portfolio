@@ -19,6 +19,31 @@ const common = z.object({
     .regex(/^[a-z0-9-]+$/)
     .optional(),
 });
+const linkedinProfile = z.url().refine(value => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password && !url.port &&
+      /^(?:[a-z]{2,3}\.|www\.)?linkedin\.com$/i.test(url.hostname) &&
+      /^\/in\/[^/]+\/?$/i.test(url.pathname);
+  } catch { return false; }
+}, "Use a personal LinkedIn profile URL (https://www.linkedin.com/in/...)");
+
+const contributorAvatar = z.string().trim().min(1).refine(value => {
+  if (/^https:\/\//i.test(value)) {
+    try { return new URL(value).protocol === "https:"; } catch { return false; }
+  }
+  return /^\/?[\w-][^:\\]*$/.test(value) && !value.split("/").includes("..");
+}, "Use a public-relative image path or direct HTTPS image URL");
+
+const contributor = z.union([
+  linkedinProfile,
+  z.object({
+    linkedin: linkedinProfile,
+    name: z.string().trim().min(1).optional(),
+    avatar: contributorAvatar.optional(),
+  }),
+]);
+
 export const collections = {
   projects: defineCollection({
     loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/projects" }),
@@ -39,6 +64,7 @@ export const collections = {
       status: z.string(),
       period: z.string().trim().min(1).optional(),
       repo: z.url().optional(),
+      contributors: z.union([z.literal(false), z.array(contributor)]).default([]),
       live: z.url().optional(),
       gallery: z
         .array(z.object({ image: z.string(), caption: z.string() }))
