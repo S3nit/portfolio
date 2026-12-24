@@ -1,8 +1,18 @@
 ---
 import { diagram } from "../utils/graph.js";
 import { Minus, Plus, Maximize2, Repeat2 } from "@lucide/astro";
+import type { CollectionEntry } from "astro:content";
+interface Props {
+  flow: NonNullable<CollectionEntry<"projects">["data"]["workflow"]>;
+}
+interface Geometry {
+  width: number;
+  height: number;
+  nodes: { x:number; y:number; width:number; height:number; heads:string[]; lines:string[] }[];
+  paths: { from:string; to:string; back:boolean; d:string }[];
+}
 const { flow } = Astro.props;
-const views = await Promise.all([diagram(flow,false),diagram(flow,true)]);
+const views = await Promise.all([diagram(flow,false),diagram(flow,true)]) as Geometry[];
 const names = new Map(flow.steps.map((s,i)=>[s.id ?? "step-"+(i+1),s.title]));
 ---
 <section class="workflow" aria-labelledby="workflow">
