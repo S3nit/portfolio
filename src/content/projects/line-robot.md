@@ -12,15 +12,31 @@ cover: images/robot.svg
 workflow:
   title: Line follower control loop
   steps:
-    - title: Sense
-      detail: Read reflected light across the sensor array.
-    - title: Find the error
-      detail: Measure how far the line is from the center.
-    - title: Steer
-      detail: Multiply the error by the steering gain.
-    - title: Drive
-      detail: Speed up one wheel and slow the other.
-  feedback: Read the new line position after each correction.
+    - id: position
+      title: Line position
+      detail: Weight each sensor by its line strength.
+    - id: quality
+      title: Line strength
+      detail: Sum the readings to check visibility.
+    - id: steer
+      title: Steer
+      detail: If visible, multiply the offset by the gain.
+    - id: recover
+      title: Recover
+      detail: If lost, search briefly, then stop.
+    - id: drive
+      title: Drive
+      detail: Apply the left and right motor speeds.
+  connections: |
+    position -> steer
+    quality -> steer, recover
+    steer -> drive
+    recover -> drive
+    drive ~> position, quality
+  feedback: After the wheels move, measure both position and strength again.
+pdfs:
+  - title: Line follower field notes
+    file: documents/line-follower.pdf
 ---
 ## Reading the track
 

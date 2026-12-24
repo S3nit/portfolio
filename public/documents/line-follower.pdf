@@ -1,0 +1,329 @@
+%PDF-1.4
+%AAAA ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R /F3 4 0 R /F4 5 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Courier-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+5 0 obj
+<<
+/BaseFont /Courier /Encoding /WinAnsiEncoding /Name /F4 /Subtype /Type1 /Type /Font
+>>
+endobj
+6 0 obj
+<<
+/Contents 11 0 R /MediaBox [ 0 0 640 540 ] /Parent 10 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+7 0 obj
+<<
+/Contents 12 0 R /MediaBox [ 0 0 640 540 ] /Parent 10 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+8 0 obj
+<<
+/PageMode /UseNone /Pages 10 0 R /Type /Catalog
+>>
+endobj
+9 0 obj
+<<
+/Author (SSW) /CreationDate (D:20000101000000+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (Line following | Sensor and steering notes) /Trapped /False
+>>
+endobj
+10 0 obj
+<<
+/Count 2 /Kids [ 6 0 R 7 0 R ] /Type /Pages
+>>
+endobj
+11 0 obj
+<<
+/Length 2862
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.980392 .980392 .972549 rg
+n
+12 0 m
+628 0 l
+634.6336 0 640 5.3664 640 12 c
+640 528 l
+640 534.6336 634.6336 540 628 540 c
+12 540 l
+5.3664 540 0 534.6336 0 528 c
+0 12 l
+0 5.3664 5.3664 0 12 0 c
+h
+f*
+.192157 .356863 .807843 rg
+BT /F2 13 Tf 15.6 TL ET
+BT 1 0 0 1 36 497 Tm (SSW    /    ROBOTICS                       FIELD NOTES    01   /   02) Tj T* ET
+.098039 .12549 .188235 rg
+BT /F3 36 Tf 43.2 TL ET
+BT 1 0 0 1 36 438 Tm (Where is the line?) Tj T* ET
+.317647 .356863 .439216 rg
+BT /F1 17 Tf 20.4 TL ET
+BT 1 0 0 1 36 406 Tm (Imagine three calibrated sensors. A higher reading means darker tape.) Tj T* ET
+.858824 .913725 .988235 rg
+n
+48 264 m
+206 264 l
+212.6336 264 218 269.3664 218 276 c
+218 360 l
+218 366.6336 212.6336 372 206 372 c
+48 372 l
+41.3664 372 36 366.6336 36 360 c
+36 276 l
+36 269.3664 41.3664 264 48 264 c
+h
+f*
+.317647 .356863 .439216 rg
+BT /F2 13 Tf 15.6 TL ET
+BT 1 0 0 1 51 345 Tm (LEFT   /   -1) Tj T* ET
+.098039 .12549 .188235 rg
+BT /F3 36 Tf 43.2 TL ET
+BT 1 0 0 1 51 293 Tm (0.10) Tj T* ET
+.917647 .894118 .996078 rg
+n
+241 264 m
+399 264 l
+405.6336 264 411 269.3664 411 276 c
+411 360 l
+411 366.6336 405.6336 372 399 372 c
+241 372 l
+234.3664 372 229 366.6336 229 360 c
+229 276 l
+229 269.3664 234.3664 264 241 264 c
+h
+f*
+.317647 .356863 .439216 rg
+BT /F2 13 Tf 15.6 TL ET
+BT 1 0 0 1 244 345 Tm (CENTRE   /   0) Tj T* ET
+.098039 .12549 .188235 rg
+BT /F3 36 Tf 43.2 TL ET
+BT 1 0 0 1 244 293 Tm (0.30) Tj T* ET
+.835294 .94902 .921569 rg
+n
+434 264 m
+592 264 l
+598.6336 264 604 269.3664 604 276 c
+604 360 l
+604 366.6336 598.6336 372 592 372 c
+434 372 l
+427.3664 372 422 366.6336 422 360 c
+422 276 l
+422 269.3664 427.3664 264 434 264 c
+h
+f*
+.317647 .356863 .439216 rg
+BT /F2 13 Tf 15.6 TL ET
+BT 1 0 0 1 437 345 Tm (RIGHT   /   +1) Tj T* ET
+.098039 .12549 .188235 rg
+BT /F3 36 Tf 43.2 TL ET
+BT 1 0 0 1 437 293 Tm (0.60) Tj T* ET
+.094118 .141176 .239216 rg
+n
+48 163 m
+592 163 l
+598.6336 163 604 168.3664 604 175 c
+604 233 l
+604 239.6336 598.6336 245 592 245 c
+48 245 l
+41.3664 245 36 239.6336 36 233 c
+36 175 l
+36 168.3664 41.3664 163 48 163 c
+h
+f*
+.835294 .890196 1 rg
+BT /F4 16 Tf 19.2 TL ET
+BT 1 0 0 1 53 215 Tm (Offset = \(right - left\) / total strength) Tj T* ET
+1 1 1 rg
+BT /F2 20 Tf 24 TL ET
+BT 1 0 0 1 53 184 Tm (\(0.60 - 0.10\) / 1.00 = +0.50) Tj T* ET
+.098039 .12549 .188235 rg
+BT /F3 19 Tf 22.8 TL ET
+BT 1 0 0 1 36 120 Tm (Check the signal first) Tj T* ET
+.317647 .356863 .439216 rg
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 36 91 Tm (If the total is below the calibrated threshold, skip the division. Search) Tj T* ET
+.317647 .356863 .439216 rg
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 36 69 Tm (briefly in the last known direction, then stop if the line is still missing.) Tj T* ET
+.192157 .356863 .807843 rg
+BT /F4 12 Tf 14.4 TL ET
+BT 1 0 0 1 36 26 Tm (ILLUSTRATIVE VALUES    /    LINE FOLLOWING ROBOT) Tj T* ET
+ 
+endstream
+endobj
+12 0 obj
+<<
+/Length 2802
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.980392 .980392 .972549 rg
+n
+12 0 m
+628 0 l
+634.6336 0 640 5.3664 640 12 c
+640 528 l
+640 534.6336 634.6336 540 628 540 c
+12 540 l
+5.3664 540 0 534.6336 0 528 c
+0 12 l
+0 5.3664 5.3664 0 12 0 c
+h
+f*
+.192157 .356863 .807843 rg
+BT /F2 13 Tf 15.6 TL ET
+BT 1 0 0 1 36 497 Tm (SSW    /    ROBOTICS                       FIELD NOTES    02   /   02) Tj T* ET
+.098039 .12549 .188235 rg
+BT /F3 36 Tf 43.2 TL ET
+BT 1 0 0 1 36 438 Tm (How should the robot turn?) Tj T* ET
+.317647 .356863 .439216 rg
+BT /F1 17 Tf 20.4 TL ET
+BT 1 0 0 1 36 406 Tm (A positive offset means the tape is to the right of the robot.) Tj T* ET
+.858824 .913725 .988235 rg
+n
+48 264 m
+206 264 l
+212.6336 264 218 269.3664 218 276 c
+218 360 l
+218 366.6336 212.6336 372 206 372 c
+48 372 l
+41.3664 372 36 366.6336 36 360 c
+36 276 l
+36 269.3664 41.3664 264 48 264 c
+h
+f*
+.317647 .356863 .439216 rg
+BT /F2 13 Tf 15.6 TL ET
+BT 1 0 0 1 51 345 Tm (LEFT MOTOR) Tj T* ET
+.098039 .12549 .188235 rg
+BT /F3 36 Tf 43.2 TL ET
+BT 1 0 0 1 51 293 Tm (150) Tj T* ET
+.917647 .894118 .996078 rg
+n
+241 264 m
+399 264 l
+405.6336 264 411 269.3664 411 276 c
+411 360 l
+411 366.6336 405.6336 372 399 372 c
+241 372 l
+234.3664 372 229 366.6336 229 360 c
+229 276 l
+229 269.3664 234.3664 264 241 264 c
+h
+f*
+.317647 .356863 .439216 rg
+BT /F2 13 Tf 15.6 TL ET
+BT 1 0 0 1 244 345 Tm (BASE SPEED) Tj T* ET
+.098039 .12549 .188235 rg
+BT /F3 36 Tf 43.2 TL ET
+BT 1 0 0 1 244 293 Tm (120) Tj T* ET
+.835294 .94902 .921569 rg
+n
+434 264 m
+592 264 l
+598.6336 264 604 269.3664 604 276 c
+604 360 l
+604 366.6336 598.6336 372 592 372 c
+434 372 l
+427.3664 372 422 366.6336 422 360 c
+422 276 l
+422 269.3664 427.3664 264 434 264 c
+h
+f*
+.317647 .356863 .439216 rg
+BT /F2 13 Tf 15.6 TL ET
+BT 1 0 0 1 437 345 Tm (RIGHT MOTOR) Tj T* ET
+.098039 .12549 .188235 rg
+BT /F3 36 Tf 43.2 TL ET
+BT 1 0 0 1 437 293 Tm (90) Tj T* ET
+.094118 .141176 .239216 rg
+n
+48 163 m
+592 163 l
+598.6336 163 604 168.3664 604 175 c
+604 233 l
+604 239.6336 598.6336 245 592 245 c
+48 245 l
+41.3664 245 36 239.6336 36 233 c
+36 175 l
+36 168.3664 41.3664 163 48 163 c
+h
+f*
+.835294 .890196 1 rg
+BT /F4 16 Tf 19.2 TL ET
+BT 1 0 0 1 53 215 Tm (Correction = gain x offset) Tj T* ET
+1 1 1 rg
+BT /F2 20 Tf 24 TL ET
+BT 1 0 0 1 53 184 Tm (60 x 0.50 = 30) Tj T* ET
+.098039 .12549 .188235 rg
+BT /F3 19 Tf 22.8 TL ET
+BT 1 0 0 1 36 120 Tm (Close the loop) Tj T* ET
+.317647 .356863 .439216 rg
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 36 91 Tm (Add 30 to the left motor and subtract 30 from the right. The robot turns) Tj T* ET
+.317647 .356863 .439216 rg
+BT /F1 16 Tf 19.2 TL ET
+BT 1 0 0 1 36 69 Tm (right. Read the sensors again and reduce the correction as it centres.) Tj T* ET
+.192157 .356863 .807843 rg
+BT /F4 12 Tf 14.4 TL ET
+BT 1 0 0 1 36 26 Tm (ILLUSTRATIVE VALUES    /    LINE FOLLOWING ROBOT) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000061 00000 n 
+0000000122 00000 n 
+0000000229 00000 n 
+0000000339 00000 n 
+0000000451 00000 n 
+0000000556 00000 n 
+0000000751 00000 n 
+0000000946 00000 n 
+0000001015 00000 n 
+0000001304 00000 n 
+0000001370 00000 n 
+0000004284 00000 n 
+trailer
+<<
+/ID 
+[<f8a5ba0b34582d4e15bd769adf349dbc><f8a5ba0b34582d4e15bd769adf349dbc>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 9 0 R
+/Root 8 0 R
+/Size 13
+>>
+startxref
+7138
+%%EOF

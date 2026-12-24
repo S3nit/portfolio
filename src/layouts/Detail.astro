@@ -3,6 +3,7 @@ import "katex/dist/katex.min.css";
 import { render } from "astro:content";
 import Base from "./Base.astro";
 import Entries from "../components/Entries.astro";
+import Documents from "../components/Documents.astro";
 import Workflow from "../components/Workflow.astro";
 import Discussion from "../components/Discussion.astro";
 import { link, date, path, minutes, type Entry } from "../utils";
@@ -71,6 +72,7 @@ const related = items
     <div class="prose">
       <Content />
     </div>
+    {d.pdfs?.length ? <Documents files={d.pdfs} /> : null}
     {project?.video && (
       <video controls preload="metadata" src={link(project.video)}></video>
     )}

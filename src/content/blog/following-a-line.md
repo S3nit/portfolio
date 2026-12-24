@@ -5,6 +5,9 @@ category: Engineering
 tags: [robotics, control]
 summary: The difference between seeing a line and knowing how to steer.
 sample: true
+pdfs:
+  - title: Line follower field notes
+    file: documents/line-follower.pdf
 ---
 ## Start with a ruler
 

@@ -2,21 +2,51 @@
 
 ## Project workflows
 
-Edit the `workflow` field between the opening and closing `---` in a project file under `src/content/projects/`. The list order sets the direction of the arrows. For example, the line follower uses this configuration.
+Place the following YAML inside the existing front matter (between the two `---` lines) of a project in `src/content/projects/`. The connections are a literal text block, so arrows never affect Markdown, code samples or math in the body.
 
 ```yaml
 workflow:
   title: Line follower control loop
   steps:
-    - title: Sense
-      detail: Read reflected light across the sensor array.
-    - title: Find the error
-      detail: Measure how far the line is from the center.
-    - title: Steer
-      detail: Multiply the error by the steering gain.
-    - title: Drive
-      detail: Speed up one wheel and slow the other.
-  feedback: Read the new line position after each correction.
+    - id: position
+      title: Line position
+      detail: Weight each sensor by its line strength.
+    - id: quality
+      title: Line strength
+      detail: Sum the readings to check visibility.
+    - id: steer
+      title: Steer
+      detail: If visible, multiply the offset by the gain.
+    - id: recover
+      title: Recover
+      detail: If lost, search briefly, then stop.
+    - id: drive
+      title: Drive
+      detail: Apply the left and right motor speeds.
+  connections: |
+    position -> steer
+    quality -> steer, recover
+    steer -> drive
+    recover -> drive
+    drive ~> position, quality
+  feedback: After the wheels move, measure both position and strength again.
 ```
 
-Use at least two steps. Only each step's `title` is required. The overall title and step details are optional. Include `feedback` to connect the last block back to the first and describe the loop. Omit it for a one-way sequence. Omit the entire workflow to hide the diagram. Phones and flows with more than four steps use a vertical layout.
+- Each step needs a title. Details are optional. Choose unique IDs using lowercase letters, digits, underscores or hyphens, starting with a letter.
+- `a -> b, c` sends a forward connection to both destinations. Use separate lines with the same destination to merge branches.
+- `d ~> a, b` draws two feedback arrows in purple. Put one source on each line. Use a line starting with `#` for a comment.
+- With explicit connections, `feedback` is just a caption. Without connections, steps link in order and adding a feedback caption closes the loop. Simple lists need no IDs.
+- Add at least two steps. The build rejects duplicate IDs, duplicate connections and unknown endpoints. Omit the workflow to hide it.
+- The graph adjusts to screen size. Zoom, drag, swipe, use arrow keys or select Fit diagram to see the whole graph.
+
+## PDF documents
+
+Add files under `public/documents/`. In any project or article Markdown front matter, add one list item per PDF.
+
+```yaml
+pdfs:
+  - title: Line follower field notes
+    file: documents/line-follower.pdf
+```
+
+Use paths relative to `public/` or direct HTTPS URLs. External servers must allow cross-origin reads for inline viewing. Open PDF remains available when previews fail. The reader loads near the viewport and supports page changes, zoom and expanded view. Omit `pdfs` to hide it.

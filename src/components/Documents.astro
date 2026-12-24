@@ -1,0 +1,52 @@
+---
+import { link } from "../utils";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Minus, Plus, Maximize2, Minimize2 } from "@lucide/astro";
+interface Props { files: {title:string;file:string}[] }
+const { files } = Astro.props;
+---
+<section id="documents" aria-label="PDF documents">
+  {files.map(({file,title})=>(
+    <div class="reader">
+      <div class="doc-head">
+        <h2>{title}</h2>
+        <a href={file.startsWith("https://") ? file : link(file)} target="_blank" rel="noopener noreferrer">Open PDF <ArrowUpRight size={15}/></a>
+      </div>
+      <div class="pdf-tools" hidden>
+        <button data-act="prev" aria-label="Previous page"><ChevronLeft /></button>
+        <output aria-live="polite"></output>
+        <button data-act="next" aria-label="Next page"><ChevronRight /></button>
+        <button data-act="minus" aria-label="Zoom out"><Minus /></button>
+        <button data-act="plus" aria-label="Zoom in"><Plus /></button>
+        <button data-act="expand" aria-label="Expand viewer"><Maximize2 /><Minimize2 /></button>
+      </div>
+      <p role="status"></p>
+      <div class="paper" tabindex="0" role="region" aria-label={title} hidden>
+        <canvas></canvas>
+      </div>
+    </div>
+  ))}
+</section>
+<script>
+  import "../scripts/documents.js";
+</script>
+<style>
+  #documents { padding:28px 0; }
+  .reader + .reader { margin-top:36px; }
+  .reader [hidden], .reader:not(.expanded) [data-act="expand"] :global(svg:last-child),
+  .expanded [data-act="expand"] :global(svg:first-child) { display:none; }
+  .doc-head,.pdf-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .doc-head { justify-content:space-between; margin-bottom:16px; }
+  .doc-head h2 { margin:0; font-size:20px; }
+  .doc-head a { color:var(--blue); }
+  .pdf-tools { gap:2px; background:var(--surface); border:1px solid var(--line); border-radius:12px 12px 0 0; padding:4px; }
+  .pdf-tools button { width:36px; height:36px; justify-content:center; }
+  .pdf-tools button:disabled { opacity:.3; cursor:default; }
+  output { font-size:13px; min-width:44px; text-align:center; font-variant-numeric:tabular-nums; }
+  [data-act="minus"] { margin-left:auto; }
+  .paper { max-height:70dvh; overflow:auto; background:var(--line); padding:8px; border-radius:0 0 12px 12px; }
+  canvas { display:block; margin:auto; max-width:none; background:white; }
+  p:empty { display:none; }
+  .expanded { position:fixed; inset:0; z-index:100; background:var(--bg); padding:clamp(10px,3vw,28px); display:flex; flex-direction:column; }
+  .expanded .paper { flex:1; max-height:none; }
+  :global(html:has(.reader.expanded)) { overflow:hidden; }
+</style>
