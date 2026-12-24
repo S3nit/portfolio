@@ -1,0 +1,77 @@
+---
+title: "PLANTY — Advanced Plant Analysis System"
+date: 2026-03-01
+category: Embedded systems
+tags: [Arduino, C++, Python, Streamlit, IoT, Data analysis]
+summary: A multi-sensor plant monitoring prototype that connects an Arduino, a live dashboard and predictive analysis to help understand when a plant needs water.
+status: Completed team project
+featured: true
+discussion: planty
+cover: images/planty.webp
+coverFit: contain
+repo: https://github.com/S3nit/A17-COM_PROJ
+workflow:
+  title: Sensor data to plant care insights
+  steps:
+    - id: sensors
+      title: Environmental sensors
+      detail: Temperature, humidity, pressure, soil moisture, TDS and light.
+    - id: arduino
+      title: Arduino Mega
+      detail: Sample and validate readings every two seconds.
+    - id: display
+      title: Touchscreen
+      detail: Show vitals and the animated plant face.
+    - id: logger
+      title: Serial logger
+      detail: Append timestamped readings to CSV.
+    - id: analysis
+      title: Analysis
+      detail: Calculate derived metrics and estimate the drying trend.
+    - id: weather
+      title: Outdoor weather
+      detail: Fetch current conditions from OpenWeatherMap.
+    - id: dashboard
+      title: Streamlit dashboard
+      detail: Live charts, health indicators and watering guidance.
+  connections: |
+    sensors -> arduino
+    arduino -> display, logger
+    logger -> analysis, dashboard
+    weather -> dashboard
+    analysis -> dashboard
+  feedback: Monitoring runs continuously; watering decisions remain with the user.
+pdfs:
+  - title: "CO1010 — Team A17 project report"
+    file: documents/planty-report.pdf
+gallery:
+  - image: images/planty-temperature-humidity.png
+    caption: Temperature and relative humidity trends — original report figure.
+  - image: images/planty-moisture.png
+    caption: Soil hydration and evaporation patterns — original report figure.
+  - image: images/planty-forecast.png
+    caption: Soil moisture depletion and linear-regression forecast — original report figure.
+---
+## Project overview
+
+PLANTY was developed as a semester team project by **Team A17** for CO1010 at the Faculty of Engineering, University of Peradeniya (February–March 2026). It brings together embedded electronics, a local user interface and data analysis to make the environment around a plant easier to understand.
+
+## Hardware and sensing
+
+An Arduino Mega collects six environmental measurements: temperature, relative humidity, atmospheric pressure (BME280), soil moisture (capacitive HW-280), total dissolved solids (TDS probe) and light intensity (LDR). An ILI9341 touchscreen lets the user switch between live readings and an animated plant face that reacts to sensor conditions.
+
+## Software and monitoring
+
+The firmware streams readings over serial to a Python logger, which saves timestamped observations in CSV. A Streamlit dashboard refreshes live measurements and charts, including derived indicators such as vapor pressure deficit (VPD), temperature-compensated TDS and pressure changes. Outdoor weather data helps contextualize watering recommendations.
+
+## Results and prediction
+
+The team observed daily temperature and humidity cycles, repeated irrigation spikes and faster soil-moisture depletion during daylight. The report describes a minimum temperature near 18°C and peaks around 32–33°C in the monitored environment.
+
+A linear-regression model extrapolates the soil-moisture drying trend toward a selected wilting threshold. The estimated time to that threshold is a forecast, not a guarantee of plant health; its reliability depends on calibration, species and environmental conditions.
+
+## Lessons learned
+
+The project combined hardware integration, sensor validation, data logging, visualization and predictive modelling. AI-assisted development helped with software optimization and plotting, while biological assumptions and wilting thresholds required manual review.
+
+The original report and its figures are included below. The source repository contains firmware, the Python dashboard and data-analysis scripts.

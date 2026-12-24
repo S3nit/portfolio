@@ -50,3 +50,18 @@ pdfs:
 ```
 
 Use paths relative to `public/` or direct HTTPS URLs. External servers must allow cross-origin reads for inline viewing. Open PDF remains available when previews fail. The reader loads near the viewport and supports page changes, zoom and expanded view. Omit `pdfs` to hide it.
+
+## Project media and repository links
+
+Place images under `public/images/`; set `cover` to the relative file path. Add `coverFit: contain` for photographs that should not be cropped. Add a `repo` HTTPS URL to any project to show a repository link on its card and detail page. Optional gallery figures appear beneath the project content.
+
+```yaml
+cover: images/planty.webp
+coverFit: contain
+repo: https://github.com/S3nit/A17-COM_PROJ
+gallery:
+  - image: images/planty-temperature-humidity.png
+    caption: Temperature and relative humidity trends
+```
+
+Leave `repo` out when no source repository is available.

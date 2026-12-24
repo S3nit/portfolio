@@ -8,6 +8,7 @@ const linkedIn = p.social.LinkedIn || "https://www.linkedin.com/in/senithu-sethm
 const email = p.email || "wmsenithusethmin@gmail.com";
 const work = (await published("projects"))
   .filter((e) => e.data.featured)
+  .sort((a, b) => Number(a.data.sample) - Number(b.data.sample))
   .slice(0, 3);
 // Add competition photos under public/achievements and list newest results first.
 const achievements: { image: string; alt: string; caption: string }[] = [];

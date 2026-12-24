@@ -24,6 +24,7 @@ export const collections = {
     loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/projects" }),
     schema: common.extend({
       cover: z.string(),
+      coverFit: z.enum(["cover", "contain"]).default("cover"),
       status: z.string(),
       repo: z.url().optional(),
       live: z.url().optional(),

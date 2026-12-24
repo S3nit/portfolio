@@ -8,7 +8,7 @@ import Workflow from "../components/Workflow.astro";
 import Discussion from "../components/Discussion.astro";
 import { link, date, path, minutes, type Entry } from "../utils";
 import { profile } from "../data/profile";
-import { ArrowLeft, Share2, Link } from "@lucide/astro";
+import { ArrowLeft, Share2, Link, GitBranch, ArrowUpRight } from "@lucide/astro";
 interface Props {
   entry: Entry;
   items: Entry[];
@@ -51,11 +51,12 @@ const related = items
           width="720"
           height="468"
           class="banner"
+          data-fit={project.coverFit}
           src={link(project.cover)}
           alt={d.title}
         />
         <div class="actions">
-          {project.repo && <a href={project.repo}>Source on GitHub ↗</a>}
+          {project.repo && <a class="repo-action" href={project.repo} target="_blank" rel="noopener noreferrer"><GitBranch /> View Repository <ArrowUpRight /></a>}
           {project.live && <a href={project.live}>Live demo ↗</a>}
         </div>
       </>
@@ -77,7 +78,7 @@ const related = items
       <video controls preload="metadata" src={link(project.video)}></video>
     )}
     {project?.gallery?.map((g) => (
-      <figure>
+      <figure class="project-figure">
         <img loading="lazy" src={link(g.image)} alt={g.caption} />
         <figcaption>{g.caption}</figcaption>
       </figure>
@@ -117,3 +118,11 @@ const related = items
     </section>
   )}
 </Base>
+
+<style>
+  .banner[data-fit="contain"] { aspect-ratio: auto; height: auto; max-height: 680px; object-fit: contain; background: var(--surface); }
+  .repo-action { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
+  .repo-action:hover { border-color: var(--blue); }
+  .project-figure { margin: 24px 0; }
+  .project-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+</style>

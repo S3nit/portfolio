@@ -1,11 +1,16 @@
 ---
-import { ArrowUpRight, Star } from "@lucide/astro";
+import { ArrowUpRight, Star, GitBranch } from "@lucide/astro";
 import { date, link, minutes, path, type Entry } from "../utils";
 interface Props {
   items: Entry[];
   archive?: boolean;
 }
 const { items, archive } = Astro.props;
+const attributes = (e: Entry) => ({
+  "data-category": e.data.category,
+  "data-tags": JSON.stringify(e.data.tags),
+  "data-search": [e.data.title, e.data.summary, e.data.category, ...e.data.tags].join(" ").toLowerCase(),
+});
 ---
 
 <div class={items[0]?.collection === "projects" ? "cards" : "writing"}>
@@ -13,34 +18,14 @@ const { items, archive } = Astro.props;
     <>
       {archive &&
         e.collection === "blog" &&
-        e.data.date.getUTCFullYear() !==
-          items[i - 1]?.data.date.getUTCFullYear() && (
+        e.data.date.getUTCFullYear() !== items[i - 1]?.data.date.getUTCFullYear() && (
           <h2 class="year">{e.data.date.getUTCFullYear()}</h2>
         )}
-      <a
-        class="entry"
-        href={path(e)}
-        data-category={e.data.category}
-        data-tags={JSON.stringify(e.data.tags)}
-        data-search={[
-          e.data.title,
-          e.data.summary,
-          e.data.category,
-          ...e.data.tags,
-        ]
-          .join(" ")
-          .toLowerCase()}
-      >
-        {e.collection === "projects" ? (
-          <>
+      {e.collection === "projects" ? (
+        <div class="entry project-entry" {...attributes(e)}>
+          <a class="project-main" href={path(e)}>
             <div class="cover">
-              <img
-                loading="lazy"
-                width="720"
-                height="468"
-                src={link(e.data.cover)}
-                alt=""
-              />
+              <img loading="lazy" width="720" height="468" src={link(e.data.cover)} data-fit={e.data.coverFit} alt="" />
             </div>
             <div class="details">
               <h3>
@@ -50,27 +35,53 @@ const { items, archive } = Astro.props;
               </h3>
               <p>{e.data.summary}</p>
               <small>{e.data.tags.join(" · ")}</small>
-              <small>
-                {e.data.date.getUTCFullYear()} / {e.data.status}
-                {e.data.sample ? " / Sample" : ""}
-              </small>
+              <small>{e.data.date.getUTCFullYear()} / {e.data.status}{e.data.sample ? " / Sample" : ""}</small>
             </div>
-          </>
-        ) : (
-          <>
-            <div>
-              <small>
-                {e.data.category} · {minutes(e)}
-                {e.data.sample ? " · Sample" : ""}
-              </small>
-              <h3>{e.data.title}</h3>
-              {archive && <p>{e.data.tags.map((t) => "#" + t).join(" ")}</p>}
-            </div>
-            <small>{date(e)}</small>
-            <ArrowUpRight />
-          </>
-        )}
-      </a>
+          </a>
+          {e.data.repo && (
+            <a class="project-repo" href={e.data.repo} target="_blank" rel="noopener noreferrer" aria-label={`View repository for ${e.data.title} (opens in a new tab)`}>
+              <GitBranch /> Repository <ArrowUpRight />
+            </a>
+          )}
+        </div>
+      ) : (
+        <a class="entry" href={path(e)} {...attributes(e)}>
+          <div>
+            <small>{e.data.category} · {minutes(e)}{e.data.sample ? " · Sample" : ""}</small>
+            <h3>{e.data.title}</h3>
+            {archive && <p>{e.data.tags.map((t) => "#" + t).join(" ")}</p>}
+          </div>
+          <small>{date(e)}</small>
+          <ArrowUpRight />
+        </a>
+      )}
     </>
   ))}
 </div>
+
+<style>
+  .cards .project-main {
+    display: block; color: inherit; font-weight: 400; min-width: 0;
+    font-size: inherit; letter-spacing: inherit;
+  }
+  .project-entry .project-main:hover h3 { color: var(--blue); }
+  .project-main .cover img[data-fit="contain"] { object-fit: contain; background: var(--surface); }
+  .project-entry .project-repo {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+    padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px;
+    font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--muted);
+  }
+  .project-entry .project-repo:hover { color: var(--blue); border-color: var(--blue); }
+  .project-repo :global(svg) { width: 14px; height: 14px; }
+  .list .project-entry { padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .cards.list .project-main {
+    display: grid; grid-template-columns: minmax(0, 26%) minmax(0, 1fr);
+    align-items: start; gap: 24px; padding: 0; border: 0;
+  }
+  .list .project-main .cover { width: 100%; }
+  .list .project-entry .project-repo { margin-left: calc(26% + 24px); }
+  @media (max-width: 760px) {
+    .cards.list .project-main { gap: 12px; }
+    .list .project-entry .project-repo { margin-left: calc(26% + 12px); }
+  }
+</style>
