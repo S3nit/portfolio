@@ -73,8 +73,8 @@ function installSeason(hero, miu) {
   }
   const capTime = 21, collapseTime = capTime + 40, cycle = collapseTime + 4;
   let lean = 0;
-  function pose(offset=0,turn=0,active=false) {
-    miu.dispatchEvent(new CustomEvent("miu-stage",{detail:{offset,turn,active}}));
+  function pose(offset=0,turn=0,active=false,nap=false) {
+    miu.dispatchEvent(new CustomEvent("miu-stage",{detail:{offset,turn,active,nap}}));
   }
   function tick(now) {
     frame = requestAnimationFrame(tick);
@@ -85,17 +85,20 @@ function installSeason(hero, miu) {
     const dark = document.documentElement.dataset.theme === "dark";
     const home = miu.hasAttribute("data-at-start");
     const playing = home && miu.getAttribute("aria-expanded") === "false";
-    // Pause the choreography for chat. Once dressed, the snowman has its
-    // own lifetime and can melt away even when the chat stays open.
+    // Leave the completed sculpture on the bar if Miu is carried away.
+    // Only an uninterrupted show goes on to collapse and rebuild it.
     const holding = act>=capTime && act<collapseTime;
-    if (playing || act>=capTime) act = (act+(holding ? seconds : dt))%cycle;
-    if (!home) act = 0;
+    if (!home) {
+      if (!holding) act = 0;
+    } else if (playing || act>=capTime) {
+      act = (act+(holding ? seconds : dt))%cycle;
+    }
     ctx.clearRect(0,0,width,height);
     ctx.save();
     ctx.translate(origin,height);
     if (scene === "christmas") {
       snow(dark);
-      const target = home ? build(act,dt,playing) : 0;
+      const target = home || act>=capTime ? build(act,dt,playing,home) : 0;
       lean = home ? lean + ((playing ? target : 0)-lean)*(1-Math.exp(-dt*16)) : 0;
       face.style.rotate = Math.abs(lean) > .01 ? lean+"deg" : "";
     } else {
@@ -222,7 +225,7 @@ function installSeason(hero, miu) {
   }
   function rollingBall(x,y,r,angle,amount) {
     ball(x,y,r);
-    if (amount<=0) return;
+    if (r<=0 || amount<=0) return;
     ctx.save();
     ctx.translate(x,y);
     ctx.rotate(angle);
@@ -243,7 +246,7 @@ function installSeason(hero, miu) {
     dot(0,0,12,"#ce6278",3.1);
     dot(-3,-1,7,"#f7a096",.7);
   }
-  function build(t,dt,playing) {
+  function build(t,dt,playing,home) {
     const phase=(start,duration)=>ease((t-start)/duration);
     const roll=phase(.5,3.7), retreat=phase(4.4,1.8);
     const push=phase(6.4,2.5), stack=phase(9,1.6);
@@ -258,17 +261,20 @@ function installSeason(hero, miu) {
     const shift=-53*roll*(1-retreat)-27*push*(1-approach)-92*(approach-reveal);
     const step=sin(PI*roll)+sin(PI*push)+sin(PI*retreat)+sin(PI*reveal);
     const wiggle=sin(t*8)*trim;
-    pose(center-(92+shift+wiggle*2)*scale,cover,t<capTime+.8 || t>collapseTime-.8);
+    if (home) {
+      const nap = t>=capTime+4 && t<collapseTime-.8;
+      pose(center-(92+shift+wiggle*2)*scale,cover,!nap,nap);
+    }
     if (playing && t>=capTime && t-dt<capTime) cheer();
     ctx.save();
     ctx.translate(center,-4);
     ctx.scale(-scale,scale);
     ctx.globalAlpha=phase(0,.5)*(1-melt);
-    const r=5+12*roll, bx=64*(1-roll);
+    const r=17*phase(.5,3.3), bx=64*(1-roll);
     const settle=Math.max(0,t-10.6);
     const bounce=Math.exp(-settle*6)*sin(settle*17);
     const squash=1-.065*bounce-.76*fall;
-    dot(bx,0,r+4,"#7d86b333",2.5);
+    if (r>0) dot(bx,0,r*1.24,"#7d86b333",Math.min(r,2.5));
     ctx.save();
     ctx.translate(bx,0);
     ctx.scale(1+.05*bounce+.7*fall,squash);
@@ -286,7 +292,7 @@ function installSeason(hero, miu) {
       ctx.rotate(-1.35*fall);
       rollingBall(0,0,headR,-push*4-stack*2,1-phase(10.4,.7));
       if (t>13.25) {
-        const blink=1-.9*Math.exp(-Math.pow(sin((t-19)*.75)*14,2));
+        const blink=home ? 1-.9*Math.exp(-Math.pow(sin((t-19)*.75)*14,2)) : 1;
         for (const side of [-1,1]) {
           dot(side*5,-1,1.35,"#604550",1.65*blink);
           dot(side*8,3,2,"#ffadac",1.1);

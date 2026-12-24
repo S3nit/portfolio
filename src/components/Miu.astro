@@ -7,7 +7,7 @@ import { link } from "../utils";
     <canvas width="240" height="240" aria-hidden="true"></canvas>
   </button>
   <div id="miu-panel" role="region" aria-label="Ask Miu" hidden>
-    <div class="miu-speech"><a id="miu-line"></a></div>
+    <div class="miu-speech"><span class="miu-sizer" aria-hidden="true"></span><a id="miu-line"></a></div>
     <span class="miu-sr" role="status"></span>
     <div class="miu-choices" hidden>
       <a href={link("projects/")} hidden>All projects →</a>
@@ -26,7 +26,7 @@ import { link } from "../utils";
     </div>
     <form>
       <input aria-label="Ask Miu a question" aria-describedby="miu-help" placeholder="Show me projects" maxlength="240" autocomplete="off" required />
-      <span class="miu-sr" id="miu-help">Press Tab to fill the suggestion, Enter to send, or Escape to close.</span><kbd aria-hidden="true">Tab</kbd>
+      <span class="miu-sr" id="miu-help">Swipe right or press Tab to fill the suggestion, Enter to send, or Escape to close.</span><kbd aria-hidden="true">Tab</kbd>
       <button type="submit" aria-label="Send question"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 15V3M3 9l6-6 6 6"/></svg></button>
     </form>
   </div>
@@ -60,7 +60,8 @@ body:has(#navigation.open) #miu {
   position: absolute;
   bottom: 96%;
   right: 14px;
-  width: min(286px, calc(100vw - 32px));
+  width: max-content;
+  max-width: min(286px, calc(100vw - 32px));
   max-height: calc(100dvh - 200px);
   overflow: auto;
   color: var(--ink);
@@ -73,7 +74,22 @@ body:has(#navigation.open) #miu {
   padding: 10px;
   transform-origin: 90% 100%;
 }
-#miu-panel.hello { translate: 0 -24px; width: min(218px, calc(100vw - 32px)); padding: 6px 10px; }
+#miu-panel.hello { translate: 0 -24px; max-width: min(218px, calc(100vw - 32px)); padding: 6px 10px; }
+/* Reserve the complete phrase so the bubble stays steady during typing. */
+#miu-panel .miu-speech { display: grid; grid-template-columns: minmax(0, 1fr); }
+#miu-line, .miu-sizer { grid-area: 1 / 1; }
+.miu-sizer { visibility: hidden; padding-right: 5px; }
+#miu-panel:not(.hello)::before {
+  content: attr(data-hint);
+  display: block;
+  height: 0;
+  visibility: hidden;
+  white-space: pre;
+  font-size: 14px;
+  letter-spacing: -.02em;
+  padding-right: 90px;
+  min-width: 164px;
+}
 #miu-panel.hello form { display: none; }
 #miu-panel.hello .miu-speech { padding: 2px; min-height: 26px; }
 #miu-panel.pop {
@@ -151,6 +167,7 @@ body:has(#navigation.open) #miu {
 }
 #miu form input {
   flex: 1;
+  width: 0;
   min-width: 0;
   outline: none;
   border: none;
@@ -197,9 +214,10 @@ body:has(#navigation.open) #miu {
   }
 }
 @media (pointer: coarse) {
-  #miu kbd {
-    display: none;
-  }
+  #miu kbd { font-size: 0; }
+  #miu kbd::after { content: "→"; font-size: 14px; }
+  #miu-panel:not(.hello)::before { font-size: 16px; }
+  #miu input:placeholder-shown { touch-action: pan-y pinch-zoom; }
   #miu form input {
     font-size: 16px;
   }
@@ -236,8 +254,8 @@ body:has(#navigation.open) #miu {
 </style>
 <script is:inline>
 (() => {
-  let stageX = 0, turning = 0, building = false;
-  let lifted=0, swing=0, swingSpeed=0, wave=0, stretch=0, dance=0, wink=0, kick=0;
+  let stageX = 0, turning = 0, building = false, napping = false;
+  let lifted=0, swing=0, swingSpeed=0, wave=0, stretch=0, dance=0, kick=0;
   function draw(c, t, sleep, look, hop) {
     const g = c.getContext("2d"),
       { sin, cos, PI, exp, abs, pow } = Math,
@@ -350,15 +368,14 @@ body:has(#navigation.open) #miu {
       g.lineCap = "round";
       g.strokeStyle = "#61342c";
       let x = i * 19;
-      const smile = i===1 ? Math.max(happy,wink) : happy;
-      const span = 8 * (sleep + smile * (1 - sleep)),
-        half = (6 * blink + lifted*5) * (1 - sleep) * (1 - smile);
+      const span = 8 * (sleep + happy * (1 - sleep)),
+        half = (6 * blink + lifted*5) * (1 - sleep) * (1 - happy);
       g.lineWidth = 9 - span / 4;
-      g.moveTo(x - span, 3 * smile - half);
-      g.quadraticCurveTo(x, -11 * smile, x + span, 3 * smile + half + 0.01);
+      g.moveTo(x - span, 3 * happy - half);
+      g.quadraticCurveTo(x, -11 * happy, x + span, 3 * happy + half + 0.01);
       g.stroke();
     }
-    if (lifted>.01) blob(0,19,7*lifted,10*lifted,"#924b43");
+    if (lifted>.01) blob(0,19,4.3*lifted,5.6*lifted,"#924b43");
     g.restore();
     for (let i of [-1, 1]) {
       const hello = i===1 ? wave : 0;
@@ -394,6 +411,7 @@ body:has(#navigation.open) #miu {
   const trigger = widget.querySelector("#miu-trigger"),
     panel = widget.querySelector("#miu-panel");
   const canvas = trigger.querySelector("canvas");
+  const sizer = widget.querySelector(".miu-sizer");
   const line = widget.querySelector("#miu-line"),
     status = widget.querySelector("[role=status]");
   const input = widget.querySelector("input"),
@@ -546,6 +564,7 @@ body:has(#navigation.open) #miu {
     input.placeholder = askingName
       ? "Your first name"
       : prompts[hint % prompts.length];
+    panel.dataset.hint = input.placeholder;
     widget.querySelector("kbd").hidden = askingName;
     if (!still() && !askingName && !input.value && !panel.hidden)
       hintTimer = setTimeout(() => {
@@ -570,8 +589,29 @@ body:has(#navigation.open) #miu {
     )
       return;
     e.preventDefault();
+    fillHint();
+  });
+  function fillHint() {
     input.value = input.placeholder;
     input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus({preventScroll:true});
+    input.setSelectionRange(input.value.length,input.value.length);
+  }
+  let swipe;
+  input.addEventListener("pointerdown", e => {
+    swipe = null;
+    if (e.pointerType!=="touch" || !e.isPrimary || input.value || askingName) return;
+    swipe = {id:e.pointerId, x:e.clientX, y:e.clientY, hint:input.placeholder};
+    input.setPointerCapture(e.pointerId);
+  });
+  input.addEventListener("pointercancel", () => { swipe=null; });
+  input.addEventListener("pointerup", e => {
+    const start=swipe;
+    swipe=null;
+    if (!start || e.pointerId!==start.id || input.value || askingName ||
+        input.placeholder!==start.hint) return;
+    const dx=e.clientX-start.x;
+    if (dx>=34 && dx>2*Math.abs(e.clientY-start.y)) fillHint();
   });
   function greet() {
     hint = visits % 3;
@@ -667,7 +707,7 @@ body:has(#navigation.open) #miu {
     const dt = Math.min(70, now - lastPaint);
     if (dt >= 1000/120 - .5) {
       const flying = !!(drag?.moved || held || fallFrame);
-      const resting = !building && !flying && now-lastActive>30000 && panel.hidden;
+      const resting = !building && !flying && (napping || now-lastActive>30000) && panel.hidden;
       const blend = 1-Math.exp(-dt/95);
       lifted += (Number(flying)-lifted)*blend;
       // A damped pendulum reacts to sideways motion and settles on release.
@@ -683,7 +723,6 @@ body:has(#navigation.open) #miu {
       const pose = (start,length) => Math.sin(Math.PI*clamp((beat-start)/length,0,1))**2;
       const party = building && trigger.dataset.holiday==="new-year";
       wave += ((idle ? pose(1,2.6) : 0)-wave)*blend;
-      wink += ((idle ? pose(7,.72) : 0)-wink)*blend;
       stretch += ((idle ? pose(10,2.2) : 0)-stretch)*blend;
       dance += ((party ? Math.sin(now*.00754) : 0)-dance)*blend;
       sleep +=
@@ -713,6 +752,7 @@ body:has(#navigation.open) #miu {
   }
   function type() {
     const target = lines[index];
+    if (!line.textContent) sizer.textContent = target;
     line.classList.add("typing");
     if (line.textContent.length < target.length) {
       line.textContent = target.slice(0, line.textContent.length + 1);
@@ -743,7 +783,7 @@ body:has(#navigation.open) #miu {
     line.removeAttribute("href");
     destination = typeof route === "string" ? route : paths[route];
     if (still() && destination) line.setAttribute("href", destination);
-    if (still()) line.textContent = messages.join(" ");
+    if (still()) line.textContent = sizer.textContent = messages.join(" ");
     else if (line.textContent) erase();
     else type();
   }
@@ -751,8 +791,8 @@ body:has(#navigation.open) #miu {
     cancelAnimationFrame(frame);
     if (still()) {
       stop();
-      line.textContent = lines.join(" ");
-      lifted=swing=swingSpeed=wave=stretch=dance=wink=0;
+      line.textContent = sizer.textContent = lines.join(" ");
+      lifted=swing=swingSpeed=wave=stretch=dance=0;
       draw(canvas, 0, 0, 0, 2);
     } else if (!document.hidden) frame = requestAnimationFrame(animate);
   }
@@ -776,8 +816,9 @@ body:has(#navigation.open) #miu {
     fraction = 0.5;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   // Keep the moving hit target and the chat anchor together during the show.
-  function stage(offset=0, turn=0, active=false) {
-    if (stageX === offset && turning === turn && building === active) return;
+  function stage(offset=0, turn=0, active=false, nap=false) {
+    if (stageX === offset && turning === turn && building === active && napping === nap) return;
+    napping = nap;
     stageX = offset;
     turning = turn;
     building = active;
@@ -786,7 +827,7 @@ body:has(#navigation.open) #miu {
     if (!panel.hidden) schedule();
   }
   trigger.addEventListener("miu-stage", ({detail}) => {
-    if (initial && !still()) stage(detail.offset,detail.turn,detail.active);
+    if (initial && !still()) stage(detail.offset,detail.turn,detail.active,detail.nap);
     else stage();
   });
   trigger.addEventListener("miu-celebrate", () => {
