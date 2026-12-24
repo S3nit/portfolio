@@ -75,6 +75,12 @@ footer{padding:26px 0;border-top:1px solid var(--edge);color:var(--soft);font-si
   .label:before { background:#689879; box-shadow:0 0 0 4px #6898791a; }
   main { padding:48px 0; }
   @media(max-height:480px){main{padding:12px 0}}
+  nav { display:flex; margin-top:16px; }
+  nav a { display:grid; place-items:center; width:44px; height:44px; color:#57575d; border-radius:8px; }
+  nav svg { width:19px; height:19px; }
+  nav a:hover, nav a:focus-visible { color:var(--ink); }
+  nav a:focus-visible { outline:2px solid var(--blue); }
+  @media(max-height:480px){ nav { margin-top:3px; } }
 </style><!-- Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git) GeistMono-Italic[wght].ttf: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -366,6 +372,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <h1>I’ll be <em>right back</em><span>.</span></h1>
 <p>I’m making a few updates to my portfolio. Please check back soon.</p>
 <button id="retry">Try again <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+<nav aria-label="Social links">
+        <a href="https://github.com/S3nit" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 22v-3.6c-4.1 1.3-4.1-2.2-6-2.6M15 22v-4.1c0-1-.3-1.8-1-2.3 3.4-.4 7-1.7 7-7a5.6 5.6 0 0 0-1.6-4A5.1 5.1 0 0 0 19.2 1S18 0.6 15 2.5a14 14 0 0 0-6 0C6 .6 4.8 1 4.8 1a5.1 5.1 0 0 0-.2 3.6A5.6 5.6 0 0 0 3 8.6c0 5.3 3.6 6.6 7 7-.7.5-1 1.3-1 2.3v1"/>
+          </svg>
+        </a>
+        <a href="https://www.linkedin.com/in/senithu-sethmin-warnakulasooriya-099327351/" aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="4"/>
+            <path d="M7 10v7M7 6.8v.4M11 17v-7m0 3c0-4 6-4 6 0v4"/>
+          </svg>
+        </a>
+        <a href="mailto:wmsenithusethmin@gmail.com" aria-label="Email" title="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></a>
+      </nav>
 </section></main>
 <footer><span>Senithu Sethmin Warnakulasooriya</span></footer>
 <script>
