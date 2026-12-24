@@ -49,17 +49,11 @@ const url = new URL(Astro.url.pathname, Astro.site);
       }).replaceAll("<", "\\u003c")}
     />
     <script is:inline>
-      const root = document.documentElement,
-        media = matchMedia("(prefers-color-scheme:dark)");
-      function applyTheme() {
-        let t;
-        try {
-          t = localStorage.theme;
-        } catch {}
-        root.dataset.theme = t || (media.matches ? "dark" : "light");
-      }
-      applyTheme();
-      media.onchange = applyTheme;
+      const root = document.documentElement;
+      root.dataset.theme = "light";
+      try {
+        if (sessionStorage.theme === "dark") root.dataset.theme = "dark";
+      } catch {}
     </script>
   </head>
   <body id="top">
@@ -132,7 +126,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
         let t = root.dataset.theme === "dark" ? "light" : "dark";
         root.dataset.theme = t;
         try {
-          localStorage.theme = t;
+          sessionStorage.theme = t;
         } catch {}
       };
       const toggle = (open) => {

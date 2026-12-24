@@ -11,6 +11,16 @@ const work = (await published("projects"))
   .slice(0, 3);
 // Add competition photos under public/achievements and list newest results first.
 const achievements: { image: string; alt: string; caption: string }[] = [];
+const samples = [
+  { title: "Line following", result: "First place", color: "#a8c9ef",
+    art: "M28 20H14Q14 43 34 43M72 20H86Q86 43 66 43M50 64V79M34 86H66L63 79H37Z M27 14H73Q70 64 50 64Q30 64 27 14Z" },
+  { title: "Design challenge", result: "Best concept", color: "#c6b2ed",
+    art: "M27 12H42L60 44H44Z M73 12H58L48 32L56 44Z M50 38A25 25 0 1 1 49.99 38Z" },
+  { title: "Robotics challenge", result: "Runner-up", color: "#9edacc",
+    art: "M35 63L26 89L40 84L47 91L53 65 M65 63L74 89L60 84L53 91L47 65 M50 10L59 16L70 16L74 26L81 34L78 44L78 55L68 60L62 70L50 68L38 70L32 60L22 55L22 44L19 34L26 26L30 16L41 16Z" },
+  { title: "Innovation showcase", result: "Finalist", color: "#ffbf9b",
+    art: "M25 34L40 13H60L75 34L50 72Z M25 34H75 M40 13L35 34L50 72L65 34L60 13 M36 76H64L70 86H30Z" },
+];
 const posts = (await published("blog")).slice(0, 3);
 ---
 
@@ -95,18 +105,27 @@ const posts = (await published("blog")).slice(0, 3);
         </figure>
       ))}
       {achievements.length === 0 && (
-        <figure class="upcoming">
-          <div class="competition-art" aria-hidden="true">
-            <svg viewBox="0 0 180 112" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M64 27H49C49 46 58 54 72 54M116 27H131C131 46 122 54 108 54M90 69V86M74 92H106L103 86H77Z"/>
-              <path d="M63 20H117C116 52 103 69 90 69S64 52 63 20Z" fill="var(--surface)"/>
-              <path d="M90 31L93 39L102 42L93 45L90 53L87 45L78 42L87 39Z" fill="#ffcf82" stroke="#dca44a" stroke-width="1.4"/>
-              <path d="M27 53V63M22 58H32M148 17V31M141 24H155M134 73V81M130 77H138" stroke="var(--blue)"/>
-              <path d="M36 29L32 24M50 79L44 84M151 51L157 46" stroke="#e7906b" stroke-width="3"/>
-            </svg>
+        <div class="sample-window" role="group" aria-label="Sample competition results" tabindex="0">
+          <div class="sample-track">
+            {[false, true].map(copy => (
+              <div class="sample-set" aria-hidden={copy ? "true" : undefined}>
+                {samples.map(({ title, result, color, art }, n) => (
+                  <figure style={`--tint:${color}`}>
+                    <div class="competition-art">
+                      <span>Sample</span>
+                      <svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d={art} fill="var(--surface)" />
+                        <path transform={`translate(50 ${[34,63,40,34][n]})`} d="M0 -10L3 -3L10 0L3 3L0 10L-3 3L-10 0L-3 -3Z" fill="var(--tint)" stroke-width="1.5"/>
+                        <path d="M7 53V63M2 58H12M88 4V14M83 9H93M83 67L89 73M9 37L5 33" stroke="var(--blue)" stroke-width="1.6"/>
+                      </svg>
+                    </div>
+                    <figcaption><strong>{title}</strong> · {result}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            ))}
           </div>
-          <figcaption>Competition photos and results coming soon.</figcaption>
-        </figure>
+        </div>
       )}
     </div>
   </section>
@@ -118,12 +137,39 @@ const posts = (await published("blog")).slice(0, 3);
   .results figure:only-child { grid-column: 1 / -1; }
   .results img { display: block; width: 100%; max-height: 580px; object-fit: contain; background: var(--surface); border-radius: 12px; }
   .results figcaption { font-family: inherit; margin-top: 12px; color: var(--muted); font-size: 14px; line-height: 1.55; }
-  .competition-art {
-    display: grid; place-items: center; height: clamp(150px,19vw,230px); border-radius: 12px;
-    background: radial-gradient(ellipse at 0 100%,#9abdec45,transparent 66%),
-      radial-gradient(ellipse at 100% 0,#ffb48844,transparent 62%),var(--surface);
+  .sample-window { grid-column: 1 / -1; container-type: inline-size; overflow: hidden; min-width: 0; }
+  .sample-track, .sample-set { display: flex; width: max-content; }
+  .sample-set { gap: 20px; padding-right: 20px; }
+  .sample-track { animation: slide-results 19s cubic-bezier(.55,0,.2,1) infinite; }
+  @media (hover:hover) { .sample-window:hover .sample-track { animation-play-state: paused; } }
+  .sample-window:focus-visible .sample-track { animation-play-state: paused; }
+  @keyframes slide-results {
+    0%,19% { transform: translateX(0); }
+    25%,44% { transform: translateX(-12.5%); }
+    50%,69% { transform: translateX(-25%); }
+    75%,94% { transform: translateX(-37.5%); }
+    100% { transform: translateX(-50%); }
   }
-  .competition-art svg { width: clamp(134px,17vw,205px); height: auto; }
+  .sample-set figure { width: clamp(245px, 26vw, 335px); width: calc((100cqw - 40px)/3); }
+  @container (max-width: 830px) { .sample-set figure { width: calc((100cqw - 20px)/2); } }
+  @container (max-width: 540px) { .sample-set figure { width: 100cqw; } }
+  .sample-set strong { color: var(--ink); font-weight: 500; }
+  .competition-art {
+    position: relative; display: grid; place-items: center; aspect-ratio: 16/10; border-radius: 12px;
+    background: radial-gradient(ellipse at 20% 0%,color-mix(in srgb,var(--tint) 60%,transparent),transparent 85%),
+      color-mix(in srgb,var(--tint) 19%,var(--surface));
+  }
+  .competition-art span {
+    position: absolute; top: 12px; left: 12px; font-size: 11px;
+    padding: 3px 9px; border-radius: 16px; background: var(--surface);
+  }
+  .competition-art svg { width: 34%; height: auto; }
+  @media (prefers-reduced-motion: reduce) {
+    .sample-track { animation: none; width: auto; }
+    .sample-set { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(240px,100%),1fr)); width: 100%; padding: 0; }
+    .sample-set figure { width: auto; }
+    .sample-set[aria-hidden] { display: none; }
+  }
   @media (max-width: 700px) { .results { grid-template-columns: 1fr; } }
   .hero { display: flow-root; position: relative; isolation: isolate; }
   :global(body:has(.aurora)) { overflow-x: clip; }

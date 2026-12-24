@@ -32,6 +32,49 @@ svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;stroke
 footer{padding:26px 0;border-top:1px solid var(--edge);color:var(--soft);font-size:13px}
 @media(max-width:760px){header{height:68px}.logo{width:62px}h1{font-size:min(11.6vw,54px)}footer{font-size:11px;padding:18px 0}p{font-size:16px}.label{font-size:12px}}
 @media(max-height:480px){header{height:46px}main{padding:10px 0}h1{font-size:38px;margin:6px 0}button{margin-top:10px;padding:8px 15px}footer{padding:8px 0}}
+  .aurora {
+    --blue: #9abdec;
+    --violet: #c4afe9;
+    --mint: #a9d9d0;
+    --peach: #ffb488;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    opacity: .40;
+    
+  }
+
+  .aurora span {
+    position: absolute;
+    width: 78%;
+    height: 118%;
+    background: radial-gradient(ellipse, currentColor, transparent 69%);
+    animation: drift 30s ease-in-out infinite;
+    translate: var(--dx, 0px) var(--dy, 0px);
+    transition: translate .48s ease-out, opacity .48s ease-out;
+    opacity: var(--strength, 1);
+  }
+  .aurora span:nth-child(1) { color: var(--blue); left: -33%; top: -42%; }
+  .aurora span:nth-child(2) { color: var(--violet); right: -33%; top: -42%; animation-delay: -7.5s; }
+  .aurora span:nth-child(3) { color: var(--mint); left: -33%; bottom: -43%; animation-delay: -15s; }
+  .aurora span:nth-child(4) { color: var(--peach); right: -30%; bottom: -42%; animation-delay: -22.5s; }
+  @keyframes drift {
+    0%, 100% { transform: translate3d(-7%, 0, 0) scale(1); }
+    25% { transform: translate3d(2%, 12%, 0) scale(1.08); }
+    50% { transform: translate3d(9%, -2%, 0) scale(.99); }
+    75% { transform: translate3d(0, -11%, 0) scale(1.06); }
+  }
+
+  @media(prefers-reduced-motion:reduce){.aurora span{animation:none;transition:none}}
+  footer { justify-content:center; }
+  .label { color:#55545d; }
+  .label:before { background:#689879; box-shadow:0 0 0 4px #6898791a; }
+  main { padding:48px 0; }
+  @media(max-height:480px){main{padding:12px 0}}
 </style><!-- Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git) GeistMono-Italic[wght].ttf: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -316,6 +359,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 <canvas aria-hidden="true"></canvas>
 <main><section>
 <div class="label">Under maintenance</div>
@@ -354,10 +398,12 @@ function liquid(cx,cy,a,b,time,warp){
    c.lineTo(cos(t)*q,sin(t)*q)
  }
  c.closePath()
- c.fillStyle=gradient(c.createRadialGradient(-.3,-.55,.02,0,0,1.05),[[0,'#55565a'],[.32,'#252629'],[.65,'#09090a'],[.84,'#010102'],[.94,'#242529'],[1,'#050506']])
+ c.fillStyle=gradient(c.createLinearGradient(-.85,-.85,.85,.85),[[0,'#88c4e1'],[.28,'#bfdbff'],[.52,'#e7d7fa'],[.76,'#ffd8c6'],[1,'#efadbd']])
  c.fill()
- c.strokeStyle='#1b1b1d';c.lineWidth=.008;c.stroke()
+ c.strokeStyle='#a6b0d5';c.lineWidth=.008;c.stroke()
  c.clip()
+ const edgeGlow=gradient(c.createRadialGradient(.04,.04,.55,0,0,1.02),[[0,'#ffffff00'],[.65,'#ab93c639'],[.92,'#ffffff8c'],[1,'#8fa6d8aa']])
+ c.fillStyle=edgeGlow;c.fillRect(-1.2,-1.2,2.4,2.4)
  const drift=.065*sin(time*2.8)
  function reflection(path,g){
    c.fillStyle=g;c.fill(new Path2D(path))
@@ -421,5 +467,57 @@ document.addEventListener('visibilitychange',sync)
 reduce.onchange=sync
 document.querySelector('#retry').onclick=()=>location.reload()
 resize();sync()
+</script>
+<script>
+  const sky = document.querySelector(".aurora");
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  if (sky) {
+    const lights = Array.from(sky.querySelectorAll("span"));
+    let frame = 0, x = 0, y = 0, active = false;
+    function reset() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (!active) return;
+      active = false;
+      for (const light of lights) {
+        light.style.removeProperty("--dx");
+        light.style.removeProperty("--dy");
+        light.style.removeProperty("--strength");
+      }
+    }
+    function paint() {
+      frame = 0;
+      if (!sky) return;
+      const box = sky.getBoundingClientRect();
+      if (y < box.top || y > box.bottom || !motion.matches) return reset();
+      active = true;
+      const u = (x - box.left) / box.width;
+      const v = (y - box.top) / box.height;
+      // Pull each corner toward the pointer, weighting the nearest colors most.
+      lights.forEach((light, i) => {
+        const dx = u - (i % 2 ? .94 : .06);
+        const dy = v - (i < 2 ? .17 : .85);
+        const weight = Math.max(0, 1 - Math.hypot(dx, dy));
+        const pull = .16 + .58 * weight;
+        light.style.setProperty("--dx", dx * box.width * pull + "px");
+        light.style.setProperty("--dy", dy * box.height * pull + "px");
+        light.style.setProperty("--strength", String(Math.min(1, .5 + weight)));
+      });
+    }
+    const follow = (event) => {
+      if (!motion.matches) return;
+      x = event.clientX;
+      y = event.clientY;
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    document.addEventListener("pointermove", follow, { passive: true });
+    document.addEventListener("pointerdown", follow, { passive: true });
+    document.addEventListener("pointerup", e => { if (e.pointerType === "touch") reset(); });
+    document.documentElement.addEventListener("pointerleave", reset);
+    document.addEventListener("pointercancel", reset);
+    window.addEventListener("scroll", reset, { passive: true });
+    window.addEventListener("blur", reset);
+    motion.addEventListener("change", reset);
+  }
 </script>
 </body></html>
