@@ -53,7 +53,7 @@ Use paths relative to `public/` or direct HTTPS URLs. External servers must allo
 
 ## Project media and repository links
 
-Place images under `public/images/`; set `cover` to the relative file path. Add `coverFit: contain` for photographs that should not be cropped. Add a `repo` HTTPS URL to any project to show a repository link on its card and detail page. Optional gallery figures appear beneath the project content.
+Place images under `public/images/`; set `cover` to the relative file path. Add `coverFit: contain` for photographs that should not be cropped. Optionally set `thumbnail` to a separate image for project cards while retaining the original `cover` on the detail page. Add a `repo` HTTPS URL to any project to show a repository link on its card and detail page. Optional gallery figures appear beneath the project content.
 
 ```yaml
 cover: images/planty.webp

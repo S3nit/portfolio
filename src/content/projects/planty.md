@@ -9,6 +9,7 @@ status: Completed team project
 featured: true
 discussion: planty
 cover: images/planty.webp
+thumbnail: images/planty-illustration.webp
 coverFit: contain
 repo: https://github.com/S3nit/A17-COM_PROJ
 workflow:
