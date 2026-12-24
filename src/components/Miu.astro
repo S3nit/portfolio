@@ -638,7 +638,12 @@ body:has(#navigation.open) #miu {
     support = null,
     fraction = 0.5;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  trigger.addEventListener("miu-celebrate", () => {
+    if (!initial || !panel.hidden || still() || performance.now() - lastActive > 30000) return;
+    hopStart = performance.now();
+  });
   function place() {
+    trigger.toggleAttribute("data-at-start", initial && !!support);
     // Let the browser scroll resting poses with the document, including offscreen.
     const anchored = support && !support.matches("header") && !held;
     widget.style.position = anchored ? "absolute" : "fixed";

@@ -152,6 +152,7 @@ const posts = (await published("blog")).slice(0, 3);
 </style>
 
 <script>
+  import "../scripts/seasons.js";
   const sky = document.querySelector<HTMLElement>(".aurora");
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   if (sky) {
