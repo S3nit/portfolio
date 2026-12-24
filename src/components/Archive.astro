@@ -10,6 +10,7 @@ const title = blog ? "Blogs and Articles" : "Projects";
 ---
 
 <Base title={title}>
+  <hr class="archive-divider" aria-hidden="true" />
   <h1>
     {title}
     <b>.</b>
@@ -67,6 +68,28 @@ const title = blog ? "Blogs and Articles" : "Projects";
     No matches. <button class="underline">Clear filters</button>
   </div>
 </Base>
+
+<style is:global>
+  /* Keep the resting surface stationary while the page fades in. */
+  main:has(> .archive-divider) {
+    animation-name: archive-fade;
+  }
+  @keyframes archive-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .archive-divider {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 0 0 clamp(24px, 3vw, 40px);
+  }
+  @media (max-width: 760px) {
+    .archive-divider {
+      /* Leave room for Miu below the sticky navigation. */
+      margin-top: 20px;
+    }
+  }
+</style>
 <script>
   const form = document.querySelector("form")!,
     input = form.querySelector("input")!;
