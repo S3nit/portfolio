@@ -1,5 +1,5 @@
 ---
-import { peradeniya, eees, comsoc } from "../data/organizationLogos";
+import { peradeniya, eees, comsoc, ias } from "../data/organizationLogos";
 import Base from "../layouts/Base.astro";
 import { profile as p } from "../data/profile";
 import { link } from "../utils";
@@ -13,6 +13,7 @@ const github = p.social.GitHub || "https://github.com/S3nit";
 const email = p.email || "wmsenithusethmin@gmail.com";
 const [first, ...rest] = p.name.split(" ");
 const marks = new Map([
+  ["IEEE Industry Applications Society (IEEE IAS) Student Chapter, University of Peradeniya", ias],
   ["Electrical and Electronic Engineering Society (EEES), University of Peradeniya", eees],
   ["IEEE ComSoc Student Chapter, University of Peradeniya", comsoc],
 ]);
@@ -90,7 +91,7 @@ for (const role of p.experience) {
               <div class="organization">
                 <div class="affiliation">
                   {mark && (
-                    <img class="emblem" class:list={{ reversed: mark === eees, wide: mark === comsoc }}
+                    <img class="emblem" class:list={{ reversed: mark === eees, wide: mark === comsoc || mark === ias }}
                       src={mark} alt="" width="76" height="68" />
                   )}
                   <div>
@@ -190,7 +191,7 @@ for (const role of p.experience) {
   .profile h2 { margin: 0; font-size: clamp(18px, 1.5vw, 21px); letter-spacing: -.03em; }
   .record h3 { margin: 0 0 5px; font-size: 17px; line-height: 1.35; text-wrap: pretty; }
   .record p { font-size: 15px; }
-  .organization + .organization { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 26px; }
+  .organization + .organization { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }
   .affiliation { display: flex; align-items: center; gap: 18px; }
   .emblem {
     width: 76px; height: 68px; flex: none; object-fit: contain;
@@ -199,12 +200,17 @@ for (const role of p.experience) {
   }
   .emblem.reversed { background: #172946; padding: 9px; }
   .emblem.wide { padding: 5px; }
-  .organization ol { margin-top: 16px; }
+  .organization h3 { font-size: 15.5px; margin-bottom: 3px; }
+  .organization p { font-size: 14px; }
+  .organization .emblem { width: 66px; height: 58px; }
+  .organization .affiliation { gap: 14px; }
+  .organization ol { margin-top: 10px; font-size: 14px; }
   @media (min-width: 761px) {
-    .affiliation:has(.emblem) + ol { margin-left: 94px; }
+    .affiliation:has(.emblem) + ol { margin-left: 80px; }
   }
   @media (max-width: 540px) {
     .affiliation { gap: 12px; align-items: flex-start; }
+    .organization .emblem { width: 56px; height: 50px; }
     .emblem { width: 60px; height: 56px; padding: 5px; }
     .emblem.wide { padding: 3px; }
   }
@@ -221,20 +227,21 @@ for (const role of p.experience) {
     .details-bio { grid-column: 1 / -1; }
     .profile section { padding: 30px 0; }
     .record h3 { font-size: 16px; }
+    .organization h3 { font-size: 15px; }
     .story { font-size: 15px; }
   }
   @media (max-width: 480px) {
     .role { flex-direction: column; }
   }
-  .organization li { position: relative; padding: 0 0 24px 26px; }
+  .organization li { position: relative; padding: 0 0 18px 21px; }
   .organization li:last-child { padding-bottom: 0; }
   .organization li:not(:last-child)::before {
     content: ""; position: absolute; top: 12px; bottom: -12px;
     left: 5px; width: 1px; background: var(--line);
   }
   .organization li::after {
-    content: ""; position: absolute; left: 1px; top: 8px;
-    width: 9px; height: 9px; border-radius: 50%; background: var(--muted);
+    content: ""; position: absolute; left: 1px; top: 7px;
+    width: 8px; height: 8px; border-radius: 50%; background: var(--muted);
     box-shadow: 0 0 0 4px var(--bg);
   }
   .organization li:first-child::after { background: var(--blue); }
