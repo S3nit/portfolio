@@ -260,17 +260,16 @@ function installSeason(hero, miu) {
     const fall=phase(collapseTime,.92), melt=phase(collapseTime+1,1.9);
     const scale=width<430 ? .86 : 1;
     const center=-9;
-    // Follow the growing snowballs, turn away to decorate, then step back.
+    // Reveal at half the starting distance, leaving room for the sleeping pose.
+    const beside = Math.max(46*scale, miuWidth*.38+17*scale+1.5);
+    const release = phase(collapseTime-.75,1.35);
     const shift=-53*roll*(1-retreat)-27*push*(1-approach)-92*(approach-reveal);
     const step=sin(PI*roll)+sin(PI*push)+sin(PI*retreat)+sin(PI*reveal);
     const wiggle=sin(t*8)*trim;
     if (home) {
       const nap = t>=capTime+4 && t<collapseTime-.8;
-      // Scoot up beside the snowman, then step back as it falls.
-      const snuggle = phase(capTime+1,1.8)-phase(collapseTime-.75,1.35);
       const distance = (92+shift+wiggle*2)*scale;
-      const beside = miuWidth*.40+17*scale+5;
-      pose(center-distance+(92*scale-beside)*snuggle,cover,!nap,nap);
+      pose(center-distance+(92*scale-beside)*(reveal-release),cover,!nap,nap);
     }
     if (playing && t>=capTime && t-dt<capTime) cheer();
     ctx.save();
@@ -325,7 +324,8 @@ function installSeason(hero, miu) {
       ctx.save();
       const hatTime=Math.max(0,t-capTime);
       const slip=phase(collapseTime+.24,1.03);
-      ctx.translate(68*(1-toss)+35*slip,-12-37*toss-29*sin(PI*toss)+45*slip);
+      const launch = (beside-miuWidth*.18)/scale;
+      ctx.translate(launch*(1-toss)+35*slip,-21-28*toss-27*sin(PI*toss)+45*slip);
       ctx.rotate(.7*(1-toss)-.045+.17*sin(hatTime*17)*Math.exp(-hatTime*6)+1.14*slip);
       const grow=phase(19,.45);
       ctx.scale(grow,grow);
