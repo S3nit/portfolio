@@ -33,7 +33,16 @@ main .gsc-header, main .gsc-reactions {
   display:flex; flex-flow:row wrap; align-items:center; gap:8px; margin:0; padding:0; width:auto;
 }
 main .gsc-header {order:-1;flex-wrap:wrap}
-main .gsc-reactions {flex:0 1 auto;margin-inline-start:auto}
+main .gsc-reactions {flex:0 1 auto;margin-inline-start:auto;justify-content:flex-end}
+#__next .gsc-reactions > div {flex-direction:row-reverse}
+#__next .gsc-reactions .gsc-reactions-popover {
+  inset:calc(100% + 8px) 0 auto auto;inset-inline-start:auto;inset-inline-end:0;transform-origin:top right;
+  border-radius:14px;background:var(--paper);box-shadow:0 4px 16px #0001;
+}
+#__next .gsc-reactions .gsc-reactions-popover::before,
+#__next .gsc-reactions .gsc-reactions-popover::after {display:none}
+/* The picker is absolutely positioned inside an auto-sized iframe. */
+main .gsc-main:has(.gsc-reactions details[open]) {row-gap:164px}
 main .gsc-left-header {white-space:normal}
 main .gsc-right-header .btn {font-size:12px;border-radius:99px;padding:5px 10px}
 /* Override the widget's ID-scoped spacing so the icon shares the count's center. */
@@ -41,7 +50,7 @@ main .gsc-right-header .btn {font-size:12px;border-radius:99px;padding:5px 10px}
 #__next .gsc-reactions-button {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0}
 #__next .gsc-reactions-button svg {display:block;margin:0}
 #__next .gsc-reactions-menu {display:flex;align-items:center}
-#__next .gsc-reactions-popover.right {inset-inline-start:auto;inset-inline-end:0}
+#__next .gsc-comment .gsc-reactions-popover.right {inset-inline-start:auto;inset-inline-end:0}
 #__next .gsc-comment-box-buttons a.btn-primary {gap:8px;margin:0;line-height:20px;border-radius:99px;min-height:40px}
 #__next .gsc-comment-box-buttons a.btn-primary svg {display:block;width:16px;height:16px;margin:0;flex:none}
 #__next .gsc-comment-box {border-radius:16px}
