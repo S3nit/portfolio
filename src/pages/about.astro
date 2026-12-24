@@ -22,11 +22,9 @@ for (const role of p.experience) {
 
 <Base title="About Me">
   <div class="profile">
+    <h1>About Me<b>.</b></h1>
+    <hr aria-hidden="true" />
     <div class="intro-row">
-      <div class="identity">
-        <small>About me</small>
-        <h1>{first} <em>{rest.join(" ")}</em><b>.</b></h1>
-      </div>
       <div class="photo">
         {p.portrait ? (
           <img src={link(p.portrait)} alt={p.name} width="400" height="400" />
@@ -34,11 +32,14 @@ for (const role of p.experience) {
           <img class="monogram" src={link("ssw.svg")} alt="" width="144" height="60" />
         )}
       </div>
+      <div class="identity">
+        <h2>{first} <em>{rest.join(" ")}</em></h2>
+      </div>
       <div class="details-bio">
-        <p class="bio">I study electrical and electronic engineering at the {p.school}. I’m drawn to projects that bring hardware, software and design together.</p>
+        <p class="bio">I study electrical and electronic engineering at the {p.school}.</p>
         <div class="story">
-          <p>I like problems I can hold in my hands. When a robot drifts off a line, I want to know what its sensors saw and how the code translated that signal into wheel speeds.</p>
-          <p>{p.beyond}</p>
+          <p>When a robot drifts off a line, I want to know what its sensors saw and how the code turned those readings into wheel speeds.</p>
+          <p>I bring that same attention to graphic design, especially typography and the spacing between letters.</p>
         </div>
         <div class="contact" role="group" aria-label="Contact and profiles">
           <a href={github} aria-label="GitHub" title="GitHub">
@@ -129,39 +130,38 @@ for (const role of p.experience) {
 
 <style>
   :global(main:has(> .profile)) { animation: none; }
+  .profile hr { margin: 0; border: 0; border-top: 1px solid var(--line); }
   .intro-row, .record {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    gap: clamp(36px, 6vw, 88px);
+    grid-template-columns: 27% minmax(0, 1fr);
+    column-gap: 7%;
   }
-  .intro-row {
-    grid-template-columns: minmax(0, 1fr) 32%;
-    row-gap: 0;
-    padding-bottom: 64px;
-  }
+  .intro-row { padding: clamp(32px, 4vw, 52px) 0; align-content: center; }
   .photo {
-    grid-area: 1 / 2 / 3 / 3;
+    grid-area: 1 / 1 / 3 / 2;
     align-self: center;
-    aspect-ratio: 1;
     width: 100%;
-    border-radius: 18px;
+    aspect-ratio: 1;
+    border-radius: 12px;
     display: grid;
     place-items: center;
     overflow: hidden;
-    background: radial-gradient(ellipse at top left, #96bcff52, transparent 75%),
-      radial-gradient(ellipse at bottom right, #ffb98a45, transparent 70%),
-      linear-gradient(135deg, #b7ecdc26, #cbb4ff33), var(--surface);
     border: 1px solid var(--line);
+    background:
+      radial-gradient(ellipse at 0 0, #9abdec55, transparent 73%),
+      radial-gradient(ellipse at 100% 100%, #ffb48840, transparent 68%),
+      linear-gradient(45deg, #a9d9d021, #c4afe92e), var(--surface);
   }
   .photo img { width: 100%; height: 100%; object-fit: cover; }
-  .photo .monogram { width: 40%; height: auto; opacity: .78; }
+  .photo .monogram { width: 36%; height: auto; opacity: .78; }
   :global([data-theme="dark"]) .monogram { filter: invert(1); }
-  .intro-row small { color: var(--blue); }
-  .intro-row h1 { margin: 10px 0 20px; font-size: clamp(40px, 4.3vw, 60px); }
+  .identity { align-self: end; }
+  .profile .identity h2 { font-size: clamp(32px, 3.1vw, 44px); letter-spacing: -.055em; margin-bottom: 14px; }
   .profile p { margin: 0; }
-  .intro-row .bio { color: var(--ink); font-size: 17px; line-height: 1.55; }
-  .story { margin-top: 15px; font-size: 16px; }
-  .story p + p { margin-top: 12px; }
+  .details-bio { max-width: 65ch; text-wrap: pretty; }
+  .intro-row .bio { color: var(--ink); font-size: clamp(17px, 1.35vw, 19px); line-height: 1.55; }
+  .story { margin-top: 16px; font-size: 16px; }
+  .story p + p { margin-top: 10px; }
   .contact { display: flex; flex-wrap: wrap; margin: 12px 0 0 -12px; }
   .contact a { width: 44px; height: 44px; justify-content: center; color: var(--muted); border-radius: 50%; }
   .contact a:is(:hover, :focus-visible) { color: var(--blue); background: var(--surface); }
@@ -177,20 +177,18 @@ for (const role of p.experience) {
   .organization ol { margin-top: 14px; }
   .role { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; justify-content: space-between; }
   .role strong { font-weight: 500; }
-  .role span { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted); }
-  @media (max-width: 920px) {
+  .role span { font: 400 12px/1.6 "Geist Mono", monospace; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--muted); }
+  @media (max-width: 760px) {
+    .profile h1 { margin-bottom: 60px; }
     .record { grid-template-columns: 1fr; gap: 20px; }
-    .intro-row { padding-bottom: 56px; }
-    .story, .intro-row .bio { font-size: 16px; max-width: 62ch; }
+    .intro-row { grid-template-columns: 24% minmax(0, 1fr); gap: 20px 5%; padding: 28px 0; }
+    .identity { align-self: center; }
+    .profile .identity h2 { font-size: clamp(27px, 7vw, 38px); margin: 0; }
+    .photo { grid-area: 1 / 1; border-radius: 10px; }
+    .details-bio { grid-column: 1 / -1; }
     .profile section { padding: 30px 0; }
     .record h3 { font-size: 16px; }
-  }
-  @media (max-width: 760px) {
-    .intro-row { grid-template-columns: minmax(0, 1fr) 24%; gap: 20px 12px; }
-    .identity { align-self: center; }
-    .intro-row h1 { font-size: clamp(29px, 8.2vw, 44px); margin: 6px 0 0; }
-    .photo { grid-area: 1 / 2; border-radius: 13px; }
-    .details-bio { grid-column: 1 / -1; }
+    .story { font-size: 15px; }
   }
   @media (max-width: 480px) {
     .role { flex-direction: column; }
