@@ -5,6 +5,10 @@ import { link } from "../utils";
 const { term, title, project } = Astro.props;
 const enabled = project || g.articles;
 const config = enabled ? await getCategories() : null;
+// A missing Bugs category still gets an independent, strictly mapped thread.
+const categoryFor = (key: string) =>
+  config?.categories.find(c => c.name.toLowerCase() === key) ??
+  (key === "bugs" ? config?.categories.find(c => c.name.toLowerCase() === "general") : undefined);
 const github = "https://github.com/" + g.repo + "/discussions";
 ---
 
@@ -18,7 +22,7 @@ const github = "https://github.com/" + g.repo + "/discussions";
     </div>
     <div class="topics" role="group" aria-label="Discussion categories">
       {topics.map(topic => {
-        const category = config?.categories.find(c => c.name.toLowerCase() === topic.key);
+        const category = categoryFor(topic.key);
         return (
           <a href={"?topic=" + topic.key + "#discussion"} data-topic={topic.key}
             data-category={category?.name} data-id={category?.id}
@@ -31,7 +35,7 @@ const github = "https://github.com/" + g.repo + "/discussions";
     {topics.map(topic => (
       <div data-info={topic.key} hidden={topic.key !== "general"}>
         <p>{topic.hint}</p>
-        <div class="draft" hidden={!!config?.categories.some(c => c.name.toLowerCase() === topic.key)}>
+        <div class="draft" hidden={!!categoryFor(topic.key)}>
           <p>Posting is unavailable for this topic. You can still prepare a draft.</p>
           <button data-copy={title + " · " + topic.label + "\n\n" + topic.draft}>Copy {topic.label.toLowerCase()} template</button>
         </div>
