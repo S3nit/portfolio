@@ -260,8 +260,8 @@ function installSeason(hero, miu) {
     const fall=phase(collapseTime,.92), melt=phase(collapseTime+1,1.9);
     const scale=width<430 ? .86 : 1;
     const center=-9;
-    // Reveal at half the starting distance, leaving room for the sleeping pose.
-    const beside = Math.max(46*scale, miuWidth*.38+17*scale+1.5);
+    // Keep the reveal, hat toss and nap at the same wider spacing.
+    const beside = 3*Math.max(46*scale, miuWidth*.38+17*scale+1.5);
     const release = phase(collapseTime-.75,1.35);
     const shift=-53*roll*(1-retreat)-27*push*(1-approach)-92*(approach-reveal);
     const step=sin(PI*roll)+sin(PI*push)+sin(PI*retreat)+sin(PI*reveal);
