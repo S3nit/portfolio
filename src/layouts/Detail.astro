@@ -27,7 +27,7 @@ const related = items
   .slice(0, 2);
 ---
 
-<Base title={d.title} summary={d.summary} article={!project}>
+<Base title={d.title} summary={d.summary} article={!project} publishedDate={d.date.toISOString()} noindex={d.sample}>
   <article>
     <a href={link(e.collection + "/")}>
       <ArrowLeft /> {project ? "Projects" : "Blogs and Articles"}

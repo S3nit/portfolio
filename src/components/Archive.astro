@@ -9,7 +9,7 @@ const featured = blog && items.find((e) => e.data.featured);
 const title = blog ? "Blogs and Articles" : "Projects";
 ---
 
-<Base title={title}>
+<Base title={title} summary={blog ? "Explore Senithu Sethmin’s writing on engineering, robotics, artificial intelligence and design." : "Explore Senithu Sethmin’s engineering, robotics, software and artificial intelligence projects and concepts."}>
   <h1>
     {title}
     <b>.</b>
