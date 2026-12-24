@@ -23,7 +23,18 @@ export const profile = {
     "Development tools": "GitHub Pages",
   },
   // List newest positions first. Matching organization names share a timeline.
-  experience: [] as {
+  experience: [
+    {
+      organization: "Electrical and Electronic Engineering Society (EEES), University of Peradeniya",
+      title: "Design Team Member",
+      year: "Jul 2026 – Present",
+    },
+    {
+      organization: "IEEE ComSoc Student Chapter, University of Peradeniya",
+      title: "Design Team Member",
+      year: "Jul 2026 – Present",
+    },
+  ] as {
     organization: string;
     year: string;
     title: string;
