@@ -23,6 +23,7 @@ function installSeason(hero, miu) {
     year = miu.dataset.celebrationYear;
     if (scene !== next) {
       scene = next;
+      pose();
       act = elapsed = 0;
       face.style.rotate = "";
       if (scene === "off") {
@@ -58,6 +59,7 @@ function installSeason(hero, miu) {
   function sync() {
     cancelAnimationFrame(frame);
     last = 0;
+    if (reduced.matches) pose();
     if (document.hidden || !visible || scene === "off" || reduced.matches) {
       face.style.rotate = "";
       ctx.clearRect(0,0,width,height);
@@ -65,23 +67,31 @@ function installSeason(hero, miu) {
     }
     frame = requestAnimationFrame(tick);
   }
+  const capTime = 21, collapseTime = capTime + 40, cycle = collapseTime + 4;
   let lean = 0;
+  function pose(offset=0,turn=0,active=false) {
+    miu.dispatchEvent(new CustomEvent("miu-stage",{detail:{offset,turn,active}}));
+  }
   function tick(now) {
     frame = requestAnimationFrame(tick);
-    const dt = last ? Math.min(.05,(now-last)/1000) : 0;
+    const seconds = last ? (now-last)/1000 : 0;
+    const dt = Math.min(.05, seconds);
     last = now;
     elapsed += dt;
     const dark = document.documentElement.dataset.theme === "dark";
     const home = miu.hasAttribute("data-at-start");
     const playing = home && miu.getAttribute("aria-expanded") === "false";
-    if (playing) act += dt;
+    // Pause the choreography for chat. Once dressed, the snowman has its
+    // own lifetime and can melt away even when the chat stays open.
+    const holding = act>=capTime && act<collapseTime;
+    if (playing || act>=capTime) act = (act+(holding ? seconds : dt))%cycle;
     if (!home) act = 0;
     ctx.clearRect(0,0,width,height);
     ctx.save();
     ctx.translate(origin,height);
     if (scene === "christmas") {
       snow(dark);
-      const target = home && act>0 ? build(act%19,dt,playing) : 0;
+      const target = home && act>0 ? build(act,dt,playing) : 0;
       lean = home ? lean + ((playing ? target : 0)-lean)*(1-Math.exp(-dt*16)) : 0;
       face.style.rotate = Math.abs(lean) > .01 ? lean+"deg" : "";
     } else {
@@ -119,15 +129,78 @@ function installSeason(hero, miu) {
       }
     }
     ctx.globalAlpha=1;
-    const bank=ctx.createLinearGradient(-150,0,width-origin,0);
-    const frost=dark ? "#c1d7ef" : "#d1e3f2";
-    bank.addColorStop(0,frost+"00");
-    bank.addColorStop(.4,frost);
-    bank.addColorStop(1,frost+"00");
+    tree(dark,t);
+    // A continuous drift, with a bright rim and a cool shadow at the bar.
+    const bank=ctx.createLinearGradient(0,-9,0,0);
+    bank.addColorStop(0,dark ? "#f0f7ff" : "#edf8ff");
+    bank.addColorStop(.68,dark ? "#bcd2ed" : "#d7e8f9");
+    bank.addColorStop(1,dark ? "#88a7d0" : "#b6cee7");
     ctx.fillStyle=bank;
-    ctx.beginPath();ctx.moveTo(-150,0);
-    ctx.bezierCurveTo(-105,-9,-79,0,-53,-4);
-    ctx.quadraticCurveTo(-12,-6,38,0);ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-origin,0);
+    for (let i=0;i<=width+4;i+=4)
+      ctx.lineTo(i-origin,-5.5-1.5*cos(i*.069)-1.1*sin(i*.136)-.7*sin(i*.018));
+    ctx.lineTo(width-origin,0);
+    ctx.fill();
+  }
+  function tree(dark,t) {
+    ctx.save();
+    ctx.translate(37-origin,-3);
+    const scale=width<390 ? .81 : width<680 ? .93 : 1.1;
+    ctx.scale(scale,scale);
+    ctx.fillStyle="#936956";
+    ctx.fillRect(-5,-19,10,19);
+    // Three scalloped boughs with snow resting along the tips.
+    for(let i=0;i<3;i++) {
+      const y=-10-i*18, r=30-i*6;
+      const green=ctx.createLinearGradient(-r,y-22,r,y);
+      green.addColorStop(0,dark ? "#8bd2c1" : "#77bcb0");
+      green.addColorStop(1,dark ? "#317b79" : "#367b77");
+      ctx.fillStyle=green;
+      ctx.beginPath();
+      ctx.moveTo(-r,y-4);
+      ctx.quadraticCurveTo(-r*.4,y-20,-3,y-34);
+      ctx.quadraticCurveTo(0,y-39,3,y-34);
+      ctx.quadraticCurveTo(r*.4,y-20,r,y-4);
+      ctx.quadraticCurveTo(r+3,y+1,r*.6,y);
+      ctx.quadraticCurveTo(0,y+6,-r*.6,y);
+      ctx.quadraticCurveTo(-r-3,y+1,-r,y-4);
+      ctx.fill();
+      ctx.lineWidth=3.3;
+      ctx.lineCap="round";
+      ctx.strokeStyle="#eff9ff";
+      ctx.beginPath();
+      ctx.moveTo(-r+1,y-4);
+      ctx.quadraticCurveTo(-r*.8,y+2,-r*.4,y-2);
+      ctx.quadraticCurveTo(0,y+4,r*.4,y-2);
+      ctx.quadraticCurveTo(r*.8,y+2,r-1,y-4);
+      ctx.stroke();
+      for(let j=-1;j<=1;j++){
+        const x=j*r*.52, yy=y-9-(i+j+1)%2*4;
+        const color=["#ffd995","#ff9a94","#d9cbff"][(j+i+1)%3];
+        dot(x,yy,2.7,color);
+        ctx.globalAlpha=.25+.22*sin(2*t+i+j*3);
+        dot(x,yy,5,color);
+        ctx.globalAlpha=1;
+        dot(x-.7,yy-.8,.8,"#fff8ed");
+      }
+    }
+    ctx.translate(0,-83);
+    ctx.globalAlpha=.18+.09*sin(2*t);
+    dot(0,0,12,"#ffcb66");
+    ctx.globalAlpha=1;
+    ctx.beginPath();
+    for(let i=0;i<10;i++){
+      const r=i%2?3.9:8.5;
+      ctx.lineTo(sin(i*PI/5)*r,-cos(i*PI/5)*r);
+    }
+    ctx.closePath();
+    ctx.fillStyle="#ffda86";
+    ctx.fill();
+    ctx.strokeStyle="#eeb467";
+    ctx.lineWidth=1;
+    ctx.stroke();
+    ctx.restore();
   }
   function ball(x,y,r) {
     if (r <= 0) return;
@@ -143,60 +216,114 @@ function installSeason(hero, miu) {
   function cheer() {
     miu.dispatchEvent(new Event("miu-celebrate"));
   }
-  function build(t,dt,playing) {
-    const roll = ease(t/2.2), toss = ease((t-2.55)/1.25);
-    const dress = ease((t-3.8)/.5);
-    const finish = ease((t-4.3)/.8);
-    const lean = sin(PI*roll) + sin(PI*toss) + .6*sin(PI*finish);
-
-    if (playing && t>=5.1 && t-dt<5.1) cheer();
+  function rollingBall(x,y,r,angle,amount) {
+    ball(x,y,r);
+    if (amount<=0) return;
     ctx.save();
-    ctx.translate(-68,0);
-    ctx.globalAlpha = ease(t/.32)*(1-ease((t-17)/1.9));
-    const settle = Math.max(0,t-3.8);
-    const bounce = Math.exp(-settle*8)*sin(settle*19);
-    ctx.scale(1+.05*bounce,1-.075*bounce);
-    const r = 4+roll*12;
-    dot(42*(1-roll),-2,r+3,"#7d86b333",2.8);
-    ball(42*(1-roll),2-r,r);
-    if (t>2.55) {
-      const h = 12*ease((t-2.55)/.35);
-      ball(42*(1-toss),-7-29*toss-25*sin(PI*toss),h);
-    }
-    if (dress>0) {
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.globalAlpha*=amount;
+    dot(-.55*r,0,.12*r,"#9bb8dc");
+    dot(.38*r,-.5*r,.09*r,"#bbd2ee");
+    ctx.restore();
+  }
+  function cap() {
+    ctx.fillStyle="#ef8f80";
+    ctx.beginPath();
+    ctx.moveTo(-11,0);
+    ctx.quadraticCurveTo(-10,-14,2,-14);
+    ctx.quadraticCurveTo(11,-14,12,-6);
+    ctx.quadraticCurveTo(8,-9,10,0);
+    ctx.fill();
+    dot(12,-6,3.7,"#fff2d7");
+    dot(0,0,12,"#ce6278",3.1);
+    dot(-3,-1,7,"#f7a096",.7);
+  }
+  function build(t,dt,playing) {
+    const phase=(start,duration)=>ease((t-start)/duration);
+    const roll=phase(.5,3.7), retreat=phase(4.4,1.8);
+    const push=phase(6.4,2.5), stack=phase(9,1.6);
+    const approach=phase(11.2,1.7), reveal=phase(16.6,2.1);
+    const cover=phase(11.5,1.25)-phase(16.65,1.1);
+    const trim=phase(13.2,.5)-phase(16,.5);
+    const toss=phase(19,capTime-19);
+    const fall=phase(collapseTime,.92), melt=phase(collapseTime+1,1.9);
+    const scale=width<430 ? .86 : 1;
+    const center=-92*scale;
+    // Follow the growing snowballs, turn away to decorate, then step back.
+    const shift=-53*roll*(1-retreat)-27*push*(1-approach)-92*(approach-reveal);
+    const step=sin(PI*roll)+sin(PI*push)+sin(PI*retreat)+sin(PI*reveal);
+    const wiggle=sin(t*8)*trim;
+    pose((shift+wiggle*2)*scale,cover,t<capTime+.8 || t>collapseTime-.8);
+    if (playing && t>=capTime && t-dt<capTime) cheer();
+    ctx.save();
+    ctx.translate(center,-4);
+    ctx.scale(scale,scale);
+    ctx.globalAlpha=phase(0,.5)*(1-melt);
+    const r=5+12*roll, bx=64*(1-roll);
+    const settle=Math.max(0,t-10.6);
+    const bounce=Math.exp(-settle*6)*sin(settle*17);
+    const squash=1-.065*bounce-.76*fall;
+    dot(bx,0,r+4,"#7d86b333",2.5);
+    ctx.save();
+    ctx.translate(bx,0);
+    ctx.scale(1+.05*bounce+.7*fall,squash);
+    rollingBall(0,-r,r,-roll*5.7,1-phase(4,.7));
+    ctx.restore();
+
+    if(t>6) {
+      // Roll the smaller ball up to the base, then lift it in an arc.
+      const headR=12*phase(6,2.55);
+      const hx=(65-33*push)*(1-stack)-33*fall;
+      const hy=-headR-29*stack-16*4*stack*(1-stack)+2*bounce
+        +29*fall-5*sin(PI*phase(collapseTime+.92,.35));
       ctx.save();
-      ctx.globalAlpha *= dress;
-      ctx.translate(0,-25);
-      ctx.scale(.5+.5*dress,.5+.5*dress);
-      ctx.translate(0,25);
-      ctx.lineCap = "round";
-      ctx.strokeStyle = "#ca6577";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(-10,-26);ctx.quadraticCurveTo(0,-22,10,-26);
-      ctx.moveTo(-6,-24);ctx.lineTo(-9,-15);ctx.stroke();
-      for(const side of [-1,1]){
-        dot(side*5,-38,1.35,"#604550",1.6-1.4*Math.exp(-Math.pow(((t-8)%5)/.095,2)));
-        dot(side*8,-34,2,"#ffadac",1.1);
+      ctx.translate(hx,hy);
+      ctx.rotate(-1.35*fall);
+      rollingBall(0,0,headR,-push*4-stack*2,1-phase(10.4,.7));
+      if (t>13.25) {
+        const blink=1-.9*Math.exp(-Math.pow(sin((t-19)*.75)*14,2));
+        for (const side of [-1,1]) {
+          dot(side*5,-1,1.35,"#604550",1.65*blink);
+          dot(side*8,3,2,"#ffadac",1.1);
+        }
+        ctx.fillStyle="#ee9152";
+        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(7,2.7);ctx.lineTo(0,3);ctx.fill();
       }
-      dot(0,-17,1.4,"#604550");dot(0,-10,1.4,"#604550");
-      ctx.fillStyle="#ed8a3d";
-      ctx.beginPath();ctx.moveTo(0,-37);ctx.lineTo(7,-34);ctx.lineTo(0,-33);ctx.fill();
       ctx.restore();
     }
-    if (finish>0) {
+    if(t>14) {
       ctx.save();
-      ctx.translate(38*(1-finish),-14-30*finish-27*sin(PI*finish));
-      const hatTime=Math.max(0,t-5.1);
-      ctx.rotate(.7*(1-finish)-.045+.17*sin(hatTime*17)*Math.exp(-hatTime*6));
-      ctx.scale(finish,finish);
-      dot(0,-4,10,"#f28d78",9);
-      dot(0,-13,3.6,"#fff2d7");
-      dot(0,0,12,"#c85c74",3);
+      ctx.scale(1,squash);
+      for (const y of [-20,-12]) dot(0,y,1.5,"#604550");
+      ctx.lineCap="round";
+      ctx.strokeStyle="#cd647a";
+      ctx.lineWidth=5;
+      ctx.beginPath();
+      ctx.moveTo(-11,-30);ctx.quadraticCurveTo(0,-26,11,-30);
+      ctx.moveTo(-7,-28);ctx.lineTo(-10,-18);ctx.stroke();
       ctx.restore();
+    }
+    if (toss>0) {
+      ctx.save();
+      const hatTime=Math.max(0,t-capTime);
+      const slip=phase(collapseTime+.24,1.03);
+      ctx.translate(68*(1-toss)+35*slip,-12-37*toss-29*sin(PI*toss)+45*slip);
+      ctx.rotate(.7*(1-toss)-.045+.17*sin(hatTime*17)*Math.exp(-hatTime*6)+1.14*slip);
+      const grow=phase(19,.45);
+      ctx.scale(grow,grow);
+      cap();
+      ctx.restore();
+    }
+    // Powder kicked up by the head as it hits the bank.
+    const puff=phase(collapseTime+.77,1.2);
+    if (puff>0 && puff<1) {
+      ctx.globalAlpha=1-puff;
+      for(let i=0;i<22;i++)
+        dot(-8+sin(i*3.4)*55*puff,-3-(12+(i%5)*6)*4*puff*(1-puff),1+i%3,"#c3d9f2");
     }
     ctx.restore();
-    return -14*lean;
+    return -11*(sin(PI*roll)+sin(PI*push)+sin(PI*stack)+sin(PI*toss))+wiggle*5+step*sin(11*t)*3;
   }
   function fireworks(dark,playing,dt) {
     const t=elapsed%9;
@@ -256,4 +383,5 @@ function installSeason(hero, miu) {
   calendar();
   miu.addEventListener("miu-season",calendar);
 }
+
 

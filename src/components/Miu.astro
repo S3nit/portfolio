@@ -236,6 +236,7 @@ body:has(#navigation.open) #miu {
 </style>
 <script is:inline>
 (() => {
+  let stageX = 0, turning = 0, building = false;
   function draw(c, t, sleep, look, hop) {
     const g = c.getContext("2d"),
       { sin, cos, PI, exp, abs, pow } = Math,
@@ -327,9 +328,10 @@ body:has(#navigation.open) #miu {
     g.restore();
     g.save();
     g.translate(
-      160 + shift + L * 0.65,
+      160 + shift + L * 0.65 - turning * 46,
       base - h * 0.528 - look * 8 * sin(A) ** 4,
     );
+    g.globalAlpha = 1 - turning;
     g.rotate(tilt);
     for (let i of [-1, 1]) {
       glow(i * 49, 11, 20, 13, "#ff7e7e61");
@@ -650,7 +652,7 @@ body:has(#navigation.open) #miu {
   function animate(now) {
     const dt = Math.min(70, now - lastPaint);
     if (dt >= 1000/120 - .5) {
-      const resting = now - lastActive > 30000 && panel.hidden;
+      const resting = !building && now - lastActive > 30000 && panel.hidden;
       sleep +=
         (Number(resting) - sleep) * (1 - Math.exp(-dt / (resting ? 300 : 115)));
       look +=
@@ -739,11 +741,26 @@ body:has(#navigation.open) #miu {
     support = null,
     fraction = 0.5;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // Keep the moving hit target and the chat anchor together during the show.
+  function stage(offset=0, turn=0, active=false) {
+    if (stageX === offset && turning === turn && building === active) return;
+    stageX = offset;
+    turning = turn;
+    building = active;
+    trigger.style.translate = offset ? offset+"px 0" : "";
+    canvas.style.scale = turn ? (1+.34*turn)+" "+(1+.72*turn) : "";
+    if (!panel.hidden) schedule();
+  }
+  trigger.addEventListener("miu-stage", ({detail}) => {
+    if (initial && !still()) stage(detail.offset,detail.turn,detail.active);
+    else stage();
+  });
   trigger.addEventListener("miu-celebrate", () => {
-    if (!initial || !panel.hidden || still() || performance.now() - lastActive > 30000) return;
+    if (!initial || !panel.hidden || still() || (!building && performance.now() - lastActive > 30000)) return;
     hopStart = performance.now();
   });
   function place() {
+    if (!initial) stage();
     trigger.toggleAttribute("data-at-start", initial && !!support);
     // Let the browser scroll resting poses with the document, including offscreen.
     const anchored = support && !support.matches("header") && !held;
@@ -763,12 +780,12 @@ body:has(#navigation.open) #miu {
       panel.style.transformOrigin = "100% 50%";
       return;
     }
-    const left = clamp(x - w + size * 0.28, viewLeft + 8, viewRight - w - 8);
+    const left = clamp(x + stageX - w + size * 0.28, viewLeft + 8, viewRight - w - 8);
     const above = y - size * 0.83 - h > topLimit - size * 0.83 + 6;
     panel.style.left = left - x + size / 2 + "px";
     panel.style.top = (above ? -h - 2 - lift : size * 0.93) + "px";
     panel.style.transformOrigin =
-      clamp(x - left, 12, w - 12) + "px " + (above ? "100%" : "0%");
+      clamp(x + stageX - left, 12, w - 12) + "px " + (above ? "100%" : "0%");
   }
   function surfaceY(node, rect) {
     return node.matches("header,summary,.writing a,.list a")
@@ -918,7 +935,7 @@ body:has(#navigation.open) #miu {
       id: e.pointerId,
       sx: e.clientX,
       sy: e.clientY,
-      dx: x - e.clientX,
+      dx: x + stageX - e.clientX,
       dy: y - e.clientY,
       moved: false,
     };
@@ -964,6 +981,7 @@ body:has(#navigation.open) #miu {
     if (!e.key.startsWith("Arrow") || drag) return;
     e.preventDefault();
     if (!panel.hidden) show(false);
+    x += stageX;
     initial = false;
     support = null;
     held = true;
@@ -1000,7 +1018,7 @@ body:has(#navigation.open) #miu {
     line.textContent = "";
     if (open) {
       measure();
-      if (performance.now() - hopStart > 1350)
+      if (!turning && performance.now() - hopStart > 1350)
         hopStart = performance.now() + sleep * 240;
       if (welcoming) {
         const messages = welcome(!visitor && !visits);
@@ -1038,7 +1056,7 @@ body:has(#navigation.open) #miu {
     const year = trigger.dataset.celebrationYear;
     const reply = (options,route) => say([pick(options)],route);
     const next = () => say([guide[2][0]],guide[2][1]);
-    if (!still() && performance.now()-hopStart>1350) hopStart=performance.now();
+    if (!turning && !still() && performance.now()-hopStart>1350) hopStart=performance.now();
     if (/^(?:merry (?:xmas|christmas)|happy christmas)$/.test(text))
       return reply(["Merry Christmas"+name+"!", "Happy holidays"+name+"!"]);
     if (/^(?:hny|happy new year)$/.test(text))
@@ -1175,4 +1193,5 @@ body:has(#navigation.open) #miu {
   }
 })();
 </script>
+
 
