@@ -86,7 +86,7 @@ const posts = (await published("blog")).slice(0, 3);
 </Base>
 
 <style>
-  .hero { position: relative; isolation: isolate; }
+  .hero { display: flow-root; position: relative; isolation: isolate; }
   :global(body:has(.aurora)) { overflow-x: clip; }
   .aurora {
     --blue: #9abdec;
