@@ -3,7 +3,19 @@ import Base from "../layouts/Base.astro";
 import Social from "../components/Social.astro";
 import { profile as p } from "../data/profile";
 import { link } from "../utils";
-import { Download, Plus } from "@lucide/astro";
+import { Download, CodeXml, Cpu, BrainCircuit, SlidersHorizontal, Palette, Terminal, ArrowUpRight } from "@lucide/astro";
+const icons = [CodeXml, Cpu, BrainCircuit, SlidersHorizontal, Palette, Terminal];
+const badges = Object.entries(p.skills).flatMap(([category, skill], index) =>
+  [category, skill].map(label => ({ label, Icon: icons[index] ?? CodeXml }))
+);
+const linkedIn = p.social.LinkedIn || "https://www.linkedin.com/in/senithu-sethmin-warnakulasooriya-099327351/";
+const groups = new Map<string, typeof p.experience>();
+for (const role of p.experience) {
+  const organization = role.organization;
+  const roles = groups.get(organization) ?? [];
+  roles.push(role);
+  groups.set(organization, roles);
+}
 ---
 
 <Base title="About Me">
@@ -36,30 +48,43 @@ import { Download, Plus } from "@lucide/astro";
       <p>{p.degree} · Undergraduate</p>
     </div>
   </section>
-  <section class="split">
-    <h2>Skills and tools</h2>
+  <section class="split experience">
+    <h2>Experience</h2>
     <div>
-      {Object.entries(p.skills).map(([key, v]) => (
-        <p>
-          <Plus /> <strong>{key}</strong> · {v}
-        </p>
+      {Array.from(groups, ([organization, roles]) => (
+        <div class="organization">
+          <h3>{organization}</h3>
+          <ol>
+            {roles.map(role => (
+              <li>
+                <strong>{role.title}</strong>
+                <span>{role.year}</span>
+                {role.description && <p>{role.description}</p>}
+              </li>
+            ))}
+          </ol>
+        </div>
       ))}
+      <a href={linkedIn}>View experience on LinkedIn <ArrowUpRight /></a>
     </div>
   </section>
-  {p.experience.length > 0 && (
-    <section class="split">
-      <h2>Experience and activities</h2>
-      <div>
-        {p.experience.map((x) => (
-          <div>
-            <small>{x.year}</small>
-            <h3>{x.title}</h3>
-            <p>{x.description}</p>
-          </div>
+  <section class="skills">
+    <div class="skill-heading">
+      <h2>Skills and tools</h2>
+      <button type="button" id="all-skills" aria-controls="skill-list" hidden>Show all</button>
+    </div>
+    <div class="skill-window" id="skill-list">
+      <div class="skill-track">
+        {[false, true].map(copy => (
+          <ul aria-hidden={copy ? "true" : undefined}>
+            {badges.map(({ label, Icon }) => (
+              <li><Icon aria-hidden="true" />{label}</li>
+            ))}
+          </ul>
         ))}
       </div>
-    </section>
-  )}
+    </div>
+  </section>
   <section class="split">
     <h2>Beyond engineering</h2>
     <p>{p.beyond}</p>
@@ -79,3 +104,66 @@ import { Download, Plus } from "@lucide/astro";
     </section>
   )}
 </Base>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("#all-skills");
+  const list = document.querySelector("#skill-list");
+  if (toggle && list) {
+    toggle.hidden = false;
+    toggle.onclick = () => {
+      const expanded = list.classList.toggle("expanded");
+      toggle.textContent = expanded ? "Resume scroll" : "Show all";
+    };
+  }
+</script>
+
+<style>
+  .organization { margin-bottom: 32px; }
+  .organization h3 { margin: 0 0 18px; }
+  .organization li { position: relative; padding: 0 0 24px 26px; }
+  .organization li:last-child { padding-bottom: 0; }
+  .organization li:not(:last-child)::before {
+    content: ""; position: absolute; top: 12px; bottom: -12px;
+    left: 5px; width: 1px; background: var(--line);
+  }
+  .organization li::after {
+    content: ""; position: absolute; left: 1px; top: 8px;
+    width: 9px; height: 9px; border-radius: 50%; background: var(--muted);
+    box-shadow: 0 0 0 4px var(--bg);
+  }
+  .organization li:first-child::after { background: var(--blue); }
+  .organization span { display: block; font-size: 14px; color: var(--muted); }
+  .organization p { margin: 6px 0 0; font-size: 15px; }
+  .experience a { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .experience a:hover { color: var(--blue); }
+  .skill-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 26px; }
+  .skill-heading h2 { margin: 0; }
+  #all-skills[hidden] { display: none; }
+  #all-skills { font-size: 13px; color: var(--muted); white-space: nowrap; padding: 8px 0; }
+  #all-skills:hover { color: var(--ink); }
+  .skill-window { overflow: hidden; }
+  .skill-track ul { display: flex; flex-wrap: wrap; gap: 12px; }
+  .skill-track ul[aria-hidden] { display: none; }
+  .skill-track li {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 999px; padding: 10px 17px; font-weight: 500; font-size: 14px;
+  }
+  .skill-track :global(svg) { width: 17px; height: 17px; color: var(--blue); }
+  @keyframes skills-left { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .skill-window:not(.expanded) {
+      mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+    }
+    .skill-window:not(.expanded) .skill-track {
+      display: flex; width: max-content; animation: skills-left 52s linear infinite;
+    }
+    .skill-window:not(.expanded) ul {
+      display: flex; flex-wrap: nowrap; padding-right: 12px; flex: none;
+    }
+    @media (hover: hover) {
+      .skill-window:not(.expanded):hover .skill-track { animation-play-state: paused; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { #all-skills { display: none; } }
+</style>
