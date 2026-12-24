@@ -100,7 +100,7 @@ const posts = (await published("blog")).slice(0, 3);
     overflow: hidden;
     pointer-events: none;
     z-index: -1;
-    opacity: .30;
+    opacity: .40;
     mask-image: linear-gradient(black 80%, transparent);
   }
   :global([data-theme="dark"]) .aurora {
@@ -116,7 +116,8 @@ const posts = (await published("blog")).slice(0, 3);
     background: radial-gradient(ellipse, currentColor, transparent 69%);
     animation: drift 30s ease-in-out infinite;
     translate: var(--dx, 0px) var(--dy, 0px);
-    transition: translate 1.2s ease-out;
+    transition: translate .48s ease-out, opacity .48s ease-out;
+    opacity: var(--strength, 1);
   }
   .aurora span:nth-child(1) { color: var(--blue); left: -33%; top: -42%; }
   .aurora span:nth-child(2) { color: var(--violet); right: -33%; top: -42%; animation-delay: -7.5s; }
@@ -144,25 +145,59 @@ const posts = (await published("blog")).slice(0, 3);
     .aurora { top: -44px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .aurora span { animation: none; translate: none; transition: none; }
+    .aurora span { animation: none; translate: none; transition: none; opacity: 1; }
   }
 </style>
 
 <script>
   const sky = document.querySelector<HTMLElement>(".aurora");
-  const motion = matchMedia("(prefers-reduced-motion: no-preference) and (pointer: fine)");
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   if (sky) {
-    const reset = () => {
-      sky.style.removeProperty("--dx");
-      sky.style.removeProperty("--dy");
-    };
-    document.addEventListener("pointermove", (event) => {
-      if (!motion.matches) return;
+    const lights = Array.from(sky.querySelectorAll("span"));
+    let frame = 0, x = 0, y = 0, active = false;
+    function reset() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (!active) return;
+      active = false;
+      for (const light of lights) {
+        light.style.removeProperty("--dx");
+        light.style.removeProperty("--dy");
+        light.style.removeProperty("--strength");
+      }
+    }
+    function paint() {
+      frame = 0;
+      if (!sky) return;
       const box = sky.getBoundingClientRect();
-      if (event.clientY < box.top || event.clientY > box.bottom) return reset();
-      sky.style.setProperty("--dx", (event.clientX / innerWidth - .5) * 52 + "px");
-      sky.style.setProperty("--dy", ((event.clientY - box.top) / box.height - .5) * 38 + "px");
-    }, { passive: true });
+      if (y < box.top || y > box.bottom || !motion.matches) return reset();
+      active = true;
+      const u = (x - box.left) / box.width;
+      const v = (y - box.top) / box.height;
+      // Pull each corner toward the pointer, weighting the nearest colors most.
+      lights.forEach((light, i) => {
+        const dx = u - (i % 2 ? .94 : .06);
+        const dy = v - (i < 2 ? .17 : .85);
+        const weight = Math.max(0, 1 - Math.hypot(dx, dy));
+        const pull = .16 + .58 * weight;
+        light.style.setProperty("--dx", dx * box.width * pull + "px");
+        light.style.setProperty("--dy", dy * box.height * pull + "px");
+        light.style.setProperty("--strength", String(Math.min(1, .5 + weight)));
+      });
+    }
+    const follow = (event: PointerEvent) => {
+      if (!motion.matches) return;
+      x = event.clientX;
+      y = event.clientY;
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    document.addEventListener("pointermove", follow, { passive: true });
+    document.addEventListener("pointerdown", follow, { passive: true });
+    document.addEventListener("pointerup", e => { if (e.pointerType === "touch") reset(); });
     document.documentElement.addEventListener("pointerleave", reset);
+    document.addEventListener("pointercancel", reset);
+    window.addEventListener("scroll", reset, { passive: true });
+    window.addEventListener("blur", reset);
+    motion.addEventListener("change", reset);
   }
 </script>
