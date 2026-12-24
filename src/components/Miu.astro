@@ -65,6 +65,9 @@ body:has(#navigation.open) #miu {
   padding: 10px;
   transform-origin: 90% 100%;
 }
+#miu-panel.hello { width: min(218px, calc(100vw - 32px)); padding: 6px 10px; }
+#miu-panel.hello form { display: none; }
+#miu-panel.hello .miu-speech { padding: 2px; min-height: 26px; }
 #miu-panel.pop {
   animation: miu-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -450,12 +453,13 @@ body:has(#navigation.open) #miu {
       "Good to see you" + name + "!",
       "Ready to explore" + name + "?",
     ];
-    if (interest) greetings[2] = "Still into " + interest + "?";
+    if (interest && !visitor) greetings[2] = "Still into " + interest + "?";
     const intro = ["Hi, I’m Miu!", "I will guide you through this page."];
     hint = visits % prompts.length;
     askingName = false;
     suggest();
-    if (visits === 0) say(still() ? [intro[1]] : intro);
+    if (visitor && !visits) say(["Hi, " + visitor + "!"]);
+    else if (visits === 0) say(still() ? [intro[0]] : intro);
     else say([greetings[(visits - 1) % greetings.length]]);
     visits++;
     save("miuVisits", String(visits), true);
@@ -645,6 +649,12 @@ body:has(#navigation.open) #miu {
     if (panel.hidden) return;
     const w = panel.offsetWidth,
       h = panel.offsetHeight;
+    if (panel.classList.contains("hello") && x - size / 2 - w >= viewLeft + 10) {
+      panel.style.left = -w + "px";
+      panel.style.top = size * .54 - h / 2 + "px";
+      panel.style.transformOrigin = "100% 50%";
+      return;
+    }
     const left = clamp(x - w + size * 0.28, viewLeft + 8, viewRight - w - 8);
     const above = y - size * 0.83 - h > topLimit - size * 0.83 + 6;
     panel.style.left = left - x + size / 2 + "px";
@@ -840,7 +850,7 @@ body:has(#navigation.open) #miu {
       blockClick = false;
       return;
     }
-    show(panel.hidden);
+    show(panel.hidden || welcoming);
   };
   trigger.addEventListener("keydown", (e) => {
     if (!e.key.startsWith("Arrow") || drag) return;
@@ -869,7 +879,12 @@ body:has(#navigation.open) #miu {
     if (e.key.startsWith("Arrow")) letGo();
   });
   trigger.addEventListener("blur", letGo);
-  function show(open, focus = false) {
+  let welcoming = false, welcomeTimer;
+  function show(open, focus = false, automatic = false) {
+    clearTimeout(welcomeTimer);
+    welcoming = open && automatic;
+    panel.classList.toggle("hello", welcoming);
+    if (open) save("miuWelcomed", "1");
     panel.hidden = !open;
     schedule();
     trigger.setAttribute("aria-expanded", String(open));
@@ -879,9 +894,18 @@ body:has(#navigation.open) #miu {
       measure();
       if (performance.now() - hopStart > 1350)
         hopStart = performance.now() + sleep * 240;
-      greet();
+      if (welcoming) {
+        const hello = visitor
+          ? ["Welcome back, ", "Hi again, ", "Good to see you, "][visits % 3] + visitor + "!"
+          : ["Hi, I’m Miu!", "Hey, Miu here!", "Hello, I’m Miu!"][visits % 3];
+        const intro = !visitor && !visits && !still();
+        say(intro ? [hello, "I’ll show you around."] : [hello]);
+        visits++;
+        save("miuVisits", String(visits), true);
+        welcomeTimer = setTimeout(() => show(false), intro ? 7100 : 4900);
+      } else greet();
       if (!still()) panel.classList.add("pop");
-      if (matchMedia("(pointer:fine)").matches)
+      if (!automatic && matchMedia("(pointer:fine)").matches)
         input.focus({ preventScroll: true });
     } else {
       clearTimeout(hintTimer);
@@ -985,10 +1009,13 @@ body:has(#navigation.open) #miu {
     input.focus({ preventScroll: true });
   };
 
+  panel.addEventListener("click", () => {
+    if (welcoming) show(true);
+  });
   trigger.onpointerenter = (e) => (hover = e.pointerType === "mouse");
   trigger.onpointerleave = () => (hover = false);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !panel.hidden) show(false, true);
+    if (e.key === "Escape" && !panel.hidden) show(false, !welcoming);
   });
   document.addEventListener("click", (e) => {
     if (
@@ -1013,5 +1040,20 @@ body:has(#navigation.open) #miu {
   sync();
   widget.hidden = false;
   layout();
+  // Wait until Miu is visible. Never take focus away from a visitor.
+  const reload = performance.getEntriesByType("navigation")[0]?.type === "reload";
+  if (!read("miuWelcomed") || reload) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || entry.intersectionRatio < .65) return;
+      observer.disconnect();
+      welcomeTimer = setTimeout(() => {
+        const r = trigger.getBoundingClientRect();
+        if (document.hidden || drag || held || !panel.hidden ||
+            document.activeElement !== document.body || r.bottom < 60 || r.top > innerHeight - 40) return;
+        show(true, false, true);
+      }, 850);
+    }, { threshold: .65 });
+    observer.observe(trigger);
+  }
 })();
 </script>
