@@ -90,15 +90,15 @@ git push -u origin main
 4. In Actions open Deploy portfolio. The main-branch push starts dependency installation, Astro validation, the official Astro build and artifact upload, then GitHub Pages deployment. The deploy job runs only after a successful build. To retry, use Run workflow on main. Check the deployment URL and reload an article and project directly. Subsequent pushes to main redeploy automatically.
 5. The workflow reads GITHUB_REPOSITORY automatically. Leave SITE_URL unset for normal GitHub Pages hosting. If overriding, set Settings → Secrets and variables → Actions → Variables → New repository variable named SITE_URL with the complete public URL. Keep the repository name’s exact case. Use the link helper for new local paths.
 
-## Connect comments, reactions and ideas
+## Project discussions
 
-1. Choose a public GitHub repository. Enable Discussions under Settings → General → Features. Create an Announcements-format category named Portfolio for Giscus and an open discussion category named Ideas with slug ideas.
-2. Visit https://github.com/apps/giscus and install the GitHub App for that repository. Check the repository at https://giscus.app/. Choose a specific term mapping and the Portfolio category. Enable reactions.
-3. Copy the public attributes data-repo, data-repo-id, data-category and data-category-id from the generated snippet into repo, repoId, category and categoryId in the giscus object in src/data/profile.ts. Do not paste the script or any credentials. Set articles to true to enable comments on posts too.
-4. Keep discussion unique and permanent inside each collection. Projects use projects- plus the key, articles use blog- plus the key. The filename is the fallback. Keep the key when renaming or moving a page to retain its thread. If restricting origins in giscus.json, allow the final site origin.
-5. Rebuild and test on the deployed domain. Scroll to Discussion, sign in through GitHub, react and post a test reply. Confirm that another project has a separate thread. Try Suggest an idea and check the proposed title and body before posting. GitHub may vary which fields it honors. Moderate, lock or remove threads from GitHub Discussions. Check category permissions, app access and IDs if the embed cannot load.
+1. In https://github.com/S3nit/portfolio/settings enable Discussions under General → Features.
+2. In https://github.com/S3nit/portfolio/discussions use the pencil beside Categories. Keep General and Ideas and create Bugs with the Open-ended format if absent. Use those exact names.
+3. Install https://github.com/apps/giscus for S3nit/portfolio only. Review its requested permissions. No personal access token or copied IDs are needed.
+4. Run Deploy portfolio on main at https://github.com/S3nit/portfolio/actions/workflows/deploy.yml. The build fetches the public repository and category IDs through Giscus. Rerun after category or installation changes. If lookup fails, the affected tabs offer draft templates only.
+5. Open a project, choose a topic and sign in via GitHub. The first comment or reaction creates that thread. Confirm another visitor can see the post and reply. Manage moderation on GitHub. Existing comments load directly from Giscus without a rebuild.
 
-No configuration means no remote comments or reactions. A local template can be copied but is never submitted or counted. Theme changes update the embedded Giscus frame. The offline preview cannot validate GitHub authentication.
+Keep each content discussion key stable. A thread uses the collection, key and topic. Changing keys or deleting categories can detach existing conversations. Set articles to true in src/data/profile.ts to also enable article discussions. The six custom stylesheets under discussion-themes are generated during build. They require public cross-origin stylesheet access.
 
 ## Custom domain later
 
