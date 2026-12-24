@@ -41,8 +41,12 @@ function installSeason(hero, miu) {
     }
     sync();
   }
+  let yearHeight;
   function measure() {
     width = hero.clientWidth;
+    const links = hero.querySelector(".hero-links");
+    const room = links ? hero.getBoundingClientRect().bottom - links.getBoundingClientRect().bottom : 128;
+    yearHeight = Math.min(104, (width-124)/3.3, Math.max(32,room-13));
     origin = width - miu.offsetWidth/2;
     const scale = Math.min(devicePixelRatio || 1, 2);
     layer.width = Math.round(width*scale);
@@ -91,7 +95,7 @@ function installSeason(hero, miu) {
     ctx.translate(origin,height);
     if (scene === "christmas") {
       snow(dark);
-      const target = home && act>0 ? build(act,dt,playing) : 0;
+      const target = home ? build(act,dt,playing) : 0;
       lean = home ? lean + ((playing ? target : 0)-lean)*(1-Math.exp(-dt*16)) : 0;
       face.style.rotate = Math.abs(lean) > .01 ? lean+"deg" : "";
     } else {
@@ -129,7 +133,7 @@ function installSeason(hero, miu) {
       }
     }
     ctx.globalAlpha=1;
-    tree(dark,t);
+    if (scene === "christmas") tree(dark,t);
     // A continuous drift, with a bright rim and a cool shadow at the bar.
     const bank=ctx.createLinearGradient(0,-9,0,0);
     bank.addColorStop(0,dark ? "#f0f7ff" : "#edf8ff");
@@ -249,16 +253,16 @@ function installSeason(hero, miu) {
     const toss=phase(19,capTime-19);
     const fall=phase(collapseTime,.92), melt=phase(collapseTime+1,1.9);
     const scale=width<430 ? .86 : 1;
-    const center=-92*scale;
+    const center=-9;
     // Follow the growing snowballs, turn away to decorate, then step back.
     const shift=-53*roll*(1-retreat)-27*push*(1-approach)-92*(approach-reveal);
     const step=sin(PI*roll)+sin(PI*push)+sin(PI*retreat)+sin(PI*reveal);
     const wiggle=sin(t*8)*trim;
-    pose((shift+wiggle*2)*scale,cover,t<capTime+.8 || t>collapseTime-.8);
+    pose(center-(92+shift+wiggle*2)*scale,cover,t<capTime+.8 || t>collapseTime-.8);
     if (playing && t>=capTime && t-dt<capTime) cheer();
     ctx.save();
     ctx.translate(center,-4);
-    ctx.scale(scale,scale);
+    ctx.scale(-scale,scale);
     ctx.globalAlpha=phase(0,.5)*(1-melt);
     const r=5+12*roll, bx=64*(1-roll);
     const settle=Math.max(0,t-10.6);
@@ -274,7 +278,7 @@ function installSeason(hero, miu) {
     if(t>6) {
       // Roll the smaller ball up to the base, then lift it in an arc.
       const headR=12*phase(6,2.55);
-      const hx=(65-33*push)*(1-stack)-33*fall;
+      const hx=(65-33*push)*(1-stack)-24*fall;
       const hy=-headR-29*stack-16*4*stack*(1-stack)+2*bounce
         +29*fall-5*sin(PI*phase(collapseTime+.92,.35));
       ctx.save();
@@ -323,18 +327,21 @@ function installSeason(hero, miu) {
         dot(-8+sin(i*3.4)*55*puff,-3-(12+(i%5)*6)*4*puff*(1-puff),1+i%3,"#c3d9f2");
     }
     ctx.restore();
-    return -11*(sin(PI*roll)+sin(PI*push)+sin(PI*stack)+sin(PI*toss))+wiggle*5+step*sin(11*t)*3;
+    return 11*(sin(PI*roll)+sin(PI*push)+sin(PI*stack)+sin(PI*toss))+wiggle*5+step*sin(11*t)*3;
   }
   function fireworks(dark,playing,dt) {
     const t=elapsed%9;
     const colors=dark ? ["#ffc3a1","#a1e5d8","#c5b2ff"] : ["#e08966","#509ab4","#9274c7"];
-    if (playing && t>=1 && t-dt<1) cheer();
+    pose(0,0,playing);
+    snow(dark);
     for(let i=0;i<3;i++){
       const u=t-i*2.5;
+      // Start the hop just early enough to reach its apex at the burst.
+      if (playing && u>=.47 && u-dt<.47) cheer();
       if (u<0 || u>2.45) continue;
       const compact=width<680;
-      const x=compact ? (i===1 ? 34-origin : -8-i*4) : -[80,Math.min(width*.58,255),Math.min(width*.39,164)][i];
-      const y=compact ? -[93,79,84][i] : -[96,83,110][i];
+      const x=width/2-origin + (i===1 ? -1 : 1)*width*[.38,.39,.31][i];
+      const y=compact ? -[91,85,71][i] : -[96,83,110][i];
       const color=colors[i];
       const halo=ctx.createRadialGradient(x,y,0,x,y,34);
       halo.addColorStop(0,color+"45");
@@ -368,14 +375,53 @@ function installSeason(hero, miu) {
         ctx.globalAlpha=1;
       }
     }
-    const gold=ctx.createLinearGradient(-103,0,-43,0);
-    gold.addColorStop(0,dark ? "#ffcbac" : "#b85d46");
-    gold.addColorStop(1,dark ? "#dcc0ff" : "#8054ab");
-    ctx.fillStyle=gold;
-    ctx.font="700 21px system-ui,sans-serif";
+    ctx.globalAlpha=1;
+    frozenYear(dark);
+  }
+  function frozenYear(dark) {
+    // Draw in a common coordinate space so the ice rim scales with the digits.
+    ctx.save();
+    ctx.translate(width/2-origin,-6);
+    ctx.scale(yearHeight/100,yearHeight/100);
+    ctx.font="900 136px Arial, sans-serif";
     ctx.textAlign="center";
-    ctx.globalAlpha=ease((t-1)*2)*(1-ease(t-8));
-    ctx.fillText(String(year),-73,-6+7*(1-ease((t-1)*2)));
+    ctx.lineJoin="round";
+    const ice=ctx.createLinearGradient(-105,-100,80,25);
+    ice.addColorStop(0,"#b0e9e5");
+    ice.addColorStop(.46,"#8cb8e8");
+    ice.addColorStop(.83,"#b4a8eb");
+    ice.addColorStop(1,"#ffc9bd");
+    ctx.lineWidth=6;
+    ctx.strokeStyle=dark ? "#6893c8" : "#7798bd";
+    ctx.strokeText(year,0,2);
+    ctx.lineWidth=4;
+    ctx.strokeStyle="#effbff";
+    ctx.strokeText(year,0,0);
+    ctx.fillStyle=ice;
+    ctx.fillText(year,0,0);
+    // Snow follows each digit's silhouette, dipping into little icicles.
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-180,-116);
+    for (let i=-180;i<=180;i+=2)
+      ctx.lineTo(i,-82+3*sin(i*.16)+2*cos(i*.31)+10*Math.max(0,cos(i*.22))**12);
+    ctx.lineTo(180,-116);
+    ctx.clip();
+    ctx.lineWidth=8;
+    ctx.strokeStyle="#acd0e9";
+    ctx.strokeText(year,0,1);
+    ctx.fillStyle=ctx.strokeStyle="#fff";
+    ctx.strokeText(year,0,-1);
+    ctx.fillText(year,0,-1);
+    ctx.restore();
+    for (let i=0;i<4;i++) {
+      const x=[-113,-63,57,129][i], y=[-98,-53,-73,-96][i];
+      const shine=(.5+.5*sin(2.7*elapsed+4*i))**3;
+      ctx.globalAlpha=shine;
+      dot(x,y,1.9,"#fff",10);
+      dot(x,y,8,"#fff",1.9);
+    }
+    ctx.restore();
   }
   document.addEventListener("visibilitychange",calendar);
   reduced.addEventListener("change",sync);
