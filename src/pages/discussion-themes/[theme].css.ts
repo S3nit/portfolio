@@ -25,7 +25,7 @@ main {
 }
 main .gsc-main {
   display:flex; flex-flow:row wrap; align-items:center; justify-content:space-between;
-  gap:12px; font: 400 14px/1.55 system-ui,sans-serif; letter-spacing:-.015em;
+  gap:10px 16px; font: 400 14px/1.55 system-ui,sans-serif; letter-spacing:-.015em;
 }
 main .gsc-comments {display:contents}
 main .gsc-comments > :not(.gsc-header) {flex:1 0 100%;min-width:0;margin-top:0}
@@ -36,7 +36,19 @@ main .gsc-header {order:-1;flex-wrap:wrap}
 main .gsc-reactions {flex:0 1 auto;margin-inline-start:auto}
 main .gsc-left-header {white-space:normal}
 main .gsc-right-header .btn {font-size:12px;border-radius:99px;padding:5px 10px}
-main .gsc-reactions > div {margin:0;flex:auto}
+/* Override the widget's ID-scoped spacing so the icon shares the count's center. */
+#__next .gsc-reactions > div {margin:0;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end}
+#__next .gsc-reactions-button {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0}
+#__next .gsc-reactions-button svg {display:block;margin:0}
+#__next .gsc-reactions-menu {display:flex;align-items:center}
+#__next .gsc-reactions-popover.right {inset-inline-start:auto;inset-inline-end:0}
+#__next .gsc-comment-box-buttons a.btn-primary {gap:8px;margin:0;line-height:20px;border-radius:99px;min-height:40px}
+#__next .gsc-comment-box-buttons a.btn-primary svg {display:block;width:16px;height:16px;margin:0;flex:none}
+#__next .gsc-comment-box {border-radius:16px}
+@media(pointer:coarse) {
+  #__next .gsc-reactions-button {width:40px;height:40px}
+  #__next .gsc-comment-box-buttons a.btn-primary {min-height:44px}
+}
 main .gsc-main h4,main .gsc-main h4 a {font-size:13px;font-weight:500;color:var(--muted);text-decoration:none}
 main .gsc-comment-box {
   border:1px solid var(--line); border-radius:18px; background:var(--paper);
