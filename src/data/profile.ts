@@ -25,6 +25,11 @@ export const profile = {
   // List newest positions first. Matching organization names share a timeline.
   experience: [
     {
+      organization: "IEEE Industry Applications Society (IEEE IAS) Student Chapter, University of Peradeniya",
+      title: "Marketing Team Member",
+      year: "Dec 2026 – Present",
+    },
+    {
       organization: "Electrical and Electronic Engineering Society (EEES), University of Peradeniya",
       title: "Design Team Member",
       year: "Jul 2026 – Present",
