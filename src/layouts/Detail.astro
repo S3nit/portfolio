@@ -54,7 +54,7 @@ const related = items
         ) : (
           <img width="720" height="468" class="banner" data-fit={project.coverFit} src={link(project.cover)} alt={d.title} />
         )}
-        <div class="actions">
+        <div class="actions project-actions">
           {project.repo && <a class="repo-action" href={project.repo} target="_blank" rel="noopener noreferrer"><GitBranch /> View Repository <ArrowUpRight /></a>}
           {Array.isArray(project.contributors) && project.contributors.length > 0 && <Contributors contributors={project.contributors} />}
           {project.live && <a href={project.live}>Live demo ↗</a>}
@@ -122,6 +122,15 @@ const related = items
 <style>
   .banner[data-fit="contain"] { aspect-ratio: auto; height: auto; max-height: 680px; object-fit: contain; background: var(--surface); }
   .repo-action { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
+  @media (max-width: 760px) {
+    .project-actions { gap: 10px; }
+    .project-actions .repo-action { flex: none; white-space: nowrap; padding: 8px 10px; }
+    .project-actions .repo-action :global(svg) { width: 15px; height: 15px; }
+  }
+  @media (max-width: 390px) {
+    .project-actions { gap: 8px; }
+    .project-actions .repo-action { font-size: 12px; gap: 4px; padding: 7px 8px; }
+  }
   .repo-action:hover { border-color: var(--blue); }
   .project-figure { margin: 24px 0; }
   .project-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
