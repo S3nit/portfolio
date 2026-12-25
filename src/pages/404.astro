@@ -15,11 +15,11 @@ import { link } from "../utils";
 <body>
   <a class="logo" href={link()}><img src={link("ssw.svg")} alt="SSW home" width="72" height="30" /></a>
   <main>
-    <h1><span>404</span>Page not found</h1>
+    <h1><span>404</span> Page not found</h1>
     <a class="home" href={link()}><ArrowLeft aria-hidden="true" size={17} /> Back home</a>
   </main>
   <canvas id="desert" aria-hidden="true"></canvas>
-  <canvas id="wind" role="img" aria-label="Miu watches a tumbleweed bounce across the dunes."></canvas>
+  <canvas id="wind" role="img" aria-label="A worried Miu watches a tumbleweed bounce across the dunes."></canvas>
 </body>
 </html>
 <style>
@@ -28,9 +28,9 @@ import { link } from "../utils";
   .logo,main{position:relative;z-index:1}
   .logo{position:absolute;left:6.5%;top:clamp(18px,4vh,42px);display:block}
   .logo img{width:clamp(56px,6vw,72px);height:auto}
-  main{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(66px,12svh,160px)}
+  main{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(60px,12svh,160px)}
   h1{margin:0;font-size:clamp(22px,3.5svh,40px);font-weight:550;letter-spacing:-.045em;line-height:1.15}
-  h1 span{display:block;font-size:min(32svw,25svh,300px);line-height:.92;letter-spacing:-.035em;padding-right:.035em;font-weight:760;margin-bottom:2.5svh}
+  h1 span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .home{display:inline-flex;align-items:center;gap:9px;background:#36251f;color:white;text-decoration:none;padding:13px 20px;border-radius:9px;font-size:14px;font-weight:500;margin-top:3svh;transition:background .2s}
   .home:hover{background:#753e29}
   .home:focus-visible,.logo:focus-visible{outline:3px solid #975024;outline-offset:5px}
@@ -82,7 +82,7 @@ import { link } from "../utils";
       0.075 * pulse(0.55, 0.04) -
       0.052 * pulse(0.73, 0.045) +
       0.022 * pulse(0.82, 0.04);
-    const happy = Math.max(pulse(0.4, 0.26), wave*.76, Math.abs(dance)*.95),
+    const happy = 0,
       shift = look * 16 * sin(A) ** 3;
     const tilt =
       swing + .21*dance - .15*wave + .04 * sin(A) * (1 - sleep) +
@@ -152,7 +152,10 @@ import { link } from "../utils";
       g.lineWidth = 7;
       g.lineCap = "round";
       g.strokeStyle = "#61342c";
-      let x = i * 19;
+      let x = i * 23;
+      g.lineWidth=5;
+      g.beginPath();g.moveTo(i*14,-24);g.quadraticCurveTo(i*24,-15,i*35,-15);g.stroke();
+      g.beginPath();
       const span = 8 * (sleep + happy * (1 - sleep)),
         half = (6 * blink + lifted*5) * (1 - sleep) * (1 - happy);
       g.lineWidth = 9 - span / 4;
@@ -160,6 +163,10 @@ import { link } from "../utils";
       g.quadraticCurveTo(x, -11 * happy, x + span, 3 * happy + half + 0.01);
       g.stroke();
     }
+    g.beginPath();g.lineWidth=5;g.strokeStyle="#744032";
+    g.moveTo(-10,26);g.quadraticCurveTo(0,14+sin(A*2)*2,10,26);g.stroke();
+    blob(64,-7+sin(A)*3,5,8,"#84c5dcee",-.25);
+    blob(63,-10+sin(A)*3,1.6,3,"#ffffffcc");
     if (lifted>.01) blob(0,19,4.3*lifted,5.6*lifted,"#924b43");
     g.restore();
     for (let i of [-1, 1]) {
@@ -230,7 +237,7 @@ import { link } from "../utils";
   function paint(){
     seed=404;
     g.fillStyle=fade(0,h*.7,"#fffdf9","#ffe3bf");g.fillRect(0,0,w,h);
-    const sunX=w*.815,sunY=h*.52,r=Math.min(w*.085,h*.095);
+    const sunX=w*.815,sunY=h*(w/h < 1.2 ? .39 : .52),r=Math.min(w*.085,h*.095);
     let halo=g.createRadialGradient(sunX,sunY,r*.8,sunX,sunY,r*2.6);
     halo.addColorStop(0,"#ffcb8366");halo.addColorStop(1,"#ffda9200");
     oval(g,sunX,sunY,r*2.6,r*2.6,halo);oval(g,sunX,sunY,r,r,fade(sunY-r,sunY+r,"#ffcc83","#ffac65"));
@@ -238,6 +245,31 @@ import { link } from "../utils";
     mesa(.21*w,h*.653,Math.min(.11*w,h*.105),-1);
     mesa(.93*w,h*.665,Math.min(.19*w,h*.147),-1);
     dune(.60,.58,.72,.59,0,"#f1c19a");
+    // Sandstone numerals sit behind the windward ridge.
+    g.save();
+    const size=Math.min(w*.47,h*.43), depth=size*.066;
+    g.font="1000 "+size+"px Arial, sans-serif";
+    g.textAlign="center";g.textBaseline="alphabetic";g.lineJoin="round";
+    const x=w*.5+depth*.4,y=h*.65;
+    const top=y-g.measureText("404").actualBoundingBoxAscent;
+    oval(g,x-depth,y+depth*.74,size*.93,depth*1.65,"#ad562831");
+    for(let i=Math.ceil(depth);i>=1;i--){
+      g.fillStyle=fade(top,y,"#c1824d","#aa5f31");
+      g.fillText("404",x-i,y+i*.8);
+    }
+    g.lineWidth=Math.max(1,size*.012);g.strokeStyle="#ffe6af";g.strokeText("404",x,y);
+    const face=fade(top,y,"#f8c986","#db9055");
+    g.fillStyle=face;g.fillText("404",x,y);
+    const grain=document.createElement("canvas");
+    grain.width=Math.ceil(size*2);grain.height=Math.ceil(size);
+    const ink=grain.getContext("2d");ink.font=g.font;ink.textAlign="center";
+    for(let n=0;n<11500;n++){
+      ink.fillStyle=n%2?"#ffedbe85":"#99491850";
+      ink.fillRect(rand()*size*2,rand()*size,rand()*1.9+.4,rand()*1.4+.3);
+    }
+    ink.globalCompositeOperation="destination-in";ink.fillStyle="black";ink.fillText("404",size,size*.85);
+    g.drawImage(grain,x-size,y-size*.85);
+    g.restore();
     dune(.69,.615,.63,.665,0,"#f8d3a6");
     dune(.693,.775,.52,.62,0,fade(.61*h,.8*h,"#e7a06f","#f6c393"));
     dune(.655,.625,.825,.704,0,fade(.65*h,.85*h,"#f6bd86","#fbd5a9"));
@@ -269,9 +301,9 @@ import { link } from "../utils";
     c.clearRect(0,0,w,h);
     const cycle=(t%10)/10,travel=cycle-.035*sin(cycle*2*PI);
     const x=travel*(w+scale*.24)-scale*.12,ground=h*.781;
-    const size=scale*.225;
+    const size=scale*.235;
     const jump=motion.matches||cycle<.422?2:Math.min(2,(cycle-.422)*5.2);
-    wave=motion.matches?0:Math.max(0,sin(PI*(cycle-.66)/.28))**2*(cycle>.66?1:0);
+    wave=motion.matches?0:.35*Math.max(0,sin(PI*(cycle-.66)/.28))**2*(cycle>.66?1:0);
     kick=sin(t*13);swing=.038*sin(2*t)+.04*sin(t*.7);
     draw(miu,t/5.6,0,.88,jump);
     c.drawImage(miu,w*.5-size*.5,ground-size*.825,size,size);
