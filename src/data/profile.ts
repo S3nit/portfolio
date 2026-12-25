@@ -10,7 +10,7 @@ export const profile = {
     "I like problems I can hold in my hands. A robot drifting off a line makes me curious about everything from the light hitting its sensors to the few lines of code deciding how fast its wheels should turn. That curiosity led me to study engineering at Peradeniya.",
   beyond:
     "I enjoy graphic design, especially the quiet work of deciding what to leave out. I can spend a surprising amount of time adjusting the space between two letters.",
-  portrait: "",
+  portrait: "images/profile.jpg",
   cv: "",
   email: "",
   social: { GitHub: "", LinkedIn: "", Instagram: "" },
