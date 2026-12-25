@@ -476,7 +476,7 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
   const guide = currentEntry ? [
     ["Ask me about "+compact(shortTitle(currentEntry),48)+".","Want a quick summary?","I can explain the section you’re reading."],
     ["Summary","Explain this section",project ? "Tech stack" : "Key points"],
-    relatedEntry ? ["Try "+shortTitle(relatedEntry)+".",relatedEntry.url] : ["Explore more.",project?0:2]
+    relatedEntry ? ["Try “"+shortTitle(relatedEntry)+"”",relatedEntry.url] : ["Explore more.",project?0:2]
   ] : key==="about" ? [
     ["Curious about his studies?","Ask about his experience.","Want his contact links?"],
     ["His skills","Experience","Certificates"],["See his skills and tools.","#skill-list"]
@@ -1170,7 +1170,7 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
   function respond(entry, message, url=entry?.url) {
     if (entry) lastEntry=entry;
     const label=entry && entry!==currentEntry ? compact(shortTitle(entry),42)+" · " : "";
-    say([compact(label+message,210)],url);
+    say([compact(label+message,235)],url);
     return true;
   }
   function knowledge(text,raw) {
@@ -1210,7 +1210,7 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
     if (/\b(credentials?|certificates?|certifications?)\b/.test(text) && !named)
       return respond(null,library.certificates.map(c=>c.name+(c.sample?" (sample)":"")).join(" · ") || "See his credentials.",paths[1]+"#credentials");
     if (/^orcid$|^credly$/.test(text)) return respond(null,"Open "+text.toUpperCase()+".",text==="orcid"?library.orcid:library.credly);
-    if (/^(experience|his experience|roles|exp)$/.test(text)) return respond(null,library.roles.map(r=>r.title).join(" · ")||"See his experience.",paths[1]+"#experience-list");
+    if (/^(experience|his experience|roles|exp)$/.test(text)) return respond(null,library.roles.map(r=>r.title+" at "+r.organization.split(",")[0]).join(" · ")||"See his experience.",paths[1]+"#experience-list");
     if (/^(his skills|skills and tools|tools|skills)$/.test(text)) return respond(null,Object.values(library.skills).join(" · "),paths[1]+"#skill-list");
     const summary=/\b(summary|summarize|tldr|tl dr|key points|overview|what is this|whats this|explain this|about this|tell me about it)\b/.test(text);
     if (topical && (summary || /^(this project|this article|what is it|whats it|how does (this|it) work|tell me about this)$/.test(text)))
@@ -1236,14 +1236,17 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
         const local = e===currentEntry;
         const body = local ? [...document.querySelectorAll("main .prose p,main .prose li")].map(n=>n.innerText) : (data[e.id]||[]).map(decode);
         const sentences=body.flatMap(p=>p.split(/(?<=[.!?])\s+/)).filter(p=>p.length>12);
+        const wantsSensors=query.some(t=>/^(sensor|sensing|measurement)$/.test(t));
+        const visible=local ? sectionText(section) : "";
         if(details && e===entry && sentences.length) {
           const n=sentences.indexOf(lastExcerpt);
           hit={e,s:sentences[(n+1)%sentences.length]};break;
         }
         for(const s of sentences) {
-          const count=wordsIn(s,query);
+          const measures=wantsSensors && /\b(measurements?|measures?|readings?|sensing|sensors?)\b/i.test(s) && /[:,]/.test(s);
+          const count=wordsIn(s,query)+(measures ? 1 : 0);
           if(!count) continue;
-          const rank=count*10+(e===entry?4:0)+(local&&sectionText(section).includes(s)?2:0);
+          const rank=count*10+(e===entry?4:0)+(visible.includes(s)?2:0)+(measures&&s.includes(":")?12:0);
           if(rank>score) {score=rank;hit={e,s};}
         }
       }
