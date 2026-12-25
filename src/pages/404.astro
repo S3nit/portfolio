@@ -15,22 +15,23 @@ import { link } from "../utils";
 <body>
   <a class="logo" href={link()}><img src={link("ssw.svg")} alt="SSW home" width="72" height="30" /></a>
   <main>
-    <h1><span>404</span> Page not found</h1>
+    <h1><span>404</span>Page not found</h1>
     <a class="home" href={link()}><ArrowLeft aria-hidden="true" size={17} /> Back home</a>
   </main>
   <canvas id="desert" aria-hidden="true"></canvas>
-  <canvas id="wind" role="img" aria-label="A worried Miu watches a tumbleweed bounce across the dunes."></canvas>
+  <canvas id="wind" role="img" aria-label="Miu watches a tumbleweed bounce across the dunes."></canvas>
 </body>
 </html>
 <style>
+  html,body{overflow-x:clip}
   body{margin:0;color:#36251f;background:linear-gradient(#fffcf6,#ffdfb4 67%,#efb67a 68%);font-family:"Inter Variable",sans-serif;min-height:100svh}
   canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
   .logo,main{position:relative;z-index:1}
   .logo{position:absolute;left:6.5%;top:clamp(18px,4vh,42px);display:block}
   .logo img{width:clamp(56px,6vw,72px);height:auto}
-  main{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(60px,12svh,160px)}
+  main{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(66px,12svh,160px)}
   h1{margin:0;font-size:clamp(22px,3.5svh,40px);font-weight:550;letter-spacing:-.045em;line-height:1.15}
-  h1 span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  h1 span{display:block;font-size:min(32svw,25svh,300px);line-height:.92;letter-spacing:-.035em;padding-right:.035em;font-weight:760;margin-bottom:2.5svh}
   .home{display:inline-flex;align-items:center;gap:9px;background:#36251f;color:white;text-decoration:none;padding:13px 20px;border-radius:9px;font-size:14px;font-weight:500;margin-top:3svh;transition:background .2s}
   .home:hover{background:#753e29}
   .home:focus-visible,.logo:focus-visible{outline:3px solid #975024;outline-offset:5px}
@@ -40,7 +41,7 @@ import { link } from "../utils";
 <script is:inline>
 (()=>{
   const lifted=0,stretch=0,dance=0,turning=0;
-  let swing=0,wave=0,kick=0;
+  let air=0,swing=0,wave=0,kick=0;
   function draw(c, t, sleep, look, hop) {
     const g = c.getContext("2d"),
       { sin, cos, PI, exp, abs, pow } = Math,
@@ -73,7 +74,7 @@ import { link } from "../utils";
     const breath = sin(2 * A),
       blink = 1 - p(0.23, 0.021) - p(0.81, 0.019);
     const u = Math.max(0, Math.min(1, (hop - 0.19) / 0.4)),
-      rise = 84 * 4 * u * (1 - u);
+      rise = 50 * 4 * u * (1 - u);
     const pulse = (at, w) => exp(-pow((hop - at) / w, 2));
     const squash =
       -.13 * lifted - .12 * stretch + .075 * dance + 0.18 * pulse(0.13, 0.05) +
@@ -82,7 +83,7 @@ import { link } from "../utils";
       0.075 * pulse(0.55, 0.04) -
       0.052 * pulse(0.73, 0.045) +
       0.022 * pulse(0.82, 0.04);
-    const happy = 0,
+    const happy = Math.max(pulse(0.4, 0.26), wave*.76, Math.abs(dance)*.95),
       shift = look * 16 * sin(A) ** 3;
     const tilt =
       swing + .21*dance - .15*wave + .04 * sin(A) * (1 - sleep) +
@@ -95,17 +96,7 @@ import { link } from "../utils";
     const w = (104 - 1.3 * breath + 17 * sleep) * (1 + 0.52 * squash);
     const base = 257 - rise,
       L = tilt * 64;
-    g.save();
-    g.globalAlpha = 1-lifted;
-    glow(160, 259, 147 - rise * 0.55, 20, "#b94b2740");
-    glow(
-      160,
-      257,
-      120,
-      10,
-      "#db612d" + Math.round(64 - (41 * rise) / 84).toString(16),
-    );
-    g.restore();
+
     g.save();
     // Swing from the top of the body, keeping the pointer target stable.
     g.translate(160,105);
@@ -152,10 +143,7 @@ import { link } from "../utils";
       g.lineWidth = 7;
       g.lineCap = "round";
       g.strokeStyle = "#61342c";
-      let x = i * 23;
-      g.lineWidth=5;
-      g.beginPath();g.moveTo(i*14,-24);g.quadraticCurveTo(i*24,-15,i*35,-15);g.stroke();
-      g.beginPath();
+      let x = i * 19;
       const span = 8 * (sleep + happy * (1 - sleep)),
         half = (6 * blink + lifted*5) * (1 - sleep) * (1 - happy);
       g.lineWidth = 9 - span / 4;
@@ -163,10 +151,6 @@ import { link } from "../utils";
       g.quadraticCurveTo(x, -11 * happy, x + span, 3 * happy + half + 0.01);
       g.stroke();
     }
-    g.beginPath();g.lineWidth=5;g.strokeStyle="#744032";
-    g.moveTo(-10,26);g.quadraticCurveTo(0,14+sin(A*2)*2,10,26);g.stroke();
-    blob(64,-7+sin(A)*3,5,8,"#84c5dcee",-.25);
-    blob(63,-10+sin(A)*3,1.6,3,"#ffffffcc");
     if (lifted>.01) blob(0,19,4.3*lifted,5.6*lifted,"#924b43");
     g.restore();
     for (let i of [-1, 1]) {
@@ -237,7 +221,7 @@ import { link } from "../utils";
   function paint(){
     seed=404;
     g.fillStyle=fade(0,h*.7,"#fffdf9","#ffe3bf");g.fillRect(0,0,w,h);
-    const sunX=w*.815,sunY=h*(w/h < 1.2 ? .39 : .52),r=Math.min(w*.085,h*.095);
+    const sunX=w*.815,sunY=h*.52,r=Math.min(w*.085,h*.095);
     let halo=g.createRadialGradient(sunX,sunY,r*.8,sunX,sunY,r*2.6);
     halo.addColorStop(0,"#ffcb8366");halo.addColorStop(1,"#ffda9200");
     oval(g,sunX,sunY,r*2.6,r*2.6,halo);oval(g,sunX,sunY,r,r,fade(sunY-r,sunY+r,"#ffcc83","#ffac65"));
@@ -245,31 +229,6 @@ import { link } from "../utils";
     mesa(.21*w,h*.653,Math.min(.11*w,h*.105),-1);
     mesa(.93*w,h*.665,Math.min(.19*w,h*.147),-1);
     dune(.60,.58,.72,.59,0,"#f1c19a");
-    // Sandstone numerals sit behind the windward ridge.
-    g.save();
-    const size=Math.min(w*.47,h*.43), depth=size*.066;
-    g.font="1000 "+size+"px Arial, sans-serif";
-    g.textAlign="center";g.textBaseline="alphabetic";g.lineJoin="round";
-    const x=w*.5+depth*.4,y=h*.65;
-    const top=y-g.measureText("404").actualBoundingBoxAscent;
-    oval(g,x-depth,y+depth*.74,size*.93,depth*1.65,"#ad562831");
-    for(let i=Math.ceil(depth);i>=1;i--){
-      g.fillStyle=fade(top,y,"#c1824d","#aa5f31");
-      g.fillText("404",x-i,y+i*.8);
-    }
-    g.lineWidth=Math.max(1,size*.012);g.strokeStyle="#ffe6af";g.strokeText("404",x,y);
-    const face=fade(top,y,"#f8c986","#db9055");
-    g.fillStyle=face;g.fillText("404",x,y);
-    const grain=document.createElement("canvas");
-    grain.width=Math.ceil(size*2);grain.height=Math.ceil(size);
-    const ink=grain.getContext("2d");ink.font=g.font;ink.textAlign="center";
-    for(let n=0;n<11500;n++){
-      ink.fillStyle=n%2?"#ffedbe85":"#99491850";
-      ink.fillRect(rand()*size*2,rand()*size,rand()*1.9+.4,rand()*1.4+.3);
-    }
-    ink.globalCompositeOperation="destination-in";ink.fillStyle="black";ink.fillText("404",size,size*.85);
-    g.drawImage(grain,x-size,y-size*.85);
-    g.restore();
     dune(.69,.615,.63,.665,0,"#f8d3a6");
     dune(.693,.775,.52,.62,0,fade(.61*h,.8*h,"#e7a06f","#f6c393"));
     dune(.655,.625,.825,.704,0,fade(.65*h,.85*h,"#f6bd86","#fbd5a9"));
@@ -299,25 +258,32 @@ import { link } from "../utils";
   }
   function render(t){
     c.clearRect(0,0,w,h);
-    const cycle=(t%10)/10,travel=cycle-.035*sin(cycle*2*PI);
+    const cycle=(t%10)/10,travel=cycle-.106*sin(cycle*2*PI);
     const x=travel*(w+scale*.24)-scale*.12,ground=h*.781;
-    const size=scale*.235;
-    const jump=motion.matches||cycle<.422?2:Math.min(2,(cycle-.422)*5.2);
-    wave=motion.matches?0:.35*Math.max(0,sin(PI*(cycle-.66)/.28))**2*(cycle>.66?1:0);
+    const size=scale*.225;
+    // Center the arc over the tumbleweed. Give it longer to pass on narrow screens.
+    const halfFlight=Math.max(.46,1.04*scale/(w+scale*.24));
+    const phase=(cycle-.5)*10/halfFlight;
+    const jump=motion.matches||phase < -1.9 ? 2 : Math.min(2,.39+.20*phase);
+    air=motion.matches?0:Math.max(0,1-phase*phase);
+    wave=motion.matches?0:Math.max(0,sin(PI*(cycle-.66)/.28))**2*(cycle>.66?1:0);
     kick=sin(t*13);swing=.038*sin(2*t)+.04*sin(t*.7);
+    c.save();c.translate(w*.5,ground-size*.019);c.scale(1,.13);
+    const shadowRadius=size*(.39-.16*air);
+    const shadow=c.createRadialGradient(0,0,0,0,0,shadowRadius);
+    shadow.addColorStop(0,"rgba(159,74,34,"+(.4-.24*air)+")");shadow.addColorStop(1,"rgba(159,74,34,0)");
+    oval(c,0,0,shadowRadius,shadowRadius,shadow);c.restore();
     draw(miu,t/5.6,0,.88,jump);
-    c.drawImage(miu,w*.5-size*.5,ground-size*.825,size,size);
+    c.drawImage(miu,w*.5-size*.5,ground-size*(.825+air*102/320),size,size);
     const radius=scale*.036;
-    const bounce=radius*(.65*Math.abs(sin(travel*PI*9))**1.25+.15*Math.abs(sin(travel*PI*23)));
+    const bounce=radius*(1-.8*air)*(.65*Math.abs(sin(travel*PI*9))**1.25+.15*Math.abs(sin(travel*PI*23)));
     oval(c,x,ground+3,radius*1.14,radius*.16,"#a9593438");
     c.save();c.translate(x,ground-radius*.87-bounce);c.rotate(x/radius);c.drawImage(weed,-radius*1.18,-radius*1.18,radius*2.36,radius*2.36);c.restore();
-    for(let j=0;j<3;j++){
+    for(const j of [0,2]){
       const u=(t/(8+j*2)+.17+j*.32)%1,px=(w+100)*u-50;
-      const py=h*(j===1?.875:.70)-scale*(.012+.04*Math.abs(sin(u*PI*7))+.028*sin(u*PI*4));
-      c.save();c.translate(px,py);c.rotate(u*PI*(j===1?32:13));c.scale(scale*.001,scale*.001);
-      if(j===1){
-        c.fillStyle="#b86246";c.fillRect(-9,-7,18,14);c.fillStyle="#f5c69c";c.fillRect(-10,-8,2,16);c.fillRect(8,-8,2,16);c.fillRect(-3,-7,5,14);
-      }else{
+      const py=h*.70-scale*(.012+.04*Math.abs(sin(u*PI*7))+.028*sin(u*PI*4));
+      c.save();c.translate(px,py);c.rotate(u*PI*13);c.scale(scale*.001,scale*.001);
+      {
         c.scale(1,.25+.75*Math.abs(sin(t*4+j)));c.fillStyle="#fff8e7";c.beginPath();c.moveTo(-12,-6);c.lineTo(7,-9);c.lineTo(12,5);c.lineTo(-6,8);c.fill();c.fillStyle="#dfb68c";c.beginPath();c.moveTo(7,-9);c.lineTo(2,1);c.lineTo(12,5);c.fill();
       }
       c.restore();
