@@ -14,8 +14,11 @@ coverFit: contain
 repo: https://github.com/S3nit/A17-COM_PROJ
 contributors:
   - name: Lithika Lakdula
+    linkedin: https://www.linkedin.com/in/lithika-lakdula-aba123386/
   - name: Sanvidu Weerakoon
+    linkedin: https://www.linkedin.com/in/sanvidu-weerakoon-a052b9381/
   - name: Suharie Perera
+    linkedin: https://www.linkedin.com/in/suharie-perera-6a7864344/
   - name: Ravindu Wijethunge
     linkedin: https://lk.linkedin.com/in/ravindhu-wijethunge
   - name: Eshana Samarawickrama
