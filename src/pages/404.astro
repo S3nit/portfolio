@@ -305,6 +305,7 @@ import { link } from "../utils";
     paint();render(motion.matches?2.5:time);
   }
   function tick(now){
+    if(motion.matches){ render(2.5); return; }
     if(last)time+=Math.min(.05,(now-last)/1000);
     last=now;render(time);frame=requestAnimationFrame(tick);
   }
