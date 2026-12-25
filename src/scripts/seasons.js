@@ -15,7 +15,20 @@ function installSeason(hero, miu) {
   const nav = document.getElementById("navigation");
   const face = miu.querySelector("canvas");
   let scene, year, width, origin, visible = false, frame, last, elapsed = 0, act = 0;
-  const height = 154;
+  let height = 154, lighting = 0;
+  const swings = [];
+  let pointer = null;
+  function release() { pointer = null; }
+  window.addEventListener("pointermove", e => {
+    if (scene !== "vesak" || !visible || reduced.matches) return;
+    const rect = layer.getBoundingClientRect();
+    pointer = {x:e.clientX-rect.left, y:e.clientY-rect.bottom};
+  }, {passive:true});
+  window.addEventListener("pointerup", e => { if(e.pointerType!=="mouse") release(); });
+  window.addEventListener("pointercancel", release);
+  document.addEventListener("pointerleave", release);
+  window.addEventListener("scroll",release,{passive:true});
+  window.addEventListener("blur",release);
   const particles = Array.from({length: 84}, () => ({
     x: Math.random(), y: Math.random(), size: Math.random(), phase: Math.random()*6.28
   }));
@@ -26,7 +39,8 @@ function installSeason(hero, miu) {
     if (scene !== next) {
       scene = next;
       pose();
-      act = elapsed = 0;
+      act = elapsed = lighting = 0;
+      release();
       face.style.rotate = "";
       if (scene === "off") {
         observer.disconnect();
@@ -52,6 +66,11 @@ function installSeason(hero, miu) {
     miuWidth = miu.offsetWidth;
     origin = width - miuWidth/2;
     const scale = Math.min(devicePixelRatio || 1, 2);
+    // Span the gap above the hero, up to the header in its unscrolled position.
+    height = scene==="vesak" && !mobile.matches
+      ? Math.ceil(hero.getBoundingClientRect().bottom + scrollY - document.querySelector("header").offsetHeight)
+      : 154;
+    layer.style.height = height+"px";
     layer.width = Math.round(width*scale);
     layer.height = Math.round(height*scale);
     layer.style.width = width+"px";
@@ -109,8 +128,8 @@ function installSeason(hero, miu) {
       lean = home ? lean + ((playing ? target : 0)-lean)*(1-Math.exp(-dt*16)) : 0;
       face.style.rotate = Math.abs(lean) > .01 ? lean+"deg" : "";
     } else if(scene==="vesak") {
-      pose(0,0,playing);
-      vesak(dark,elapsed);
+      if (playing) lighting += dt;
+      vesak(dark,elapsed,false,dt,home);
     } else {
       fireworks(dark,playing,dt);
     }
@@ -349,8 +368,8 @@ function installSeason(hero, miu) {
     ctx.restore();
     return 11*(sin(PI*roll)+sin(PI*push)+sin(PI*stack)+sin(PI*toss))+wiggle*5+step*sin(11*t)*3;
   }
-  function vesak(dark,t,still=false) {
-    const small=width<600;
+  function vesak(dark,t,still=false,dt=0,home=true) {
+    const small=mobile.matches;
     ctx.save();ctx.translate(-origin,0);
     ctx.lineJoin="round";ctx.lineCap="round";
     function halo(x,y,r,color) {
@@ -369,13 +388,13 @@ function installSeason(hero, miu) {
       ctx.closePath();ctx.fillStyle=fill;ctx.fill();
       ctx.strokeStyle="#fff4d5";ctx.lineWidth=.85;ctx.stroke();
     }
-    function lantern(x,y,k,phase,palette) {
+    function lantern(x,y,k,phase,palette,breeze,near) {
       const [light,mid,edge]=palette;
-      const breeze=sin(t*1.34+phase)*.066+sin(t*.72)*.038;
+
       ctx.save();ctx.translate(x,y);ctx.rotate(breeze);ctx.scale(k,k);
-      const gleam=.72+.12*sin(t*2+phase)+.09*sin(t*3.5);
+      const gleam=.72+near*.11+.12*sin(t*2+phase)+.09*sin(t*3.5);
       ctx.globalAlpha=gleam;
-      halo(0,0,54,dark?"#ffbc5fd9":"#ffc14a99");ctx.globalAlpha=1;
+      halo(0,0,54+near*15,dark?"#ffbc5fd9":"#ffc14a99");ctx.globalAlpha=1;
       // Individual paper tails follow the sway with progressively greater lag.
       for(let i=-5;i<=5;i++){
         const length=24+(i%2===0?9:2)+4*cos(i);
@@ -402,31 +421,65 @@ function installSeason(hero, miu) {
       ctx.restore();
     }
     const colors=[["#ffedac","#ffb968","#e77b4b"],["#ffe4d3","#fd9f94","#d96368"],["#d1f2ed","#77c6c2","#478ba2"]];
-    const count=small?2:width<850?3:5;
-    const left=small?Math.min(width*.24,90):width*.29;
-    const spots=small?[[.30,-67,.67],[.86,-45,.45]]:[[.13,-74,.92],[.42,-51,.62],[.76,-83,.83]];
-    if(count===5)spots.push([width/left-.46,-84,.76],[width/left-.79,-63,.55]);
-    spots.forEach(([ratio,y,k],i)=>{
-      const x=left*ratio;
-      const bob=sin(t*1.42+i)*1.5;
-      const top=small?-118:-149;
+    const left=Math.min(width*.24,90);
+    // Cord anchors stay fixed while each lantern responds to a passing pointer.
+    const spots=small ? [[left*.30,51,.67],[left*.86,73,.45]]
+      : [[width*.065,84,.94],[width*.166,53,.62],[width*.834,58,.65],[width*.935,93,.88]];
+    const top=small?-118:-height;
+    spots.forEach(([x,length,k],i)=>{
+      const pendulum=swings[i] ??= {angle:0,speed:0};
+      const dx=pointer ? pointer.x-x : Infinity;
+      const distance=pointer ? Math.hypot(dx,pointer.y-top-length) : Infinity;
+      const near=still ? 0 : ease(1-distance/(small?82:155));
+      const target=near*Math.tanh(dx/36)*(small?.18:.35);
+      pendulum.speed+=((target-pendulum.angle)*52-6.7*pendulum.speed)*dt;
+      pendulum.angle+=pendulum.speed*dt;
+      const swing=pendulum.angle+.048*sin(t*1.34+i*1.37)+.029*sin(t*.72);
+      const margin=27*k;
+      const angle=still?0:Math.max((margin-x)/length,Math.min((width-margin-x)/length,swing));
+      const y=top+length*cos(angle), center=x+length*sin(angle);
       const cord=ctx.createLinearGradient(0,top,0,y);
-      cord.addColorStop(0,"#b8814e00");cord.addColorStop(1,dark?"#eec589":"#b7814a");
-      stroke([[x,top],[x,y+bob-24*k]],cord,.9);
-      lantern(x,y+bob,k,i*1.37,colors[i%3]);
+      cord.addColorStop(0,small?"#b8814e00":"#bb8446");cord.addColorStop(1,dark?"#eec589":"#b7814a");
+      stroke([[x,top],[center,y]],cord,1);
+      lantern(center,y,k,i*1.37,colors[i%3],-angle,near);
     });
-    const start=small?left+12:left*.93;
-    const end=width-miuWidth-12;
-    const n=Math.max(2,Math.floor((end-start)/(small?48:78))+1);
-    const cycle=t%14;
+
+    // Each stop puts Miu's left hand just beside the next wick.
+    const n=small?3:5;
+    const start=small?left+12:width*.1;
+    const end=small?width-miuWidth-9:Math.min(width*.90,width-miuWidth-3);
+    const spacing=(end-start)/(n-1);
+    const reach=miuWidth*.54;
+    const travel=small?.76:1.25, step=travel+.82;
+    const finish=n*step, cycle=lighting%(finish+16);
+    const stop=Math.min(n-1,Math.floor(cycle/step));
+    const local=cycle-stop*step;
+    const wick=end-spacing*stop;
+    const from=stop?wick+spacing+reach:origin;
+    const position=from+(wick+reach-from)*ease(local/travel);
+    const center=position+(origin-position)*ease((cycle-finish)/3);
+    if (!still && home) {
+      pose(center-origin,0,true);
+      const dip=ease((local-travel+.1)/.37)*(1-ease((local-travel-.36)/.35));
+      face.style.rotate=(-10*dip)+"deg";
+      if (dip>0) {
+        const tip=center-reach+10-10*dip;
+        const y=-13+6*dip;
+        stroke([[center-reach*.53,-15],[tip,y]],"#bb7541",2);
+        halo(tip,y,12*dip,"#ffbc38ee");
+        dot(tip,y,2*dip,"#ff9925",4*dip);
+        dot(tip,y,1*dip,"#fff6be",2*dip);
+      }
+    } else face.style.rotate="";
     for(let i=0;i<n;i++){
-      const x=end-(end-start)*i/(n-1),phase=i*2.6;
-      const lit=still?1:.35+.65*ease((cycle-i*3/(n-1))/.9)*(1-ease((cycle-12)/2));
+      const x=end-spacing*i,phase=i*2.6;
+      const lit=still||!home?1:ease((cycle-i*step-travel-.22)/.37)*(1-ease((cycle-finish-14)/2));
       const flame=lit*(.91+.055*sin(t*5+phase)+.035*sin(t*9+i));
       halo(x,-10,26*flame,"#ffb53d99");
       ctx.fillStyle=dark?"#cd8456":"#a95b38";ctx.beginPath();ctx.moveTo(x-10,-6);
       ctx.quadraticCurveTo(x,-1+6,x+10,-6);ctx.fill();
       dot(x,-6,10,"#d7894e",2);dot(x,-6,7.8,"#7f432a",1.15);
+      if (!lit) continue;
       ctx.save();ctx.translate(x,-6);ctx.scale(flame,flame);
       ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-7,-3,-1,-10,1+1.8*sin(t*3+i),-15);
       ctx.bezierCurveTo(1,-10,8,-3,0,0);ctx.fillStyle="#ff9a28";ctx.fill();
@@ -540,5 +593,6 @@ function installSeason(hero, miu) {
   calendar();
   miu.addEventListener("miu-season",calendar);
 }
+
 
 
