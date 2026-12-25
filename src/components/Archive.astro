@@ -87,12 +87,30 @@ const title = blog ? "Blogs and Articles" : "Projects";
   @media (max-width: 760px) {
     h1:has(+ .archive-divider) { margin-bottom: 60px; }
   }
+  .filters .filter-picker {position:relative;padding:0;min-width:0;flex:0 1 auto;border-radius:9px;transition:border-color .16s}
+  .filter-picker:focus-within,.filter-picker:hover {border-color:var(--muted)}
+  .filter-picker .filter-trigger {display:flex;width:100%;height:100%;min-height:42px;justify-content:space-between;gap:18px;padding:9px 13px;font-size:14px;font-weight:450;border-radius:9px;text-align:left}
+  .filter-trigger span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .filter-trigger::after {content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:-4px 2px 0 0;flex:none;transition:transform .18s}
+  .filter-trigger[aria-expanded=true]::after {transform:translateY(3px) rotate(225deg)}
+  .filter-trigger[aria-expanded=true],.filter-trigger.active {color:var(--blue)}
+  .filter-popup {position:fixed;inset:auto;margin:0;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px;border-radius:12px;box-shadow:0 8px 30px #0002;font-size:14px;scrollbar-width:thin}
+  .filter-popup:popover-open {animation:filter-in .16s ease-out}
+  @keyframes filter-in {from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .filter-popup [role=option] {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;min-height:39px;border-radius:7px;cursor:pointer;line-height:1.35;overflow-wrap:anywhere}
+  .filter-popup [role=option]:is(:hover,:focus) {background:color-mix(in srgb,var(--ink) 6%,var(--surface));outline:none}
+  .filter-popup [aria-selected=true] {color:var(--blue);font-weight:550}
+  .filter-popup [aria-selected=true]::after {content:"";width:6px;height:11px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);flex:none;margin:0 4px 3px}
+  @media (max-width:980px) {
+    .filters .filter-picker:not(.sort-picker) {grid-column:1/-1}
+    .filter-popup [role=option] {min-height:44px}
+  }
 </style>
 <script>
-  const form = document.querySelector("form")!,
+  const form = document.querySelector<HTMLFormElement>("form.filters")!,
     input = form.querySelector("input")!;
   const [cat, tag, order] = form.querySelectorAll("select"),
-    buttons = form.querySelectorAll("button");
+    buttons = form.querySelectorAll<HTMLButtonElement>("button[aria-pressed]");
   const entries = Array.from(document.querySelectorAll<HTMLElement>(".entry")),
     group = form.nextElementSibling!;
   function update() {
@@ -131,4 +149,102 @@ const title = blog ? "Blogs and Articles" : "Projects";
       }),
   );
   update();
+
+  // Keep the selects as the data source and as a fallback in older browsers.
+  if ("showPopover" in HTMLElement.prototype) {
+    form.querySelectorAll("select").forEach((select, i) => {
+      const name = select.getAttribute("aria-label") || "Filter";
+      const wrap = document.createElement("div");
+      wrap.className = "filter-picker" + (select === order ? " sort-picker" : "");
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "filter-trigger";
+      const label = document.createElement("span");
+      trigger.append(label);
+      const popup = document.createElement("div");
+      popup.className = "filter-popup";
+      popup.id = "archive-options-" + i;
+      popup.setAttribute("popover","auto");
+      popup.setAttribute("role","listbox");
+      popup.setAttribute("aria-label", name);
+      trigger.setAttribute("aria-haspopup","listbox");
+      trigger.setAttribute("aria-controls",popup.id);
+      trigger.setAttribute("aria-expanded","false");
+      trigger.popoverTargetElement = popup;
+      select.after(wrap);
+      wrap.append(trigger,popup);
+      const options = Array.from(select.options, (option, index) => {
+        const item = document.createElement("div");
+        item.textContent = option.text;
+        item.setAttribute("role","option");
+        item.tabIndex = -1;
+        item.onclick = () => {
+          popup.hidePopover();
+          trigger.focus({preventScroll:true});
+          select.selectedIndex = index;
+          select.dispatchEvent(new Event("input",{bubbles:true}));
+          select.dispatchEvent(new Event("change",{bubbles:true}));
+        };
+        popup.append(item);
+        return item;
+      });
+      function refresh() {
+        label.textContent = select.options[select.selectedIndex].text;
+        trigger.setAttribute("aria-label",name + ", " + label.textContent);
+        trigger.classList.toggle("active",select.selectedIndex > 0);
+        options.forEach((el,j)=>el.setAttribute("aria-selected",String(j===select.selectedIndex)));
+      }
+      function position() {
+        const box=trigger.getBoundingClientRect();
+        const width=Math.min(innerWidth-24,Math.max(210,box.width));
+        const below=innerHeight-box.bottom-16, above=box.top-16;
+        const up=below<Math.min(250,options.length*44+12) && above>below;
+        popup.style.width=width+"px";
+        popup.style.left=Math.max(12,Math.min(box.left,innerWidth-width-12))+"px";
+        popup.style.top=up?"auto":box.bottom+6+"px";
+        popup.style.bottom=up?innerHeight-box.top+6+"px":"auto";
+        popup.style.maxHeight=Math.min(320,Math.max(50,up?above:below))+"px";
+      }
+      function focusAt(n:number) {
+        const el=options[(n+options.length)%options.length];
+        el.focus({preventScroll:true});
+        el.scrollIntoView({block:"nearest",behavior:"instant"});
+      }
+      popup.addEventListener("beforetoggle",event=>{
+        const open=(event as ToggleEvent).newState==="open";
+        trigger.setAttribute("aria-expanded",String(open));
+        if(open) position();
+      });
+      popup.addEventListener("toggle",()=>{
+        if(popup.matches(":popover-open")) focusAt(select.selectedIndex);
+      });
+      trigger.addEventListener("keydown",e=>{
+        if (["ArrowDown","ArrowUp"].includes(e.key)) {e.preventDefault();popup.showPopover();}
+      });
+      let typed="",last=0;
+      popup.addEventListener("keydown",e=>{
+        const n=options.indexOf(document.activeElement as HTMLDivElement);
+        if(e.key==="Tab"){popup.hidePopover();trigger.focus({preventScroll:true});return;}
+        if(e.key==="Escape"){e.preventDefault();popup.hidePopover();trigger.focus({preventScroll:true});return;}
+        if(n<0)return;
+        if(e.key==="Enter"||e.key===" "){e.preventDefault();options[n].click();return;}
+        if(["Home","End","ArrowDown","ArrowUp"].includes(e.key)){
+          e.preventDefault();focusAt(e.key==="Home"?0:e.key==="End"?options.length-1:n+(e.key==="ArrowDown"?1:-1));return;
+        }
+        if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+          typed=(performance.now()-last<700?typed:"")+e.key.toLowerCase();last=performance.now();
+          const found=options.findIndex(el=>el.textContent?.toLowerCase().startsWith(typed));
+          if(found>=0)focusAt(found);
+        }
+      });
+      const reposition=()=>{if(popup.matches(":popover-open"))position();};
+      window.addEventListener("resize",reposition);
+      window.addEventListener("scroll",reposition,{passive:true});
+      window.addEventListener("pageshow",refresh);
+      form.addEventListener("reset",()=>queueMicrotask(refresh));
+      select.addEventListener("change",refresh);
+      refresh();
+      select.hidden=true;
+    });
+  }
 </script>
