@@ -5,7 +5,7 @@ import Credentials from "../components/Credentials.astro";
 import Base from "../layouts/Base.astro";
 import { profile as p } from "../data/profile";
 import { link } from "../utils";
-import { Download, CodeXml, Cpu, BrainCircuit, SlidersHorizontal, Palette, Terminal, Mail } from "@lucide/astro";
+import { Download, CodeXml, Cpu, BrainCircuit, SlidersHorizontal, Palette, Terminal, Mail, ArrowUpRight } from "@lucide/astro";
 const icons = [CodeXml, Cpu, BrainCircuit, SlidersHorizontal, Palette, Terminal];
 const badges = Object.entries(p.skills).flatMap(([category, skill], index) =>
   [category, skill].map(label => ({ label, Icon: icons[index] ?? CodeXml }))
@@ -71,8 +71,11 @@ for (const role of p.experience) {
         </div>
       </div>
     </div>
-    <section class="record">
-      <h2>Education</h2>
+    <section class="record education">
+      <div class="education-heading">
+        <h2>Education</h2>
+        <a class="orcid-capsule" href="https://orcid.org/0009-0001-2299-2296" target="_blank" rel="noopener noreferrer" aria-label="View my ORCID profile (opens in a new tab)">ORCID <ArrowUpRight size={12} aria-hidden="true" /></a>
+      </div>
       <div class="affiliation">
         <img class="emblem" src={peradeniya} alt="" width="76" height="68" />
         <div>
@@ -206,6 +209,12 @@ for (const role of p.experience) {
   }
   .profile section { padding: 40px 0; }
   .profile h2 { margin: 0; font-size: clamp(18px, 1.5vw, 21px); letter-spacing: -.03em; }
+  .record.education {grid-template-columns:1fr;gap:26px}
+  .education-heading {display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .orcid-capsule {flex:none;display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;font-size:13px;line-height:1.2;font-weight:500;color:#355100;background:#f0f7d9;border:1px solid #a6ce39;white-space:nowrap}
+  .orcid-capsule :global(svg) {width:12px;height:12px}
+  .orcid-capsule:is(:hover,:focus-visible) {background:#e3f1b3;color:#2b4100}
+  @media (max-width:390px) {.orcid-capsule {padding:6px 8px}}
   .record h3 { margin: 0 0 5px; font-size: 17px; line-height: 1.35; text-wrap: pretty; }
   .record p { font-size: 15px; }
   .organization + .organization { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }

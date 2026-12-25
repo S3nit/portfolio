@@ -56,8 +56,8 @@ const related = items
         )}
         <div class="actions project-actions">
           {project.repo && <a class="repo-action" href={project.repo} target="_blank" rel="noopener noreferrer"><GitBranch /> View Repository <ArrowUpRight /></a>}
+          {project.live && <a class="project-live" href={project.live}>Live demo ↗</a>}
           {Array.isArray(project.contributors) && project.contributors.length > 0 && <Contributors contributors={project.contributors} />}
-          {project.live && <a href={project.live}>Live demo ↗</a>}
         </div>
       </>
     )}
@@ -121,9 +121,11 @@ const related = items
 
 <style>
   .banner[data-fit="contain"] { aspect-ratio: auto; height: auto; max-height: 680px; object-fit: contain; background: var(--surface); }
+  .project-actions :global(.project-contributors) { margin-inline-start: auto; justify-content: flex-end; }
   .repo-action { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
   @media (max-width: 760px) {
     .project-actions { gap: 10px; }
+    .project-actions:has(:global(.project-contributors)) .project-live { order: 1; flex-basis: 100%; }
     .project-actions .repo-action { flex: none; white-space: nowrap; padding: 8px 10px; }
     .project-actions .repo-action :global(svg) { width: 15px; height: 15px; }
   }
