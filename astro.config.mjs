@@ -1,5 +1,6 @@
 import { unified } from "@astrojs/markdown-remark";
 import { defineConfig } from "astro/config";
+import miuIndex from "./miu-index.mjs";
 import mdx from "@astrojs/mdx";
 import tailwind from "@tailwindcss/vite";
 import math from "remark-math";
@@ -16,7 +17,7 @@ export default defineConfig({
   site: url.origin,
   base: url.pathname,
   trailingSlash: "always",
-  integrations: [mdx()],
+  integrations: [mdx(), miuIndex],
   vite: { plugins: [tailwind()] },
   markdown: {
     processor: unified({ remarkPlugins: [math], rehypePlugins: [katex] }),

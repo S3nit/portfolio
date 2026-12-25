@@ -1,8 +1,20 @@
 ---
 import { profile } from "../data/profile";
-import { link } from "../utils";
+import { link, path, published } from "../utils";
+import { credentials } from "../data/credentials";
+const entries = [...await published("projects"), ...await published("blog")];
+const catalog = entries.map(e => ({
+  id:e.collection+"/"+e.id, url:path(e), kind:e.collection, title:e.data.title,
+  summary:e.data.summary, tags:e.data.tags, category:e.data.category, sample:e.data.sample,
+  date:e.data.date.toISOString().slice(0,10),
+  pdf:e.data.pdfs?.[0]?.file ? (/^https:\/\//.test(e.data.pdfs[0].file) ? e.data.pdfs[0].file : link(e.data.pdfs[0].file)) : undefined,
+  ...(e.collection === "projects" ? {
+    repo:e.data.repo, workflow:e.data.workflow?.steps.map(s=>s.title),
+    team:(e.data.contributors || []).map(c=>typeof c==="string" ? c : c.name || c.linkedin)
+  } : {})
+}));
 ---
-<div id="miu" hidden>
+<div id="miu" hidden data-library={JSON.stringify({ catalog, orcid:"https://orcid.org/0009-0001-2299-2296", credly:"https://www.credly.com/users/senithu-sethmin-warnakulasooriya", search:link("miu-search.json"), school:profile.school, degree:profile.degree, roles:profile.experience, skills:profile.skills, certificates:credentials.map(c=>({name:c.name,issuer:c.issuer,sample:c.sample})) })}>
   <button id="miu-trigger" type="button" aria-expanded="false" aria-controls="miu-panel" aria-label="Chat with Miu" title="Drag to move · Tap to chat" aria-description="Drag or use arrow keys to move. Press Enter to chat.">
     <canvas width="240" height="240" aria-hidden="true"></canvas>
   </button>
@@ -13,12 +25,6 @@ import { link } from "../utils";
       <a href={link("projects/")} hidden>All projects →</a>
       <a href={link("about/")} hidden>About Senithu →</a>
       <a href={link("blog/")} hidden>Read articles →</a>
-      <a href={link("projects/pico/")} hidden>Explore Pico →</a>
-      <a href={link("projects/perabots/")} hidden>Explore PeraBots →</a>
-      <a href={link("projects/line-robot/")} hidden>Line following robot →</a>
-      <a href={link("blog/small-models/")} hidden>Small models</a>
-      <a href={link("blog/following-a-line/")} hidden>Robot control</a>
-      <a href={link("blog/simplicity/")} hidden>Simplicity</a>
       <a href={link("")} hidden>Home</a>
       <a href={profile.social.GitHub || "https://github.com/S3nit"} hidden>GitHub</a>
       <a href={profile.social.LinkedIn || "https://www.linkedin.com/in/senithu-sethmin-warnakulasooriya-099327351/"} hidden>LinkedIn</a>
@@ -451,66 +457,37 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
   const desktop = matchMedia("(min-width: 761px)");
   const home = !!document.querySelector("main .hero .aurora");
   const paths = [...choices.querySelectorAll("a")].map(a=>a.href);
-  const page = location.pathname.replace(/\/+$/,"").split("/").slice(-2);
-  const slug = page.at(-1);
-  const project = page[0] === "projects" && !!document.getElementById("discussion");
-  const story = page[0] === "blog";
+  const library = JSON.parse(widget.dataset.library);
+  const catalog = library.catalog;
+  const normPath = addr => decodeURI(new URL(addr, location.href).pathname).replace(/\/+$/, "");
+  const currentEntry = catalog.find(e => normPath(e.url) === normPath(location.href));
+  const project = currentEntry?.kind === "projects";
   const heading = document.querySelector("main h1")?.textContent.trim();
-  // Each page has its own opening lines, Tab hints and next step.
-  const guides = {
-    home: [
-      ["Want to see what Senithu builds?", "Try dragging me to another bar.", "Pick a project to explore."],
-      ["Show me projects","Who is Senithu?","What is Pico?"],
-      ["Start with the projects.",0],
-    ],
-    projects: [
-      ["A robot or a desktop pet?", "Ask me about any project.", "Got an idea? Open a project."],
-      ["Recommend a project","PeraBots","Line robot"],
-      ["Try Pico, the desktop pet.",3],
-    ],
-    about: [
-      ["Curious about his studies?", "Ask about his IEEE work.", "Want his contact links?"],
-      ["His skills","IEEE experience","Email"],
-      ["See his skills and tools.","#skill-list"],
-    ],
-    blog: [
-      ["In a reading mood?", "AI, robotics or design?", "Want a short read?"],
-      ["AI article","Robotics article","Design article"],
-      ["Read about small AI models.",6],
-    ],
-    pico: [
-      ["Pico lives on the desktop.", "Pico and I are different pets!", "What should Pico learn next?"],
-      ["What is Pico?","Ideas","Local AI"],
-      ["Read about small AI models.",6],
-    ],
-    perabots: [
-      ["Meet the PeraBots scoreboard.", "Curious how the scores go live?", "Have a leaderboard idea?"],
-      ["Leaderboard","Tech stack","Share an idea"],
-      ["Explore the line follower.",5],
-    ],
-    "line-robot": [
-      ["How does a robot steer?", "Ask me about line sensors.", "Curious about the turns?"],
-      ["Sensors","Steering","Robotics article"],
-      ["Read how line tracking works.",7],
-    ],
-    "small-models": [
-      ["Can a tiny model feel personal?", "This one’s about small AI.", "Want to meet Pico next?"],
-      ["Summary","What is Pico?","More articles"],
-      ["Meet Pico, the desktop pet.",3],
-    ],
-    "following-a-line": [
-      ["Spot the line. Then steer!", "This one’s about robot control.", "Want to see the robot project?"],
-      ["Summary","Line robot","More articles"],
-      ["See the line follower project.",5],
-    ],
-    simplicity: [
-      ["What would you leave out?", "This one’s about simpler design.", "One less button, maybe?"],
-      ["Summary","Design","More articles"],
-      ["Find another article.",2],
-    ],
-  };
-  const key = home ? "home" : slug;
-  const guide = Object.hasOwn(guides,key) ? guides[key] : guides[story ? "blog" : project ? "projects" : "home"];
+  const key = currentEntry?.kind || (normPath(location.href) === normPath(paths[0]) ? "projects" :
+    normPath(location.href) === normPath(paths[2]) ? "blog" : home ? "home" : "about");
+  const category = catalog.filter(e=>e.kind===key);
+  const latest = category.find(e=>!e.sample) || category[0];
+  const relatedEntry = catalog.filter(e=>e!==currentEntry).sort((a,b)=>{
+    const score = e => e.tags.filter(t=>currentEntry?.tags.includes(t)).length*3 + Number(e.kind===key);
+    return score(b)-score(a);
+  })[0];
+  const shortTitle = e => e.title.split(/ [—–] /)[0];
+  const compact = (s,n=170) => s.length<=n ? s : s.slice(0,n-1).replace(/\s+\S*$/,"")+"…";
+  const guide = currentEntry ? [
+    ["Ask me about "+compact(shortTitle(currentEntry),48)+".","Want a quick summary?","I can explain the section you’re reading."],
+    ["Summary","Explain this section",project ? "Tech stack" : "Key points"],
+    relatedEntry ? ["Try "+shortTitle(relatedEntry)+".",relatedEntry.url] : ["Explore more.",project?0:2]
+  ] : key==="about" ? [
+    ["Curious about his studies?","Ask about his experience.","Want his contact links?"],
+    ["His skills","Experience","Certificates"],["See his skills and tools.","#skill-list"]
+  ] : latest ? [
+    ["Ask about "+compact(shortTitle(latest),42)+".","Want a recommendation?","I can search by topic."],
+    [key==="blog"?"Latest article":"Latest project",compact(shortTitle(latest),42),"How many "+(key==="blog"?"articles":"projects")+"?"],
+    [latest.title, latest.url]
+  ] : [
+    ["Want to see what Senithu builds?","Try dragging me to another bar.","Pick a project to explore."],
+    ["Latest project","Who is Senithu?","Latest article"],["Start with the projects.",0]
+  ];
   const prompts = [...guide[1], "Where am I?", "Contact", "My name is "];
   if (project) prompts.push("Discussion","Report a bug");
   const lastPicks = new Map();
@@ -525,7 +502,8 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
   function welcome(first) {
     const name = visitor ? ", "+visitor : "";
     if (first && !visitor) return ["Hi, I’m Miu!", "I will guide you through this page."];
-    const local = guide[0][visits%guide[0].length];
+    const section = visibleSection();
+    const local = section && (currentEntry || key==="about") ? "Ask me about "+compact(section.textContent.trim(),46)+"." : guide[0][visits%guide[0].length];
     const holiday = season();
     const seasonal = holiday === "christmas"
       ? ["Merry Christmas"+name+"!", "Happy holidays"+name+"!", "Snow day"+name+"!"]
@@ -540,6 +518,7 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
   function suggest() {
     clearTimeout(hintTimer);
     const current = season();
+    if (currentEntry) prompts[1] = visibleSection() ? "Explain this section" : "Tell me more";
     prompts.length = project ? 8 : 6;
     if (current !== "off") prompts.push(current === "christmas" ? "Xmas" : "HNY");
     prompts[5] = visitor ? "I like " : "My name is ";
@@ -647,7 +626,7 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
       say(["Done!"]);
       return true;
     }
-    const waiting = askingName && !/^(?:yo|sup|hru|gh|li|proj|prj|abt|ty|thx|uni|xmas|hny|gm|gn|cv|exp|ai|dm|pb|lfr|ee|eee|uop|email|contact|blog|home|help|skills|miu|next|about|pico|summary|ideas|bugs|merry christmas|happy new year)[.!?]*$/i.test(text);
+    const waiting = askingName && !catalog.some(e=>normalize(e.title).includes(normalize(text))) && !/^(?:yo|sup|hru|gh|li|proj|prj|abt|ty|thx|uni|xmas|hny|gm|gn|cv|exp|ai|dm|pb|lfr|ee|eee|uop|email|contact|blog|home|help|skills|miu|next|about|pico|summary|ideas|bugs|merry christmas|happy new year)[.!?]*$/i.test(text);
     askingName = false;
     if (/^(forget (me|my name)|clear my name|reset chat)[.!]?$/i.test(text)) {
       visitor = "";
@@ -1149,7 +1128,7 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
         visits++;
         save("miuVisits", String(visits), true);
         welcomeTimer = setTimeout(() => show(false), messages.length > 1 ? 7500 : 4900);
-      } else greet();
+      } else { searchIndex(); greet(); }
       place();
       pop(true);
       if (!automatic && matchMedia("(pointer:fine)").matches)
@@ -1163,15 +1142,119 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
       pop(false);
     }
   }
-  const summaries = {
-    pico: "Pico is a desktop pet that could run AI locally.",
-    perabots: "A live scoreboard for line-following races.",
-    "line-robot": "Sensors guide the robot along a line.",
-    "small-models": "A well-timed pause can make a small AI feel more personal.",
-    "following-a-line": "Sensing a line is only step one. The robot still has to steer.",
-    simplicity: "Before removing a button, ask what the user would lose.",
-  };
-  function answer(q) {
+  let indexPromise, generation=0, lastEntry=null, lastExcerpt="";
+  function searchIndex() {
+    if (!indexPromise) indexPromise = fetch(library.search,{cache:"no-cache"})
+      .then(r=>r.ok?r.json():Promise.reject()).catch(()=>{ indexPromise=null; return {}; });
+    return indexPromise;
+  }
+  function visibleSection() {
+    const nodes = [...document.querySelectorAll("main .prose :is(h2,h3), main .profile section h2, main > section h2, main article > section h2")]
+      .filter(n=>n.getClientRects().length && !n.closest("dialog"));
+    return nodes.filter(n=>n.getBoundingClientRect().top<innerHeight*.45).at(-1)
+      || nodes.find(n=>n.getBoundingClientRect().top<innerHeight*.8);
+  }
+  function sectionText(node) {
+    if (!node) return "";
+    if (!node.closest(".prose")) return node.closest("section")?.innerText.replace(/\s+/g," ").trim() || "";
+    const chunks=[];
+    for(let e=node.nextElementSibling;e&&!/^H[23]$/.test(e.tagName);e=e.nextElementSibling)
+      if(e.matches("p,ul,ol,blockquote")) chunks.push(e.innerText);
+    return chunks.join(" ").replace(/\s+/g," ").trim();
+  }
+  const normalize = s => s.toLowerCase().replace(/[’']/g,"").replace(/[^\p{L}\p{N}+#]+/gu," ").trim();
+  const terms = s => [...new Set(normalize(s).split(" ").filter(t=>t.length>1&&!/^(a|the|how|do|does|did|is|was|are|whats|what|which|on|in|at|to|an|and|or|of|for|it|its|this|that|about|tell|me|you|can|could|please|your|his|he|senithu|project|projects|articles?|blogs?|show|explain|give|summarize|summary|uses?|used|using|has|have|with|from|works?|more|there|any|my|find|search|read|built|made|who|by|where|why|when|doesnt)$/.test(t)).map(t=>t.length>4?t.replace(/s$/,""):t))];
+  const wordsIn = (s,query) => {const set=new Set(terms(s));return query.filter(t=>set.has(t)).length};
+  const decoder=document.createElement("textarea");
+  function decode(s) { decoder.innerHTML=s.replace(/</g,"&lt;"); return decoder.value; }
+  function respond(entry, message, url=entry?.url) {
+    if (entry) lastEntry=entry;
+    const label=entry && entry!==currentEntry ? compact(shortTitle(entry),42)+" · " : "";
+    say([compact(label+message,210)],url);
+    return true;
+  }
+  function knowledge(text,raw) {
+    const section=visibleSection();
+    const kind=/\b(article|articles|blogs?|posts?|writing)\b/.test(text)?"blog":/\b(projects?|proj|prj)\b/.test(text)?"projects":null;
+    const pool=kind?catalog.filter(e=>e.kind===kind):catalog;
+    const named=pool.filter(e=>[shortTitle(e),e.id.split("/").at(-1)].some(s=>(" "+text+" ").includes(" "+normalize(s)+" "))).sort((a,b)=>b.title.length-a.title.length)[0];
+    if (/^(?:list|show|all|show all|show me|what are|what are the) (?:the )?(projects|articles|blogs|posts)$/.test(text) && kind)
+      return respond(null,pool.map(shortTitle).join(" · ")||"Nothing published yet.",kind==="blog"?2:0);
+    if (/^(uni|uop|school|education|university|where does he study|degree|studies|his degree)$/.test(text)) return respond(null,library.degree+" · "+library.school,1);
+    const follow=/\b(it|its|that|more|them|they)\b/.test(text);
+    const entry=named || ((follow || !currentEntry) && lastEntry) || currentEntry;
+    if (!named && /^(home|homepage|hi|hello|thanks|help|contact|email|who is miu|who are you|what can you do|what can u do|github profile|what is miu|miu|wru|abt|bio|ssw|linkedin|li|cv|dm|uni|uop|edu|ee|eee|comsoc|my name|who is he|proj|prj)$/.test(text)) return false;
+    const topical=entry && (!kind || kind===entry.kind);
+    if (/^(where am i|where am i now|where are we|this page|current page|where r we|here)$/.test(text))
+      return respond(null, (currentEntry?.title || (home?"Home":heading))+(section?" · "+section.textContent.trim():""));
+    if (/\b(this section|this part|what am i reading|current section|this paragraph)\b/.test(text)) {
+      const excerpt=sectionText(section);
+      return respond(currentEntry,excerpt || currentEntry?.summary || document.querySelector('meta[name="description"]').content, section?.id?"#"+section.id:undefined);
+    }
+    if (kind && /\b(how many|count|number of)\b/.test(text))
+      return respond(null,pool.length+" published "+(kind==="blog"?"articles":"projects")+" including "+pool.filter(e=>e.sample).length+" samples.",kind==="blog"?2:0);
+    if (/\b(latest|newest|recent|whats new|recommend|suggest)\b/.test(text)) {
+      const items=pool.slice().sort((a,b)=>b.date.localeCompare(a.date));
+      const result=items.find(e=>!e.sample)||items[0];
+      if(result) return respond(result,(result===currentEntry?result.title+" · ":"")+(result.sample?"Sample · ":"")+result.summary);
+    }
+    if (/^(next|what next|whats next|what should i (read|see) next)$/.test(text)) return false;
+    if (topical && !/\b(his|senithu|your)\b/.test(text)) {
+      if (/\b(repo|repository|github|gh|source code)\b/.test(text)) return respond(entry,entry.repo?"Open the repository.":"No repository is listed.",entry.repo||entry.url);
+      if (/\b(pdf|report|document)\b/.test(text)) return respond(entry,entry.pdf?"Open the PDF.":"No PDF is listed.",entry.pdf||entry.url);
+      if (/\b(team|contributors?|members|collaborators?|who (built|made|created))\b/.test(text) && !/you|miu/.test(text)) return respond(entry,entry.team?.length?"Contributors include "+entry.team.join(", ")+".":"No other contributors are listed.");
+      if (/\b(tech stack|technologies|tools|stack|tags|languages|skills)\b/.test(text)) return respond(entry,entry.tags.join(", ") || entry.category);
+      if (/\b(workflow|steps|process)\b/.test(text) && entry.workflow?.length) return respond(entry,entry.workflow.join(" → "));
+      if (/\b(when|date|published)\b/.test(text)) return respond(entry,"Listed on "+entry.date+".");
+    }
+    if (/\b(credentials?|certificates?|certifications?)\b/.test(text) && !named)
+      return respond(null,library.certificates.map(c=>c.name+(c.sample?" (sample)":"")).join(" · ") || "See his credentials.",paths[1]+"#credentials");
+    if (/^orcid$|^credly$/.test(text)) return respond(null,"Open "+text.toUpperCase()+".",text==="orcid"?library.orcid:library.credly);
+    if (/^(experience|his experience|roles|exp)$/.test(text)) return respond(null,library.roles.map(r=>r.title).join(" · ")||"See his experience.",paths[1]+"#experience-list");
+    if (/^(his skills|skills and tools|tools|skills)$/.test(text)) return respond(null,Object.values(library.skills).join(" · "),paths[1]+"#skill-list");
+    const summary=/\b(summary|summarize|tldr|tl dr|key points|overview|what is this|whats this|explain this|about this|tell me about it)\b/.test(text);
+    if (topical && (summary || /^(this project|this article|what is it|whats it|how does (this|it) work|tell me about this)$/.test(text)))
+      return respond(entry,entry.summary);
+    if (summary && !named && !kind && !entry) return respond(null,document.querySelector('meta[name="description"]').content);
+    if (!named && /\b(contact|email|linkedin|discussion|comments?|bugs?|feedback|ideas|home|about me|who are you|who is miu|who is senithu|help|menu|socials|your name|school|education|university|study|degree|ieee|ias|experience|cv|hire)\b/.test(text)) return false;
+    const details=/^(more|tell me more|more details|details|go on)$/.test(text);
+    let query=terms(raw);
+    if (named) query=query.filter(t=>!terms(named.title+" "+named.id.split("/").at(-1)).includes(t));
+    if (named && (!query.length || summary)) return respond(named,named.summary);
+    if (!query.length && !details) return false;
+    const ranked=pool.map(e=>({e,score:wordsIn(e.title+" "+e.tags.join(" ")+" "+e.category,query)*4+wordsIn(e.summary,query)})).sort((a,b)=>b.score-a.score);
+    const best=ranked[0];
+    if (!named && !details && best?.score>=4 && (kind || !currentEntry || best.e!==currentEntry && !follow) && !/^(how|why|which|what does|what did)/.test(text)) return respond(best.e,best.e.summary);
+    if (kind && !named && /^(all |show me |more )?(projects?|articles?|blogs?|posts?)$/.test(text)) return false;
+    if (details && !entry) return false;
+    const ticket=++generation;
+    searchIndex().then(data=>{
+      if(ticket!==generation || panel.hidden || panel.inert) return;
+      let hit,score=0;
+      for(const e of pool) {
+        if ((named || follow || details) && entry && e!==entry) continue;
+        const local = e===currentEntry;
+        const body = local ? [...document.querySelectorAll("main .prose p,main .prose li")].map(n=>n.innerText) : (data[e.id]||[]).map(decode);
+        const sentences=body.flatMap(p=>p.split(/(?<=[.!?])\s+/)).filter(p=>p.length>12);
+        if(details && e===entry && sentences.length) {
+          const n=sentences.indexOf(lastExcerpt);
+          hit={e,s:sentences[(n+1)%sentences.length]};break;
+        }
+        for(const s of sentences) {
+          const count=wordsIn(s,query);
+          if(!count) continue;
+          const rank=count*10+(e===entry?4:0)+(local&&sectionText(section).includes(s)?2:0);
+          if(rank>score) {score=rank;hit={e,s};}
+        }
+      }
+      if (hit) { lastExcerpt=hit.s; respond(hit.e,hit.s); }
+      else if (named || details && entry) respond(entry,entry.summary);
+      else if (best?.score) respond(best.e,best.e.summary);
+      else answer(raw,true);
+    });
+    return true;
+  }
+  function answer(q, fallback=false) {
     const text = q.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim()
       .replace(/^(?:hey miu |miu |pls |plz |please )/, "")
       .replace(/ (?:pls|plz|please)$/, "")
@@ -1187,13 +1270,13 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
     if (/^(?:hny|happy new year)$/.test(text))
       return reply(["Happy New Year"+name+"!", "Here’s to a great year"+name+"!"]);
     if (/\b(snowman|snow|santa)\b/.test(text) && holiday==="christmas")
-      return reply(["I roll the biggest snowball first.", "I saved my peachiest hat for the snowman."],home ? -1 : 9);
+      return reply(["I roll the biggest snowball first.", "I saved my peachiest hat for the snowman."],home ? -1 : 3);
     if (/\b(merry christmas|merry xmas|xmas|christmas|snowman|snow|santa)\b/.test(text))
-      return reply(holiday==="christmas" ? ["Merry Christmas"+name+"!", "I made a snowman. The hat was tricky!", "My snowman needs a name."] : ["My snowman visits in December.", "Christmas means snow on my home bar!"],home ? -1 : 9);
+      return reply(holiday==="christmas" ? ["Merry Christmas"+name+"!", "I made a snowman. The hat was tricky!", "My snowman needs a name."] : ["My snowman visits in December.", "Christmas means snow on my home bar!"],home ? -1 : 3);
     if (/\b(hny|new year|new years|ny|fireworks)\b/.test(text))
-      return reply(holiday==="new-year" ? ["Happy New Year"+name+"!", "Here’s to "+year+"!", "Make a wish before the next burst!"] : ["Fireworks start on December 31.", "My New Year show runs through January 3."],home ? -1 : 9);
+      return reply(holiday==="new-year" ? ["Happy New Year"+name+"!", "Here’s to "+year+"!", "Make a wish before the next burst!"] : ["Fireworks start on December 31.", "My New Year show runs through January 3."],home ? -1 : 3);
     if (/\b(season|holiday|holidays|celebrate|festive)\b/.test(text))
-      return reply(holiday==="christmas" ? ["I’m building a snowman for Christmas!", "It’s snowing on the home page."] : holiday==="new-year" ? ["Happy New Year"+name+"!", "The home page has fireworks!"] : ["My holiday shows start in December.", "Snow in December, then fireworks!"],home ? -1 : 9);
+      return reply(holiday==="christmas" ? ["I’m building a snowman for Christmas!", "It’s snowing on the home page."] : holiday==="new-year" ? ["Happy New Year"+name+"!", "The home page has fireworks!"] : ["My holiday shows start in December.", "Snow in December, then fireworks!"],home ? -1 : 3);
     if (/^(hi+|hey+|hello+|yo|sup|hiya|gm|gn|good morning|good evening|good night)( miu)?$/.test(text)) {
       if (/^(gn|good night)/.test(text)) return reply(["Sleep well"+name+"!", "Night"+name+"!"]);
       const options=["Hey"+name+"!", "Hi there"+name+"!", "Good to see you"+name+"!"];
@@ -1204,24 +1287,25 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
     if (/^(bye|cya|ttyl|goodbye)/.test(text)) return reply(["See you soon"+name+"!", "Catch you later!"]);
     if (/^(hru|wyd|how (are|r) (you|u)|whats up)/.test(text))
       return reply(holiday==="christmas" ? ["Keeping my snowman company.", "Counting snowflakes!"] : holiday==="new-year" ? ["Watching fireworks!", "Making a wish for "+year+"."] : ["Peachy! How about you?", "Just balancing on this bar."]);
+    if (!fallback && knowledge(text,q)) return;
     if (/^(where am i|here|this page|what is this page|where r we|current page|where am i now|where are we)$/.test(text))
       return say([home ? "You’re on Senithu’s home page." : heading || "Senithu’s portfolio",pick(guide[0])]);
     if (/^(help|menu|tips|what can (u|you) do|what do (u|you) do|commands)$/.test(text) || q==="?")
       return say(["Try “"+guide[1][0]+"” or “"+guide[1][1]+"”." ]);
     if (/^(next|more|suggest|recommend|what next|whats next|what should i (read|see) next)$/.test(text)) return next();
     if (/\b(summary|summarize|tldr|tl dr|about this|this project|this article|explain this)\b/.test(text))
-      return say([summaries[slug] || pick(guide[0])]);
+      return say([currentEntry?.summary || pick(guide[0])]);
     if (/\b(ideas?|bugs?|issues?|comments?|reply|replies|discussions?|feedback)\b/.test(text)) {
       if (!project) return say(["Open a project and choose a discussion topic."],0);
       const key=/bugs?|issues?/.test(text)?"bugs":/ideas?/.test(text)?"ideas":"general";
       return say([key==="bugs"?"Report a bug here.":key==="ideas"?"Share your idea here.":"Join this project’s discussion."],"?topic="+key+"#discussion");
     }
-    if (/\b(github|gh|repo|source code)\b/.test(text)) return reply(["Find Senithu on GitHub.", "Open S3nit’s GitHub profile."],10);
-    if (/\b(linkedin|linked in|li)\b/.test(text)) return reply(["Connect on LinkedIn.", "Here’s Senithu’s LinkedIn."],11);
+    if (/\b(github|gh|repo|source code)\b/.test(text)) return reply(["Find Senithu on GitHub.", "Open S3nit’s GitHub profile."],4);
+    if (/\b(linkedin|linked in|li)\b/.test(text)) return reply(["Connect on LinkedIn.", "Here’s Senithu’s LinkedIn."],5);
     if (/\b(contact|reach|e ?mail|mail|hire|dm|msg|message)\b/.test(text))
-      return say([paths[12].slice(7)],12);
+      return say([paths[6].slice(7)],6);
     if (/\b(socials?|links)\b/.test(text)) return say(["His social links are in About Me."],1);
-    if (/\b(cv|resume)\b/.test(text)) return say(["You can ask Senithu for his CV by email."],12);
+    if (/\b(cv|resume)\b/.test(text)) return say(["You can ask Senithu for his CV by email."],6);
     if (/\bcomsoc\b/.test(text)) return say(["See his IEEE ComSoc role in Experience."],1);
     if (/\b(ieee|ias|exp|experience|orgs|organizations)\b/.test(text))
       return reply(["He’s on the IEEE IAS marketing team.", "See his IEEE roles in Experience."],1);
@@ -1230,29 +1314,22 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
       return say(["Electrical and electronic engineering."],1);
     if (/\b(location|country|based|where is he from)\b/.test(text)) return say(["Peradeniya, Sri Lanka."],1);
     if (/\b(skills?|tech|stack|tools|languages?|programming|technologies)\b/.test(text)) {
-      if (project && !/his|senithu/.test(text)) return say([{pico:"Python and local AI.",perabots:"Node.js, SQLite and JavaScript.","line-robot":"C++ and embedded systems."}[slug] || heading]);
+      if (project && !/his|senithu/.test(text)) return say([currentEntry.tags.join(", ")]);
       return reply(["Explore his embedded systems skills.", "See his skills and tools."],paths[1]+"#skill-list");
     }
-    if (/\b(home|homepage)\b/.test(text)) return say(["Back to the home page."],9);
-    if (/^(?:what is|whats|tell me about) (?:this|it)$/.test(text)) return say([summaries[slug] || pick(guide[0])]);
-    if (/\b(articles?|blogs?|posts?|read|writing|art|blogs and articles)\b/.test(text) || /small models|simplicity|local ai/.test(text)) {
-      if (/robot|line/.test(text)) return say(["Teaching a robot to follow a line."],7);
-      if (/simplicity|design/.test(text)) return say(["Read about simpler interfaces."],8);
-      if (/ai|models/.test(text)) return say(["Can small language models feel personal?"],6);
-      return reply(["Browse the articles.", "Here’s Senithu’s writing."],2);
-    }
-    if (/\b(pico|desktop pet|companion)\b/.test(text)) return reply(["Pico is a desktop pet concept.", "Meet Pico, a tiny desktop companion."],3);
-    if (/\b(pera ?bots?|pb|leaderboard|scoreboard)\b/.test(text)) return reply(["PeraBots tracks live race scores.", "Explore the PeraBots leaderboard."],4);
-    if (/\b(robot[s]?|robotics|line follow\w*|lfr|sensors?|steering)\b/.test(text))
-      return reply(["Sensors help this robot follow a line.", "Explore how the robot steers."],5);
-    if (/\b(ai|llm|ml)\b/.test(text)) return say(["Read about small language models."],6);
+    if (/\b(home|homepage)\b/.test(text)) return say(["Back to the home page."],3);
+    if (/^(?:what is|whats|tell me about) (?:this|it)$/.test(text)) return say([currentEntry?.summary || pick(guide[0])]);
+    if (/\b(articles?|blogs?|posts?|read|writing|art)\b/.test(text)) return say(["Browse the articles."],2);
+    const alias = /^(pb|pera bots)$/.test(text) ? "projects/perabots" : /^(lfr|line robot)$/.test(text) ? "projects/line-robot" : "";
+    const match = catalog.find(e=>e.id===alias);
+    if (match) return respond(match,match.summary);
     if (/\b(design|hobbies|interests?)\b/.test(text)) return reply(["Senithu enjoys graphic design.", "He’s interested in typography."],1);
-    if (/favorite project|recommend a project/.test(text)) return say(["Try Pico, the desktop pet."],3);
-    if (/how many projects/.test(text)) return say(["Three sample projects so far."],0);
+
+
     if (/who (made|built|created) (you|u|this)/.test(text)) return say(["Senithu Sethmin created me."],1);
     if (/^(?:what did he build|what has he built|what did senithu build|built)$/.test(text)) return say(["See what Senithu’s working on."],0);
     if (/\b(projects?|proj[s]?|prj[s]?|work|portfolio|demos?)\b/.test(text))
-      return reply(["Browse Senithu’s projects.", "Explore Pico, PeraBots and the robot."],0);
+      return reply(["Browse Senithu’s projects.", "Browse all "+catalog.filter(e=>e.kind==="projects").length+" projects."],0);
     if (/who (are|r) (you|u)|who is miu|your name|ur name|^miu$|^wru$|what is miu/.test(text))
       return reply(["I’m Miu. I’ll guide you around!", "I’m Miu, Senithu’s little site companion."]);
     if (/\b(senithu|about|abt|bio|owner|creator|ssw|who is he)\b/.test(text))
@@ -1264,6 +1341,7 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
     const q = input.value.trim();
     if (!q) return;
     input.value = "";
+    generation++;
     if (!personal(q)) answer(q);
     hint++;
     suggest();

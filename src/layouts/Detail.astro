@@ -73,6 +73,7 @@ const related = items
     <div class="prose">
       <Content />
     </div>
+    <span data-miu-end hidden></span>
     {d.pdfs?.length ? <Documents files={d.pdfs} /> : null}
     {project?.video && (
       <video controls preload="metadata" src={link(project.video)}></video>
