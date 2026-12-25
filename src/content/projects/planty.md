@@ -12,6 +12,14 @@ cover: images/planty.webp
 thumbnail: images/planty-illustration.webp
 coverFit: contain
 repo: https://github.com/S3nit/A17-COM_PROJ
+contributors:
+  - name: Lithika Lakdula
+  - name: Sanvidu Weerakoon
+  - name: Suharie Perera
+  - name: Ravindu Wijethunge
+    linkedin: https://lk.linkedin.com/in/ravindhu-wijethunge
+  - name: Eshana Samarawickrama
+    linkedin: https://lk.linkedin.com/in/eshana-samarawickrama-092ab6306
 workflow:
   title: Sensor data to plant care insights
   steps:

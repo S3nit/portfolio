@@ -1,12 +1,12 @@
 ---
 import { link } from "../utils";
-type Contributor = string | { linkedin: string; name?: string; avatar?: string };
+type Contributor = string | { linkedin?: string; name?: string; avatar?: string };
 interface Props { contributors: Contributor[] }
 const { contributors } = Astro.props;
 const people = contributors.map((item) => {
   const person: Exclude<Contributor, string> = typeof item === "string" ? {linkedin: item} : item;
-  const url = new URL(person.linkedin);
-  const handle = url.pathname.replace(/^\/in\//i, "").replace(/\/$/, "");
+  const url = person.linkedin ? new URL(person.linkedin) : undefined;
+  const handle = url ? url.pathname.replace(/^\/in\//i, "").replace(/\/$/, "") : "";
   let readableHandle = handle;
   try { readableHandle = decodeURIComponent(handle); } catch {}
   // Keep URL-only handles distinct from verified display names.
@@ -18,7 +18,7 @@ const people = contributors.map((item) => {
     ? (/^https:\/\//i.test(person.avatar) ? person.avatar : link(person.avatar))
     : undefined;
   // Strip tracking parameters and fragments from personal profile links.
-  return { href: url.origin + url.pathname, label, initials, avatar };
+  return { href: url ? url.origin + url.pathname : undefined, label, initials, avatar };
 });
 ---
 
@@ -26,18 +26,20 @@ const people = contributors.map((item) => {
   <div class="project-contributors" data-contributors>
     <span class="contributors-label">Contributors</span>
     <ul class="contributor-list" aria-label="Project contributors" role="list">
-      {people.map(person => (
+      {people.map(person => {
+        const Tag = person.href ? 'a' : 'span';
+        return (
         <li>
-          <a class="contributor" href={person.href} target="_blank" rel="noopener noreferrer"
-            aria-label={person.label + " — view LinkedIn profile (opens in a new tab)"}>
+          <Tag class="contributor" href={person.href} target={person.href ? "_blank" : undefined} rel={person.href ? "noopener noreferrer" : undefined}
+            tabindex={person.href ? undefined : 0} aria-label={person.href ? person.label + " — view LinkedIn profile (opens in a new tab)" : person.label}>
             <span class="contributor-avatar" aria-hidden="true">
               <span class="contributor-initials">{person.initials}</span>
               {person.avatar && <img src={person.avatar} width="36" height="36" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" />}
             </span>
             <span class="contributor-tooltip" aria-hidden="true">{person.label}</span>
-          </a>
+          </Tag>
         </li>
-      ))}
+      ); })}
     </ul>
   </div>
 )}
@@ -50,7 +52,7 @@ const people = contributors.map((item) => {
     img.addEventListener("error", () => img.removeAttribute("data-loaded"));
     if (img.complete) loaded();
   }
-  for (const anchor of document.querySelectorAll<HTMLAnchorElement>("[data-contributors] .contributor")) {
+  for (const anchor of document.querySelectorAll<HTMLElement>("[data-contributors] .contributor")) {
     const tooltip = anchor.querySelector<HTMLElement>(".contributor-tooltip");
     if (!tooltip) continue;
     const position = () => {

@@ -38,10 +38,10 @@ const contributorAvatar = z.string().trim().min(1).refine(value => {
 const contributor = z.union([
   linkedinProfile,
   z.object({
-    linkedin: linkedinProfile,
+    linkedin: linkedinProfile.optional(),
     name: z.string().trim().min(1).optional(),
     avatar: contributorAvatar.optional(),
-  }),
+  }).refine(person => Boolean(person.linkedin || person.name), "Provide a contributor name or LinkedIn URL"),
 ]);
 
 export const collections = {
