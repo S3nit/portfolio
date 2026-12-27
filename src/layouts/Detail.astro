@@ -92,6 +92,9 @@ const related = items
     <div class="prose">
       <Content />
     </div>
+    <script>
+      import "../scripts/inline-figures";
+    </script>
     <span data-miu-end hidden></span>
     {d.pdfs?.length ? <Documents files={d.pdfs} /> : null}
     {project?.video && (

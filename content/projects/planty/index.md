@@ -88,7 +88,11 @@ The firmware streams readings over serial to a Python logger, which saves timest
 
 The team observed daily temperature and humidity cycles, repeated irrigation spikes and faster soil-moisture depletion during daylight. The report describes a minimum temperature near 18°C and peaks around 32–33°C in the monitored environment.
 
-A linear-regression model extrapolates the soil-moisture drying trend toward a selected wilting threshold. The estimated time to that threshold is a forecast, not a guarantee of plant health; its reliability depends on calibration, species and environmental conditions.
+A linear-regression model uses the recent drying rate to estimate when soil moisture will reach a selected wilting threshold.
+
+![Soil moisture rises after watering, then declines. The projection reaches a sensor reading of 300 around March 19.](/images/planty-forecast.png "The purple line shows measured soil moisture. The dashed orange line projects when it will reach the dotted threshold.")
+
+In this example, the model predicted that soil moisture would reach the threshold in about 185 hours. The estimate depends on sensor calibration, plant species and environmental conditions.
 
 ## Lessons learned
 

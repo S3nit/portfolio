@@ -9,6 +9,16 @@
 - Shared files stay in `public/`. For example, the line robot project and its companion article both use `public/documents/line-follower.pdf`. All media is public, including media in draft folders.
 - Restart the local dev server after adding or renaming media. Committing to main triggers a fresh Pages build.
 
+## Images inside the text
+
+In a project or article, upload an image to the entry's `images/` folder. In `index.md` or `index.mdx`, put the image on its own line with a blank line before and after it.
+
+```md
+![Soil moisture forecast](/images/planty-forecast.png "Measured soil moisture and the predicted drying trend.")
+```
+
+Use a unique filename and keep the leading slash in `/images/`. The brackets describe the image for screen readers. The quoted caption is optional. Readers can select the image to enlarge it. Repeat anywhere in the text, independently of the slideshow.
+
 ## Project workflows
 
 Place the following YAML inside the existing front matter (between the two `---` lines) of a project in `content/projects/<slug>/index.md`. The connections are a literal text block, so arrows never affect Markdown, code samples or math in the body.

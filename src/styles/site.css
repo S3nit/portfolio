@@ -834,3 +834,26 @@ main:has(.hero) { animation: none; }
 @media (max-width: 760px) {
   main h1:has(+ hr) { margin-bottom: 24px; }
 }
+
+.prose .inline-figure { margin: 26px 0; }
+.prose .inline-figure button {
+  display: block; padding: 0; max-width: 100%; margin-inline: auto;
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  cursor: zoom-in; background: var(--surface);
+}
+.prose .inline-figure button:hover { border-color: var(--blue); }
+.prose .inline-figure img, .prose p > img:only-child {
+  display: block; max-width: 100%; height: auto;
+}
+.prose .inline-figure figcaption {
+  color: var(--muted); font-size: 14px; line-height: 1.55; margin: 10px 2px 0;
+}
+html:has(.figure-viewer[open]) { overflow: hidden; }
+.figure-viewer {
+  margin: auto; width: fit-content; max-width: 96vw; max-height: 94dvh;
+  background: var(--surface); color: var(--ink); padding: 0; border: 0; border-radius: 14px;
+}
+.figure-viewer[open] { display: grid; grid-template-columns: 1fr auto; }
+.figure-viewer::backdrop { background: rgb(0 0 0 / 70%); }
+.figure-viewer img { grid-column: 1 / -1; max-width: 96vw; max-height: calc(94dvh - 52px); object-fit: contain; margin: auto; }
+.figure-viewer :is(a, button) { padding: 0 16px; min-height: 48px; font-size: 13px; }
