@@ -81,7 +81,7 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
   padding: 10px;
   transform-origin: 90% 100%;
 }
-#miu-panel.hello { translate: 0 -24px; max-width: min(218px, calc(100vw - 32px)); padding: 6px 10px; }
+#miu-panel.hello { max-width: min(218px, calc(100vw - 32px)); padding: 6px 10px; }
 /* Reserve the complete phrase so the bubble stays steady during typing. */
 #miu-panel .miu-speech { display: grid; grid-template-columns: minmax(0, 1fr); }
 #miu-line, .miu-sizer { grid-area: 1 / 1; }
@@ -848,19 +848,31 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
     // Placement must survive the global reduced-motion transform reset.
     widget.style.translate = leftEdge + "px " + topEdge + "px";
     if (panel.hidden) return;
-    const lift = home && initial && desktop.matches ? 16 : 0;
+    const hello = panel.classList.contains("hello");
+    const lift = (home && initial && desktop.matches ? 16 : 0) + (hello ? 24 : 0);
+    const view = window.visualViewport;
+    const upper = view?.offsetTop || 0;
+    const safeTop = Math.max(upper, document.querySelector("header")?.getBoundingClientRect().bottom || 0) + 10;
+    const safeBottom = upper + (view?.height || innerHeight) - 8;
+    const anchorTop = y - size * .83;
     const w = panel.offsetWidth,
       h = panel.offsetHeight;
-    if (panel.classList.contains("hello") && x + stageX - size / 2 - w >= viewLeft + 10) {
+    const beside = size * .54 - h / 2 - lift;
+    if (hello && anchorTop + beside >= safeTop && anchorTop + beside + h <= safeBottom &&
+        x + stageX - size / 2 - w >= viewLeft + 10) {
       panel.style.left = stageX-w + "px";
-      panel.style.top = size * .54 - h / 2 - lift + "px";
+      panel.style.top = beside + "px";
       panel.style.transformOrigin = "100% 50%";
       return;
     }
     const left = clamp(x + stageX - w + size * 0.28, viewLeft + 8, viewRight - w - 8);
-    const above = y - size * 0.83 - h > topLimit - size * 0.83 + 6;
+    // Check the entire bubble against the sticky header, including greeting lift.
+    const above = anchorTop - h - 2 - lift >= safeTop;
+    const top = above ? anchorTop - h - 2 - lift : anchorTop + size * .93;
+    const inView = y >= safeTop - 10 && anchorTop <= safeBottom;
     panel.style.left = left - x + size / 2 + "px";
-    panel.style.top = (above ? -h - 2 - lift : size * 0.93) + "px";
+    panel.style.top = (inView ? clamp(top, safeTop, safeBottom - h) : top) - anchorTop + "px";
+    panel.style.borderRadius = above ? "17px 17px 5px 17px" : "17px 5px 17px 17px";
     panel.style.transformOrigin =
       clamp(x + stageX - left, 12, w - 12) + "px " + (above ? "100%" : "0%");
   }

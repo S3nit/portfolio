@@ -14,7 +14,8 @@ const badges = Object.entries(p.skills).flatMap(([category, skill], index) =>
 const linkedIn = p.social.LinkedIn || "https://www.linkedin.com/in/senithu-sethmin-warnakulasooriya-099327351/";
 const github = p.social.GitHub || "https://github.com/S3nit";
 const email = p.email || "wmsenithusethmin@gmail.com";
-const [first, ...rest] = p.name.split(" ");
+const names = p.name.split(" ");
+const surname = names.pop();
 const marks = new Map([
   ["IEEE Industry Applications Society (IEEE IAS) Student Chapter, University of Peradeniya", ias],
   ["Electrical and Electronic Engineering Society (EEES), University of Peradeniya", eees],
@@ -42,7 +43,7 @@ for (const role of p.experience) {
         )}
       </div>
       <div class="identity">
-        <h2>{first} <em>{rest.join(" ")}</em></h2>
+        <h2>{names.join(" ")} <em>{surname}</em></h2>
       </div>
       <div class="details-bio">
         <p class="bio">I study electrical and electronic engineering at the {p.school}.</p>
