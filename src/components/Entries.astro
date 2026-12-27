@@ -7,6 +7,13 @@ interface Props {
   featured?: boolean;
 }
 const { items, archive, featured } = Astro.props;
+const summaryLimit = 110;
+function projectSummary(summary: string) {
+  if (!(archive || featured) || summary.length <= summaryLimit) return summary;
+  const preview = summary.slice(0, summaryLimit + 1).replace(/\s+\S*$/, "");
+  return (preview.length <= summaryLimit ? preview : summary.slice(0, summaryLimit)) + "...";
+}
+
 const attributes = (e: Entry) => ({
   "data-category": e.data.category,
   "data-tags": JSON.stringify(e.data.tags),
@@ -30,7 +37,7 @@ const attributes = (e: Entry) => ({
             </div>
             <div class="details">
               <h3>{e.data.title}{featured && <ArrowUpRight />}</h3>
-              <p>{e.data.summary}</p>
+              <p>{projectSummary(e.data.summary)}</p>
               {featured && (
                 <>
                   <small>{e.data.tags.join(" · ")}</small>
