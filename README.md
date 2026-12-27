@@ -2,22 +2,34 @@
 
 ## Editing projects and articles
 
-- [Projects](content/projects) use `content/projects/<slug>/index.md`.
-- [Articles](content/articles) use `content/articles/<slug>/index.md`. For MDX, use `index.mdx` instead.
-- Use one entry per folder. The folder name is the permanent URL slug. Keep it lowercase and hyphenated. Keep existing slugs and `discussion` keys unchanged to preserve links and threads.
-- Add an `images/` or `documents/` directory beside the entry for its own files. [PLANTY](content/projects/planty) shows both. The published URLs still begin with `images/` or `documents/`, so give files unique names, for example `planty-report.pdf`. Duplicate paths stop the build.
-- Shared files stay in `public/`. For example, the line robot project and its companion article both use `public/documents/line-follower.pdf`. All media is public, including media in draft folders.
-- Restart the local dev server after adding or renaming media. Committing to main triggers a fresh Pages build.
+1. Copy the [project template](content/templates/project.md) or [article template](content/templates/article.md). Create `content/projects/<slug>/index.md` or `content/articles/<slug>/index.md`. For MDX use `index.mdx` instead.
+2. Choose a lowercase, hyphenated folder name. It becomes the permanent URL under `/projects/` or `/blog/`. Keep existing slugs and discussion keys unchanged.
+3. Replace the example fields and date. Add files beside the entry as described below. [PLANTY](content/projects/planty) is a working example.
+4. Set `draft: false` to publish. Run `npm run check` and `npm run build` with Node 24 after `npm ci`, or commit on GitHub and check Actions. Drafts are hidden from listings, but the repository and uploaded media are public.
+5. Restart the local server after adding or renaming media. Run `node check-media.mjs` to test discovery.
+
+### Asset discovery
+
+Paths beginning with `./` are relative to the entry. Two entries can both use `images/01.webp`. A leading slash in front matter refers to a shared file in `public/`, for example `/documents/line-follower.pdf`. Older unprefixed paths check the entry first and then public files. Direct HTTPS links work in media fields.
+
+| Add to the entry | What appears |
+| --- | --- |
+| `cover.webp` or `images/cover.webp` | Project cover. If omitted, the first numbered photo, first image or thumbnail is used. |
+| `thumbnail.webp` | Project card illustration. Without one, the cover is used. |
+| `images/01.webp`, `images/02.webp` | Set `autoCarousel: true` to show numbered images in natural order. A manual `projectCarousel` takes priority. |
+| `documents/*.pdf` | Each PDF gets a reader. Set `pdfs` for custom titles and order, or `pdfs: []` to hide them. |
+
+Images may also use PNG, JPEG, AVIF, GIF or SVG. For local videos, use `video: ./videos/demo.mp4` or WebM. Explicit paths override automatic selection.
 
 ## Images inside the text
 
 In a project or article, upload an image to the entry's `images/` folder. In `index.md` or `index.mdx`, put the image on its own line with a blank line before and after it.
 
 ```md
-![Soil moisture forecast](/images/planty-forecast.png "Measured soil moisture and the predicted drying trend.")
+![Soil moisture forecast](./images/planty-forecast.png "Measured soil moisture and the predicted drying trend.")
 ```
 
-Use a unique filename and keep the leading slash in `/images/`. The brackets describe the image for screen readers. The quoted caption is optional. Readers can select the image to enlarge it. Repeat anywhere in the text, independently of the slideshow.
+Use `./images/` for files beside the entry. The brackets describe the image for screen readers. The quoted caption is optional. Readers can select the image to enlarge it. Repeat anywhere in the text, independently of the slideshow.
 
 ## Project workflows
 
@@ -65,10 +77,10 @@ Add files under `documents/` beside the entry or `public/documents/` for shared 
 ```yaml
 pdfs:
   - title: Line follower field notes
-    file: documents/line-follower.pdf
+    file: /documents/line-follower.pdf
 ```
 
-Use paths starting with `documents/` or direct HTTPS URLs. External servers must allow cross-origin reads for inline viewing. Open PDF remains available when previews fail. The reader loads near the viewport and supports page changes, zoom and expanded view. Omit `pdfs` to hide it.
+Use local paths starting with `./documents/`, shared files starting with `/documents/` or direct HTTPS URLs. External servers must allow cross-origin reads for inline viewing. Open PDF remains available when previews fail. The reader loads near the viewport and supports page changes, zoom and expanded view. Omit `pdfs` to hide it.
 
 ## Project media and repository links
 
