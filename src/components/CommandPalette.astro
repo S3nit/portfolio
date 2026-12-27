@@ -1,0 +1,146 @@
+---
+import { cvUrl } from "../utils/cv";
+import { Lock, Search, X, ArrowUpRight, Download, Mail, MessageCircle, SunMoon, FileText, Folder, CornerDownLeft } from "@lucide/astro";
+import { navigation, profile } from "../data/profile";
+import { link, path, published } from "../utils";
+const [projects, posts] = await Promise.all([published("projects"), published("blog")]);
+const groups = [
+  { label:"Quick actions", items:[
+    { title:cvUrl ? "Download CV" : "Download CV · Not available yet", url:cvUrl || "", terms:"résumé resume pdf curriculum vitae", Icon:cvUrl ? Download : Lock, action:cvUrl ? "download" : "locked" },
+    { title:"Ask Miu", url:"", terms:"chat guide help", Icon:MessageCircle, action:"miu" },
+    { title:"Email Senithu", url:"mailto:"+(profile.email || "wmsenithusethmin@gmail.com"), terms:"contact message", Icon:Mail, action:"" },
+    { title:"Switch theme", url:"", terms:"light dark mode", Icon:SunMoon, action:"theme" }
+  ]},
+  { label:"Pages", items:Object.entries(navigation).map(([key,title])=>({
+    title, url:link(key ? key+"/" : ""), terms:key, Icon:ArrowUpRight, action:""
+  }))},
+  ...[projects, posts].map((entries,i)=>({
+    label:i ? "Articles" : "Projects",
+    items:entries.map(entry=>({
+      title:entry.data.title, url:path(entry), terms:[entry.data.category,...entry.data.tags,entry.data.summary].join(" "),
+      Icon:i ? FileText : Folder, action:""
+    }))
+  }))
+];
+---
+<dialog id="commands" aria-label="Command palette">
+  <div class="cmd-head">
+    <Search aria-hidden="true"/>
+    <input id="cmd-query" type="text" role="combobox" aria-label="Search portfolio" aria-expanded="true" aria-autocomplete="list" aria-controls="cmd-results" autocomplete="off" spellcheck="false" placeholder="Search pages, projects and articles…" autofocus />
+    <button type="button" aria-label="Close search"><X /></button>
+  </div>
+  <div id="cmd-results" role="listbox" aria-label="Search results">
+    {groups.map(({label,items},i)=>(
+      <div role="group" aria-label={label}>
+        <div class="cmd-label" aria-hidden="true">{label}</div>
+        {items.map(({title,url,terms,Icon,action},j)=>(
+          <a id={`cmd-${i}-${j}`} role="option" aria-selected="false" tabindex="-1" href={url||undefined}
+            aria-disabled={action==="locked"} download={action==="download" ? "Senithu-Sethmin-CV.pdf" : undefined} data-action={action} data-terms={label+" "+terms}>
+            <Icon aria-hidden="true"/><span>{title}</span><CornerDownLeft class="cmd-enter" aria-hidden="true"/>
+          </a>
+        ))}
+      </div>
+    ))}
+  </div>
+  <div id="cmd-empty" role="status" hidden>No matches. Try another title or skill.</div>
+  <div class="cmd-help"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>Enter</kbd> Open <kbd>Esc</kbd> Close</div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#commands")!;
+  const opener = document.getElementById("cmd-open")!;
+  const input = dialog.querySelector("input")!;
+  const groups = Array.from(dialog.querySelectorAll<HTMLElement>('[role="group"]'));
+  const options = Array.from(dialog.querySelectorAll<HTMLAnchorElement>('[role="option"]'));
+  const normalize = (s:string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const terms = options.map(row=>normalize(row.textContent+" "+row.dataset.terms));
+  let visible = options;
+  let selected: HTMLAnchorElement | undefined;
+  function select(row?:HTMLAnchorElement, scroll=false) {
+    selected?.setAttribute("aria-selected","false");
+    selected = row;
+    if (!row) return input.removeAttribute("aria-activedescendant");
+    row.setAttribute("aria-selected","true");
+    input.setAttribute("aria-activedescendant",row.id);
+    if(scroll) row.scrollIntoView({block:"nearest",behavior:"instant"});
+  }
+  function filter() {
+    const words = normalize(input.value.trim()).split(/\s+/);
+    const matches = options.filter((row,i)=>{
+      row.hidden = !words.every(word=>terms[i].includes(word));
+      return !row.hidden;
+    });
+    visible=matches.filter(row=>row.dataset.action!=="locked");
+    groups.forEach(group=>group.hidden=!group.querySelector("a:not([hidden])"));
+    document.getElementById("cmd-empty")!.hidden = !!matches.length;
+    document.getElementById("cmd-results")!.scrollTop=0;
+    select(visible[0]);
+  }
+  function openPalette(){
+    if(dialog.open || document.querySelector("dialog[open]")) return;
+    if(document.getElementById("navigation")?.classList.contains("open")) document.getElementById("menu")?.click();
+    input.value="";
+    filter();
+    dialog.showModal();
+    input.focus();
+  }
+  opener.onclick=openPalette;
+  dialog.querySelector("button")!.onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog) dialog.close()};
+  document.addEventListener("keydown",e=>{
+    if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k" && !e.altKey){
+      e.preventDefault();
+      if(!e.repeat) dialog.open ? dialog.close() : openPalette();
+    }
+  });
+  input.oninput=filter;
+  input.onkeydown=e=>{
+    if(e.isComposing || !selected) return;
+    if(e.key==="Enter"){e.preventDefault();selected.click();}
+    if(e.key==="ArrowDown" || e.key==="ArrowUp"){
+      e.preventDefault();
+      const next = visible.indexOf(selected)+(e.key==="ArrowDown"?1:-1);
+      select(visible[(next+visible.length)%visible.length],true);
+    }
+  };
+  for(const row of options){
+    if(row.dataset.action==="locked") continue;
+    row.onpointermove=e=>{if(e.pointerType==="mouse" && selected!==row)select(row)};
+    row.onclick=e=>{
+      e.stopPropagation();
+      dialog.close();
+      if(row.dataset.action==="theme") document.getElementById("theme")?.click();
+      if(row.dataset.action==="miu"){
+        const miu=document.getElementById("miu-trigger");
+        miu?.scrollIntoView({block:"center",behavior:"instant"});
+        miu?.click();
+      }
+    };
+  }
+</script>
+<style>
+  :global(html:has(#commands[open])){overflow:hidden}
+  #commands{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:19px;padding:0;width:min(560px,92vw);margin: min(13dvh,120px) auto auto;box-shadow:0 24px 85px #0002;overflow:hidden}
+  #commands[open]{display:flex;flex-direction:column;max-height:76dvh;animation:cmd-in .17s ease-out}
+  #commands::backdrop{background:rgba(18,20,27,.31);backdrop-filter:blur(5px)}
+  @keyframes cmd-in{from{opacity:0;transform:translateY(-6px) scale(.985)}}
+  .cmd-head,.cmd-help{display:flex;align-items:center;gap:12px;color:var(--muted);flex-shrink:0}
+  .cmd-head{border-bottom:1px solid var(--line);padding:12px 13px 12px 21px}
+  .cmd-head input{flex:1;min-width:0;color:var(--ink);font-size:16px;background:none;outline:none;border:0;padding:0;box-shadow:none}
+  .cmd-head button{width:36px;height:36px;justify-content:center;border-radius:50%}
+  .cmd-head button:hover{background:var(--bg)}
+  #cmd-results{overflow:auto;overscroll-behavior:contain;padding:0 9px 9px;max-height: min(51dvh,420px)}
+  .cmd-label,.cmd-help,#cmd-empty{color:var(--muted);font-size:12px}
+  .cmd-label{font-weight:600;padding:15px 12px 6px}
+  #commands a{display:flex;gap:12px;color:var(--ink);padding:11px 12px;border-radius:10px;min-height:44px;line-height:1.45;overflow-wrap:anywhere}
+  #commands a[aria-disabled=true]{color:var(--muted);cursor:not-allowed}
+  #commands [hidden]{display:none}
+  #commands a[aria-selected=true]{background:color-mix(in srgb,var(--blue) 9%,var(--surface));color:var(--blue)}
+  #commands :global(.cmd-enter){margin-left:auto;opacity:0}
+  #commands a[aria-selected=true] :global(.cmd-enter){opacity:1}
+  .cmd-help{border-top:1px solid var(--line);gap:6px;padding:11px 20px}
+  kbd{border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:11px}
+  kbd:nth-child(n+3){margin-left:9px}
+  #cmd-empty{padding:28px;text-align:center}
+  @media(max-width:760px){.cmd-help{display:none}#commands{margin-top:5dvh}.cmd-head{gap:8px;padding-left:14px}}
+  @media(prefers-reduced-motion:reduce){#commands[open]{animation:none}}
+</style>

@@ -3,7 +3,8 @@ import "@fontsource-variable/inter/index.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "@fontsource/geist-mono/latin-400.css";
 import "../styles/site.css";
-import { Sun, Moon, Menu, X, ArrowUp } from "@lucide/astro";
+import CommandPalette from "../components/CommandPalette.astro";
+import { Search, Sun, Moon, Menu, X, ArrowUp } from "@lucide/astro";
 import { profile as p, navigation } from "../data/profile";
 import { link } from "../utils";
 import Social from "../components/Social.astro";
@@ -136,6 +137,7 @@ const structuredData = { "@context": "https://schema.org", "@graph": [person, we
             </a>
           ))}
         </nav>
+        <button id="cmd-open" aria-label="Search portfolio" aria-haspopup="dialog" aria-controls="commands" aria-keyshortcuts="Control+k Meta+k" title="Search portfolio (Ctrl / ⌘ K)"><Search /></button>
         <button id="theme" aria-label="Switch light and dark theme">
           <Moon />
           <Sun />
@@ -167,6 +169,7 @@ const structuredData = { "@context": "https://schema.org", "@graph": [person, we
       </a>
     </footer>
     <Miu />
+    <CommandPalette />
     <script is:inline>
       const $ = (id) => document.getElementById(id);
       $("theme").onclick = () => {

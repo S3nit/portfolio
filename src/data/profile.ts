@@ -11,7 +11,7 @@ export const profile = {
   beyond:
     "I enjoy graphic design, especially the quiet work of deciding what to leave out. I can spend a surprising amount of time adjusting the space between two letters.",
   portrait: "profile.jpg",
-  cv: "",
+  cv: "cv.pdf",
   email: "",
   social: { GitHub: "", LinkedIn: "", Instagram: "" },
   skills: {

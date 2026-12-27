@@ -781,3 +781,14 @@ main:has(.hero) { animation: none; }
 @media (max-width:760px) {
   .hero {padding: 0 0 48px;}
 }
+
+#cmd-open {
+  margin-left: 24px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  justify-content: center;
+}
+#cmd-open + #theme { margin-left: 8px; }
+@media (max-width:760px) { #cmd-open { margin-left:auto; } }
