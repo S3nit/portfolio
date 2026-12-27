@@ -7,9 +7,11 @@ summary: The difference between seeing a line and knowing how to steer.
 sample: true
 simulations:
   - id: offset
-    type: sensor-array
+    type: custom
     title: Find the line
-    parameters: { left: 0, centre: 0, right: 100 }
+    source: ./simulations/offset/index.html
+    height: 348
+    description: Adjust the sensor strengths to see the estimated line position.
 pdfs:
   - title: Line follower field notes
     file: documents/line-follower.pdf

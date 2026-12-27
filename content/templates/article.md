@@ -12,7 +12,6 @@ draft: true
 # simulations:
 #   - { id: demo, type: custom, title: Try it, source: ./simulations/demo/index.html, height: 450 }
 # Place ::simulation[demo] in its own paragraph below.
-#   - { id: offset, title: Sensor readings, type: sensor-array }
 # pdfs:
 #   - title: Supporting notes
 #     file: ./documents/notes.pdf

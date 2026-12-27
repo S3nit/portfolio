@@ -13,7 +13,6 @@ draft: true
 # simulations:
 #   - { id: demo, type: custom, title: Try it, source: ./simulations/demo/index.html, height: 450 }
 # Place ::simulation[demo] in its own paragraph below.
-#   - { id: offset, title: Sensor readings, type: sensor-array }
 # Add cover.webp beside this file before publishing or set a path below.
 # cover: ./images/prototype.webp
 # thumbnail: ./thumbnail.webp

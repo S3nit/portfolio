@@ -72,7 +72,8 @@ const names = new Map(flow.steps.map((s,i)=>[s.id ?? "step-"+(i+1),s.title]));
   .tools button:disabled { opacity:.35; cursor:default; }
   output { min-width:44px; text-align:center; font-size:12px; font-variant-numeric:tabular-nums; }
   .subtitle { margin:5px 0 0; font-size:15px; }
-  .viewport { overflow:auto; max-height:min(65dvh,620px); margin-top:18px; border-radius:14px; border:1px solid var(--line);
+  .viewport::-webkit-scrollbar { display:none; }
+  .viewport { overflow:auto; scrollbar-width:none; max-height:min(65dvh,620px); margin-top:18px; border-radius:14px; border:1px solid var(--line);
     background:radial-gradient(circle,color-mix(in srgb,var(--muted) 16%,transparent) .7px,transparent 1px) 0 0/16px 16px; }
   .viewport.pan { cursor:grab; user-select:none; }
   .viewport.pan:active { cursor:grabbing; }

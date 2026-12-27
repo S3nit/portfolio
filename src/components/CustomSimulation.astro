@@ -1,7 +1,7 @@
 ---
 import { Activity, RotateCcw, Maximize2, Minimize2 } from "@lucide/astro";
 import { link, type Entry } from "../utils";
-interface Props { sim: Extract<NonNullable<Entry["data"]["simulations"]>[number], {type:"custom"}> }
+interface Props { sim: NonNullable<Entry["data"]["simulations"]>[number] }
 const {sim}=Astro.props;
 ---
 <div role="region" class="custom-sim" data-src={link(sim.source)} data-block={"::simulation["+sim.id+"]"}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Find the line</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./script.js"></script>
+  </head>
+  <body>
+    <main>
+      <canvas
+        role="img"
+        aria-label="Sensor readings and weighted position"
+      ></canvas>
+      <div class="readout">Estimated offset<strong>—</strong></div>
+      <div class="controls">
+        <label for="left"
+          >Left<output for="left">0</output
+          ><input
+            type="range"
+            name="left"
+            id="left"
+            min="0"
+            max="100"
+            step="1"
+            value="0" /></label
+        ><label for="centre"
+          >Centre<output for="centre">0</output
+          ><input
+            type="range"
+            name="centre"
+            id="centre"
+            min="0"
+            max="100"
+            step="1"
+            value="0" /></label
+        ><label for="right"
+          >Right<output for="right">100</output
+          ><input
+            type="range"
+            name="right"
+            id="right"
+            min="0"
+            max="100"
+            step="1"
+            value="100"
+        /></label>
+      </div>
+      <p>A total reading of 5 or less means the line is lost.</p>
+    </main>
+  </body>
+</html>

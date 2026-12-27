@@ -11,9 +11,11 @@ discussion: line-robot
 cover: images/robot.svg
 simulations:
   - id: steering
-    type: line-follower
+    type: custom
     title: Tune the steering
-    parameters: { kp: 5, ki: 0.2, kd: 0.9, speed: 25 }
+    source: ./simulations/steering/index.html
+    height: 480
+    description: Press Start, then tune the gains and watch the error graph.
 models:
   - id: robot
     title: Line follower · Concept model

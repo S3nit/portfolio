@@ -165,24 +165,10 @@ Put `::model[robot]` on a line by itself between blank lines, outside code block
 
 ## Simulations
 
-Use the same syntax in articles and projects. Place each marker in a paragraph of its own, outside code blocks. Choose a built-in simulation below or add your own browser demo.
+Projects and articles use the same custom HTML loader. Each demo keeps its settings in its own HTML and its behavior in JavaScript. The Markdown file controls placement, title, height and Miu’s description.
 
-```yaml
-simulations:
-  - id: steering
-    type: line-follower
-    title: Tune the steering
-    parameters: { kp: 5, ki: 0.2, kd: 0.9, speed: 25 }
-  - id: offset
-    type: sensor-array
-    title: Find the line
-    parameters: { left: 0, centre: 0, right: 100 }
-```
-
-Write `::simulation[steering]` or `::simulation[offset]` at the desired location. Each ID must be unique within its type of block. Omit the whole list to leave simulations out. See the [robot project](content/projects/line-robot/index.md) and [sensor article](content/articles/following-a-line/index.md).
-
-- **Line follower** uses a simplified planar model with a 6 cm lookahead. Set proportional gain (0–12), integral gain (0–4), derivative gain (0–3) and forward speed (5–50 cm/s). The simulation runs at fixed 1/60 s steps and pauses out of view. Retry preserves the settings after line loss. Reset restores the initial values. The gains are for exploration, not calibrated hardware settings.
-- **Sensor array** uses normalized left, centre and right strengths (0–100). It estimates (right − left) / total and reports a lost line at a total of 5 or below.
+- [Line follower](content/projects/line-robot/simulations/steering) runs a simplified PID controller at 60 steps per second. Adjust the gains and speed, then watch the error graph. Retry keeps the settings. Reset restores defaults.
+- [Sensor array](content/articles/following-a-line/simulations/offset) estimates position from three strengths. A total of 5 or less indicates a lost line.
 
 ### Custom HTML simulations
 
