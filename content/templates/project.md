@@ -7,6 +7,11 @@ tags: [Electronics, Control]
 status: In progress
 featured: false
 draft: true
+# Optional blocks and placement syntax are documented in README.md.
+# models:
+#   - { id: assembly, title: Assembly, file: ./models/assembly.glb }
+# simulations:
+#   - { id: offset, title: Sensor readings, type: sensor-array }
 # Add cover.webp beside this file before publishing or set a path below.
 # cover: ./images/prototype.webp
 # thumbnail: ./thumbnail.webp

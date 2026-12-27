@@ -10,6 +10,20 @@ const common = z.object({
   featured: z.boolean().default(false),
   draft: z.boolean().default(false),
   sample: z.boolean().default(false),
+  simulations: z.array(z.object({
+    id: z.string().regex(/^[a-z0-9_-]+$/),
+    type: z.enum(["line-follower","sensor-array"]),
+    title: z.string().min(1),
+    parameters: z.object({
+      kp: z.number().min(0).max(12).optional(),
+      ki: z.number().min(0).max(4).optional(),
+      kd: z.number().min(0).max(3).optional(),
+      speed: z.number().min(5).max(50).optional(),
+      left: z.number().min(0).max(100).optional(),
+      centre: z.number().min(0).max(100).optional(),
+      right: z.number().min(0).max(100).optional(),
+    }).optional(),
+  })).refine(items => new Set(items.map(item => item.id)).size === items.length, "Use unique simulation IDs").optional(),
   models: z.array(z.object({
     id: z.string().regex(/^[a-z0-9_-]+$/),
     title: z.string().min(1),

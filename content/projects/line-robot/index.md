@@ -9,6 +9,11 @@ sample: true
 featured: true
 discussion: line-robot
 cover: images/robot.svg
+simulations:
+  - id: steering
+    type: line-follower
+    title: Tune the steering
+    parameters: { kp: 5, ki: 0.2, kd: 0.9, speed: 25 }
 models:
   - id: robot
     title: Line follower · Concept model
@@ -68,6 +73,10 @@ float correction = gain * error;
 left  = constrain(base + correction, 0, 255);
 right = constrain(base - correction, 0, 255);
 ```
+
+The example above uses proportional steering. Try adding integral and derivative control below. Start the robot, increase its speed, then adjust the gains to bring the error closer to zero.
+
+::simulation[steering]
 
 ## Losing the line
 

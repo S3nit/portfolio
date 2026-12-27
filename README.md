@@ -162,3 +162,24 @@ models:
 ```
 
 Put `::model[robot]` on a line by itself between blank lines, outside code blocks. Each ID should appear once. Unplaced models appear after the text. Positions are in the model’s own coordinates. Use uncompressed GLB with embedded textures for a self-contained viewer. The animation button appears when the model has a clip. See [the line follower](content/projects/line-robot/index.md).
+
+## Simulations
+
+Use the same syntax in articles and projects. Place each marker in a paragraph of its own, outside code blocks. The simulation code lives in the site, so Markdown only supplies settings. No executable code is read from content files.
+
+```yaml
+simulations:
+  - id: steering
+    type: line-follower
+    title: Tune the steering
+    parameters: { kp: 5, ki: 0.2, kd: 0.9, speed: 25 }
+  - id: offset
+    type: sensor-array
+    title: Find the line
+    parameters: { left: 0, centre: 0, right: 100 }
+```
+
+Write `::simulation[steering]` or `::simulation[offset]` at the desired location. Each ID must be unique within its type of block. Omit the whole list to leave simulations out. See the [robot project](content/projects/line-robot/index.md) and [sensor article](content/articles/following-a-line/index.md).
+
+- **Line follower** uses a simplified planar model with a 6 cm lookahead. Set proportional gain (0–12), integral gain (0–4), derivative gain (0–3) and forward speed (5–50 cm/s). The simulation runs at fixed 1/60 s steps and pauses out of view. Retry preserves the settings after line loss. Reset restores the initial values. The gains are for exploration, not calibrated hardware settings.
+- **Sensor array** uses normalized left, centre and right strengths (0–100). It estimates (right − left) / total and reports a lost line at a total of 5 or below.

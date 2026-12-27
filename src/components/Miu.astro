@@ -6,6 +6,8 @@ const entries = [...await published("projects"), ...await published("blog")];
 const catalog = entries.map(e => ({
   id:e.collection+"/"+e.id, url:path(e), kind:e.collection, title:e.data.title,
   summary:e.data.summary, tags:e.data.tags, category:e.data.category, sample:e.data.sample,
+  models:e.data.models?.map(m=>({id:m.id,title:m.title,points:m.annotations})),
+  simulations:e.data.simulations,
   date:e.data.date.toISOString().slice(0,10),
   pdf:e.data.pdfs?.[0]?.file ? (/^https:\/\//.test(e.data.pdfs[0].file) ? e.data.pdfs[0].file : link(e.data.pdfs[0].file)) : undefined,
   ...(e.collection === "projects" ? {
@@ -1226,6 +1228,20 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
     }
     if (/^(next|what next|whats next|what should i (read|see) next)$/.test(text)) return false;
     if (topical && !/\b(his|senithu|your)\b/.test(text)) {
+      for (const model of entry.models || []) {
+        const point=model.points.find(p=>text.includes(normalize(p.name)));
+        if (point) return respond(entry,point.description,entry.url+"#model-"+model.id);
+        if (/\b(3d|model viewer|glb)\b/.test(text)) return respond(entry,"Select Explore in 3D to rotate "+model.title+".",entry.url+"#model-"+model.id);
+      }
+      for (const sim of entry.simulations || []) {
+        const target=entry.url+"#simulation-"+sim.id;
+        if (sim.type==="line-follower") {
+          if (/\b(kp|proportional)\b/.test(text)) return respond(entry,"Kp steers in proportion to the current error.",target);
+          if (/\b(ki|integral)\b/.test(text)) return respond(entry,"Ki corrects error that builds up over time.",target);
+          if (/\b(kd|derivative)\b/.test(text)) return respond(entry,"Kd responds to how quickly the error changes.",target);
+        }
+        if (/\b(sim|simulation|simulator|demo)\b/.test(text)) return respond(entry,sim.type==="line-follower"?"Press Start, then tune the gains and watch the error graph.":"Adjust the sensor strengths to see the estimated line position.",target);
+      }
       if (/\b(repo|repository|github|gh|source code)\b/.test(text)) return respond(entry,entry.repo?"Open the repository.":"No repository is listed.",entry.repo||entry.url);
       if (/\b(pdf|report|document)\b/.test(text)) return respond(entry,entry.pdf?"Open the PDF.":"No PDF is listed.",entry.pdf||entry.url);
       if (/\b(team|contributors?|members|collaborators?|who (built|made|created))\b/.test(text) && !/you|miu/.test(text)) return respond(entry,entry.team?.length?"Contributors include "+entry.team.join(", ")+".":"No other contributors are listed.");

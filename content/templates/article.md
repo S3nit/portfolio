@@ -6,6 +6,11 @@ category: Engineering
 tags: [Electronics]
 featured: false
 draft: true
+# Optional blocks and placement syntax are documented in README.md.
+# models:
+#   - { id: assembly, title: Assembly, file: ./models/assembly.glb }
+# simulations:
+#   - { id: offset, title: Sensor readings, type: sensor-array }
 # pdfs:
 #   - title: Supporting notes
 #     file: ./documents/notes.pdf

@@ -4,7 +4,7 @@ import { Box, RotateCcw, Maximize2 } from "@lucide/astro";
 interface Props { model: NonNullable<Entry["data"]["models"]>[number] }
 const {model} = Astro.props;
 ---
-<figure class="model-card" data-block={"::model["+model.id+"]"} data-file={link(model.file)} data-rotate={String(model.autoRotate)}>
+<figure id={"model-"+model.id} class="model-card" data-block={"::model["+model.id+"]"} data-file={link(model.file)} data-rotate={String(model.autoRotate)}>
   <figcaption><Box aria-hidden="true" />{model.title}</figcaption>
   <div class="viewport">
     <button class="launch" type="button">

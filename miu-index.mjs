@@ -21,7 +21,7 @@ export default {
           if (!prose || !html.includes("data-miu-end")) continue;
           const clean = prose.replace(/<(script|style|pre|svg|math)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
           index[key] = Array.from(clean.matchAll(/<(h[2-6]|p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi),
-            ([,,body]) => body.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
+            ([,,body]) => body.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()).filter(text=>text && !/^::(?:model|simulation)\[/.test(text));
         }
       }
       await visit(root);

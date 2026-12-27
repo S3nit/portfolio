@@ -4,9 +4,14 @@ import { fileURLToPath } from "node:url";
 
 // Original public URLs are permanent, even if another entry reuses the name.
 const legacy = {
-  "projects/planty": ["images/planty.webp", "images/planty-illustration.webp",
-    "images/planty-forecast.png", "images/planty-temperature-humidity.png",
-    "images/planty-moisture.png", "documents/planty-report.pdf"],
+  "projects/planty": [
+    "images/planty.webp",
+    "images/planty-illustration.webp",
+    "images/planty-forecast.png",
+    "images/planty-temperature-humidity.png",
+    "images/planty-moisture.png",
+    "documents/planty-report.pdf",
+  ],
   "projects/line-robot": ["images/robot.svg"],
   "projects/pico": ["images/pico.svg"],
   "projects/perabots": ["images/perabots.svg"],
@@ -17,7 +22,12 @@ function collectMedia() {
   for (const file of globSync("content/{projects,articles}/*/**/*")) {
     const [, section, slug, ...tail] = file.split(sep);
     const path = tail.join("/");
-    if (!/^(?:(?:images\/.*|cover|thumbnail)\.(?:webp|png|jpe?g|avif|gif|svg)|documents\/.+\.pdf|videos\/.+\.(?:mp4|webm)|models\/.+\.glb)$/i.test(path)) continue;
+    if (
+      !/^(?:(?:images\/.*|cover|thumbnail)\.(?:webp|png|jpe?g|avif|gif|svg)|documents\/.+\.pdf|videos\/.+\.(?:mp4|webm)|models\/.+\.glb)$/i.test(
+        path,
+      )
+    )
+      continue;
     const prefix = (section === "articles" ? "blog" : "projects") + "/" + slug;
     assets.set(prefix + "/" + path, file);
     if (legacy[prefix]?.includes(path)) assets.set(path, file);

@@ -1,0 +1,69 @@
+---
+import { Activity, RotateCcw } from "@lucide/astro";
+import type { Entry } from "../utils";
+interface Props { sim: NonNullable<Entry["data"]["simulations"]>[number] }
+const {sim}=Astro.props;
+const drive=sim.type==="line-follower";
+const params=sim.parameters ?? {};
+const controls=drive ? [
+  ["kp","Proportional",0,12,.1,params.kp ?? 5],
+  ["ki","Integral",0,4,.1,params.ki ?? .2],
+  ["kd","Derivative",0,3,.05,params.kd ?? .9],
+  ["speed","Speed (cm/s)",5,50,1,params.speed ?? 25],
+] as const : [
+  ["left","Left",0,100,1,params.left ?? 0],
+  ["centre","Centre",0,100,1,params.centre ?? 100],
+  ["right","Right",0,100,1,params.right ?? 0],
+] as const;
+---
+<figure id={"simulation-"+sim.id} class="sim" data-kind={sim.type} data-block={"::simulation["+sim.id+"]"}>
+  <div class="sim-title"><Activity aria-hidden="true"/>{sim.title}</div>
+  <canvas role="img" aria-label={drive?"Robot following a winding track with a five-second error history":"Sensor levels and the weighted position of the line"}></canvas>
+  <div class="readout"><span>{drive?"Lateral error":"Estimated offset"}</span><strong>—</strong></div>
+  <div class:list={["knobs",{drive}]}>
+    {controls.map(([key,label,min,max,step,value])=>(
+      <label><span>{label}</span><output>{value}</output>
+        <input name={key} type="range" min={min} max={max} step={step} value={value} aria-label={label}/>
+      </label>
+    ))}
+  </div>
+  <div class="sim-actions">
+    {drive && <button type="button" class="run">Start</button>}
+    <button type="button" class="restart"><RotateCcw aria-hidden="true"/> Reset</button>
+    <button type="button" class="expand">Expand</button>
+  </div>
+  <div class="sim-help">{drive?"Illustrative PID model. The graph shows the last five seconds. Reset to recover a lost line.":"Adjust the three readings from 0 to 100. A total of 5 or less means the line is lost."}</div>
+</figure>
+<script>
+  import "../scripts/blocks";
+  import "../scripts/simulations";
+</script>
+<style>
+  .sim { background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:16px; margin:28px 0; overflow:hidden; font-size:14px; letter-spacing:0; line-height:1.45; }
+  .sim-title,.sim-actions,.readout {display:flex;align-items:center;gap:10px;padding:16px 20px;}
+  .sim-title {font-size:16px;font-weight:550}
+  .sim-title :global(svg) {color:var(--blue)}
+  .sim canvas {display:block;width:100%;height:158px;background:var(--bg)}
+  .sim[data-kind=line-follower] canvas {height:260px}
+  .readout {justify-content:space-between;padding-block:12px;border-bottom:1px solid var(--line)}
+  .sim strong,.sim output {color:var(--blue);font-variant-numeric:tabular-nums}
+  .knobs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;padding:16px 20px 0}
+  .knobs.drive {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .knobs label {display:grid;grid-template-columns:1fr auto;gap:4px;font-size:13px}
+  .sim input {grid-column:1/-1;min-width:0;width:100%;height:28px;accent-color:var(--blue);cursor:pointer}
+  .sim .sim-actions button {border-radius:22px;min-height:40px;padding:8px 14px;border:1px solid var(--line);color:var(--ink);font-size:13px}
+  .sim .sim-actions .run {background:var(--ink);color:var(--bg);min-width:78px;justify-content:center}
+  .sim .expand {margin-left:auto}
+  .sim-help {padding:0 20px 17px;color:var(--muted);font-size:13px}
+  .sim.expanded {position:fixed;inset:0;z-index:100;overflow:auto;margin:0;border-radius:0}
+  .sim.expanded canvas {height:clamp(240px,50dvh,580px)}
+  .sim.expanded .knobs {max-width:900px;margin:auto}
+  :global(html:has(.sim.expanded)){overflow:hidden}
+  @media(max-width:520px){
+    .knobs,.sim-title,.sim-actions,.readout,.sim-help {padding-inline:12px;gap:6px 10px}
+    .knobs label {font-size:12px}
+    .knobs:not(.drive) label {display:flex;flex-direction:column}
+    .sim .sim-actions button {padding:7px 10px}
+    .sim-actions {flex-wrap:wrap}
+  }
+</style>

@@ -5,6 +5,11 @@ category: Engineering
 tags: [robotics, control]
 summary: The difference between seeing a line and knowing how to steer.
 sample: true
+simulations:
+  - id: offset
+    type: sensor-array
+    title: Find the line
+    parameters: { left: 0, centre: 0, right: 100 }
 pdfs:
   - title: Line follower field notes
     file: documents/line-follower.pdf
@@ -22,6 +27,8 @@ e = \frac{R-L}{L+C+R}
 $$
 
 A line directly under the middle sensor gives zero. So does a wide stripe covering all three sensors equally. The same estimate can describe two very different situations.
+
+::simulation[offset]
 
 ## Keep the original readings
 
