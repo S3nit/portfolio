@@ -1,5 +1,5 @@
 export const profile = {
-  name: "Senithu Sethmin",
+  name: "Senithu Sethmin Warnakulasooriya",
   location: "Peradeniya, Sri Lanka",
   degree: "Electrical and Electronic Engineering",
   school: "University of Peradeniya",

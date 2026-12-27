@@ -1352,14 +1352,14 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
     if (/\b(design|hobbies|interests?)\b/.test(text)) return reply(["Senithu enjoys graphic design.", "He’s interested in typography."],1);
 
 
-    if (/who (made|built|created) (you|u|this)/.test(text)) return say(["Senithu Sethmin created me."],1);
+    if (/who (made|built|created) (you|u|this)/.test(text)) return say(["Senithu Sethmin Warnakulasooriya created me."],1);
     if (/^(?:what did he build|what has he built|what did senithu build|built)$/.test(text)) return say(["See what Senithu’s working on."],0);
     if (/\b(projects?|proj[s]?|prj[s]?|work|portfolio|demos?)\b/.test(text))
       return reply(["Browse Senithu’s projects.", "Browse all "+catalog.filter(e=>e.kind==="projects").length+" projects."],0);
     if (/who (are|r) (you|u)|who is miu|your name|ur name|^miu$|^wru$|what is miu/.test(text))
       return reply(["I’m Miu. I’ll guide you around!", "I’m Miu, Senithu’s little site companion."]);
     if (/\b(senithu|about|abt|bio|owner|creator|ssw|who is he)\b/.test(text))
-      return reply(["Meet Senithu Sethmin.", "He’s an engineering student at Peradeniya."],1);
+      return reply(["Meet Senithu Sethmin Warnakulasooriya.", "He’s an engineering student at Peradeniya."],1);
     return reply(["Try “"+guide[1][0]+"”.", "I’m not sure. Try “"+guide[1][1]+"”.", "Type help for ideas."]);
   }
   panel.querySelector("form").onsubmit = (e) => {
