@@ -12,7 +12,7 @@ const common = z.object({
   sample: z.boolean().default(false),
   pdfs: z.array(z.object({
     title: z.string().trim().min(1),
-    file: z.string().regex(/^(?:https:\/\/|\/?[\w-])[^\\]*$/),
+    file: z.string().regex(/^(?:https:\/\/|(?:\.?\/)?[\w-])[^\\]*$/),
   })).optional(),
   discussion: z
     .string()
@@ -32,7 +32,7 @@ const contributorAvatar = z.string().trim().min(1).refine(value => {
   if (/^https:\/\//i.test(value)) {
     try { return new URL(value).protocol === "https:"; } catch { return false; }
   }
-  return /^\/?[\w-][^:\\]*$/.test(value) && !value.split("/").includes("..");
+  return /^(?:\.?\/)?[\w-][^:\\]*$/.test(value) && !value.split("/").includes("..");
 }, "Use a public-relative image path or direct HTTPS image URL");
 
 const contributor = z.union([
@@ -55,14 +55,15 @@ export const collections = {
   projects: defineCollection({
     loader: folders("./content/projects"),
     schema: common.extend({
-      cover: z.string(),
+      cover: z.string().default(""),
+      autoCarousel: z.boolean().default(false),
       thumbnail: z.string().optional(),
       coverFit: z.enum(["cover", "contain"]).default("cover"),
       projectCarousel: z.object({
         interval: z.number().int().min(2000).max(60000).default(5000),
         autoplay: z.boolean().default(true),
         slides: z.array(z.object({
-          image: z.string().trim().min(1).refine(value => /^https:\/\/[^\s]+$/i.test(value) || /^\/?[\w-][^:\\\\]*$/.test(value), "Use a public-relative image path or a direct HTTPS image URL"),
+          image: z.string().trim().min(1).refine(value => /^https:\/\/[^\s]+$/i.test(value) || /^(?:\.?\/)?[\w-][^:\\\\]*$/.test(value), "Use a public-relative image path or a direct HTTPS image URL"),
           alt: z.string().optional(),
           caption: z.string().optional(),
           fit: z.enum(["contain", "cover"]).default("contain"),

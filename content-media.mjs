@@ -1,16 +1,26 @@
-import { copyFileSync, existsSync, globSync, mkdirSync } from "node:fs";
+import { copyFileSync, globSync, mkdirSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Keep public URLs stable when a project or article owns the source file.
+// Original public URLs are permanent, even if another entry reuses the name.
+const legacy = {
+  "projects/planty": ["images/planty.webp", "images/planty-illustration.webp",
+    "images/planty-forecast.png", "images/planty-temperature-humidity.png",
+    "images/planty-moisture.png", "documents/planty-report.pdf"],
+  "projects/line-robot": ["images/robot.svg"],
+  "projects/pico": ["images/pico.svg"],
+  "projects/perabots": ["images/perabots.svg"],
+};
+
 function collectMedia() {
   const assets = new Map();
-  for (const file of globSync("content/{projects,articles}/*/{images,documents}/**/*.{webp,png,jpg,jpeg,avif,gif,svg,pdf}")) {
-    const url = file.split(sep).slice(3).join("/");
-    if (assets.has(url) || existsSync(join("public", url))) {
-      throw new Error("Duplicate media URL /" + url + " in " + file);
-    }
-    assets.set(url, file);
+  for (const file of globSync("content/{projects,articles}/*/**/*")) {
+    const [, section, slug, ...tail] = file.split(sep);
+    const path = tail.join("/");
+    if (!/^(?:(?:images\/.*|cover|thumbnail)\.(?:webp|png|jpe?g|avif|gif|svg)|documents\/.+\.pdf|videos\/.+\.(?:mp4|webm)|models\/.+\.glb)$/i.test(path)) continue;
+    const prefix = (section === "articles" ? "blog" : "projects") + "/" + slug;
+    assets.set(prefix + "/" + path, file);
+    if (legacy[prefix]?.includes(path)) assets.set(path, file);
   }
   return assets;
 }
@@ -21,8 +31,8 @@ export default {
     "astro:server:setup": ({ server }) => {
       const assets = collectMedia();
       server.middlewares.use((req, _res, next) => {
-        const [path] = (req.url || "").split("?");
-        const file = assets.get(path.slice(1));
+        const path = (req.url || "").split("?")[0];
+        const file = assets.get(decodeURI(path.slice(1)));
         if (file) req.url = "/" + file.split(sep).join("/");
         next();
       });

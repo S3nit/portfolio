@@ -1,0 +1,47 @@
+import { existsSync, globSync } from "node:fs";
+import { sep } from "node:path";
+import type { Entry } from "./index";
+
+const image = /\.(webp|png|jpe?g|avif|gif|svg)$/i;
+const order = new Intl.Collator("en", { numeric: true });
+
+export function withMedia<T extends Entry>(entry: T): T {
+  const prefix = entry.collection + "/" + entry.id + "/";
+  const folder = "content/" + (entry.collection === "blog" ? "articles" : "projects") + "/" + entry.id;
+  const files = globSync("**/*", { cwd: folder }).map(f => f.split(sep).join("/")).sort(order.compare);
+  function resolve(path: string) {
+    if (/^https:\/\//i.test(path)) return path;
+    const local = path.replace(/^\.\//, "");
+    if (local.split("/").includes("..")) throw new Error("Invalid asset path: " + path);
+    if (files.includes(local)) return prefix + local;
+    if (!path.startsWith("./") && existsSync("public/" + path.replace(/^\//, ""))) return path;
+    throw new Error(folder + ": missing asset " + path);
+  }
+  const result = structuredClone(entry.data);
+  result.pdfs = result.pdfs?.map(doc => ({ ...doc, file: resolve(doc.file) })) ??
+    files.filter(f => /^documents\/.+\.pdf$/i.test(f)).map(f => ({
+      file: resolve(f), title: f.split("/").pop()!.slice(0,-4).replace(/[-_]+/g, " ")
+    }));
+  if ("cover" in result) {
+    const images = files.filter(f => f.startsWith("images/") && image.test(f));
+    const named = (name:string) => files.find(f => image.test(f) && [name, "images/"+name].includes(f.slice(0, f.lastIndexOf("."))));
+    const thumb = result.thumbnail || named("thumbnail");
+    const numbered = images.filter(f => /^images\/\d/.test(f));
+    const cover = result.cover || named("cover") || numbered[0] || images[0] || thumb;
+    if (!cover) throw new Error(folder + ": add a cover image or set cover in front matter");
+    result.cover = resolve(cover);
+    if (thumb) result.thumbnail = resolve(thumb);
+    if (result.projectCarousel) {
+      for (const slide of result.projectCarousel.slides) slide.image = resolve(slide.image);
+    } else if (result.autoCarousel && numbered.length) {
+      result.projectCarousel = { interval: 5000, autoplay: true,
+        slides: numbered.map(f => ({ image: resolve(f), fit: "contain" as const })) };
+    }
+    for (const item of result.gallery ?? []) item.image = resolve(item.image);
+    if (result.video) result.video = resolve(result.video);
+    for (const person of result.contributors || []) {
+      if (typeof person !== "string" && person.avatar) person.avatar = resolve(person.avatar);
+    }
+  }
+  return { ...entry, data: result };
+}

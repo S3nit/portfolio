@@ -8,8 +8,8 @@ summary: A multi-sensor plant monitoring prototype that connects an Arduino, a l
 status: Completed team project
 featured: true
 discussion: planty
-cover: images/planty.webp
-thumbnail: images/planty-illustration.webp
+cover: ./images/planty.webp
+thumbnail: ./images/planty-illustration.webp
 coverFit: contain
 repo: https://github.com/S3nit/A17-COM_PROJ
 contributors:
@@ -56,20 +56,20 @@ workflow:
   feedback: Monitoring runs continuously; watering decisions remain with the user.
 pdfs:
   - title: "CO1010 — Team A17 project report"
-    file: documents/planty-report.pdf
+    file: ./documents/planty-report.pdf
 projectCarousel:
   interval: 5000
   autoplay: true
   slides:
-    - image: images/planty.webp
+    - image: ./images/planty.webp
       alt: PLANTY prototype with a plant, sensor probes and touchscreen
       caption: Original PLANTY prototype
       fit: contain
-    - image: images/planty-temperature-humidity.png
+    - image: ./images/planty-temperature-humidity.png
       caption: Temperature and relative humidity trends — original report figure
-    - image: images/planty-moisture.png
+    - image: ./images/planty-moisture.png
       caption: Soil hydration and evaporation patterns — original report figure
-    - image: images/planty-forecast.png
+    - image: ./images/planty-forecast.png
       caption: Soil moisture depletion and linear-regression forecast — original report figure
 ---
 ## Project overview
@@ -90,7 +90,7 @@ The team observed daily temperature and humidity cycles, repeated irrigation spi
 
 A linear-regression model uses the recent drying rate to estimate when soil moisture will reach a selected wilting threshold.
 
-![Soil moisture rises after watering, then declines. The projection reaches a sensor reading of 300 around March 19.](/images/planty-forecast.png "The purple line shows measured soil moisture. The dashed orange line projects when it will reach the dotted threshold.")
+![Soil moisture rises after watering, then declines. The projection reaches a sensor reading of 300 around March 19.](./images/planty-forecast.png "The purple line shows measured soil moisture. The dashed orange line projects when it will reach the dotted threshold.")
 
 In this example, the model predicted that soil moisture would reach the threshold in about 185 hours. The estimate depends on sensor calibration, plant species and environmental conditions.
 
