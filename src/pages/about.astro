@@ -346,4 +346,7 @@ for (const role of p.experience) {
     }
   }
   @media (prefers-reduced-motion: reduce) { #all-skills { display: none; } }
+  :global([data-theme="dark"]) .orcid-capsule {color:#c2e578;background:#25321c;border-color:#50682d}
+  :global([data-theme="dark"]) .orcid-capsule:is(:hover,:focus-visible) {background:#334522}
+  :global([data-theme="dark"]) .emblem:not(.reversed) {background:#e8ebf1}
 </style>

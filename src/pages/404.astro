@@ -10,6 +10,9 @@ import { link } from "../utils";
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
   <link rel="icon" href={link("favicon.png")} />
+  <script is:inline>
+    try { if (sessionStorage.theme === "dark") document.documentElement.dataset.theme = "dark"; } catch {}
+  </script>
   <title>404 · Page not found | Senithu Sethmin Warnakulasooriya</title>
 </head>
 <body>
@@ -37,9 +40,15 @@ import { link } from "../utils";
   .home:focus-visible,.logo:focus-visible{outline:3px solid #975024;outline-offset:5px}
   @media(max-aspect-ratio:3/4){main{padding-top:16svh}h1 span{font-size:min(39vw,23svh)}}
   @media(max-height:540px){main{padding-top:5svh}h1 span{font-size:22svh}h1{font-size:19px}.home{padding:8px 14px;font-size:12px}}
+  html[data-theme="dark"] body {background:#101625;color:#edf0f5;color-scheme:dark}
+  html[data-theme="dark"] .logo img {filter:invert(1)}
+  html[data-theme="dark"] .home {background:#edf0f5;color:#101216}
+  html[data-theme="dark"] .home:hover {background:#99b7ff}
+  html[data-theme="dark"] a:focus-visible {outline-color:#99b7ff}
 </style>
 <script is:inline>
 (()=>{
+  const night=document.documentElement.dataset.theme==="dark";
   const lifted=0,stretch=0,dance=0,turning=0;
   let air=0,swing=0,wave=0,kick=0;
   function draw(c, t, sleep, look, hop) {
@@ -203,9 +212,9 @@ import { link } from "../utils";
   }
   function mesa(x,y,size,flip){
     g.save();g.translate(x,y);g.scale(size*flip,size);
-    g.fillStyle="#d4917266";g.beginPath();
+    g.fillStyle=(night?"#343858":"#d4917266");g.beginPath();
     for(const [a,b] of [[-1,0],[-.63,-.22],[-.46,-.32],[-.38,-.64],[-.32,-.66],[-.28,-.92],[-.18,-.94],[-.13,-1],[.21,-1],[.25,-.94],[.3,-.93],[.36,-.44],[.43,-.38],[.48,-.24],[1,0]])g.lineTo(a,b);
-    g.fill();g.clip();g.fillStyle="#ab624f35";g.fillRect(-.5,-1,.42,1);
+    g.fill();g.clip();g.fillStyle=(night?"#191d373b":"#ab624f35");g.fillRect(-.5,-1,.42,1);
     for(let i=0;i<15;i++){g.fillStyle=i%2?"#fff1d623":"#96483312";g.fillRect(rand()-.5,-1,.008+rand()*.055,.5+rand()*.4)}
     g.restore();
   }
@@ -220,30 +229,36 @@ import { link } from "../utils";
   }
   function paint(){
     seed=404;
-    g.fillStyle=fade(0,h*.7,"#fffdf9","#ffe3bf");g.fillRect(0,0,w,h);
+    g.fillStyle=fade(0,h*.7,(night?"#0b101c":"#fffdf9"),(night?"#414b70":"#ffe3bf"));g.fillRect(0,0,w,h);
+    if(night){
+      for(let i=0;i<Math.round(w*h/9400);i++){
+        const radius=.35+rand()*.7;
+        oval(g,rand()*w,rand()*h*.55,radius,radius,"#e2ebff88");
+      }
+    }
     const sunX=w*.815,sunY=h*.52,r=Math.min(w*.085,h*.095);
     let halo=g.createRadialGradient(sunX,sunY,r*.8,sunX,sunY,r*2.6);
-    halo.addColorStop(0,"#ffcb8366");halo.addColorStop(1,"#ffda9200");
-    oval(g,sunX,sunY,r*2.6,r*2.6,halo);oval(g,sunX,sunY,r,r,fade(sunY-r,sunY+r,"#ffcc83","#ffac65"));
+    halo.addColorStop(0,(night?"#a8c7ff4d":"#ffcb8366"));halo.addColorStop(1,(night?"#a8c7ff00":"#ffda9200"));
+    oval(g,sunX,sunY,r*2.6,r*2.6,halo);oval(g,sunX,sunY,r,r,fade(sunY-r,sunY+r,(night?"#f0f6ff":"#ffcc83"),(night?"#c1d5ff":"#ffac65")));
     mesa(.105*w,h*.652,Math.min(.21*w,h*.18),1);
     mesa(.21*w,h*.653,Math.min(.11*w,h*.105),-1);
     mesa(.93*w,h*.665,Math.min(.19*w,h*.147),-1);
-    dune(.60,.58,.72,.59,0,"#f1c19a");
-    dune(.69,.615,.63,.665,0,"#f8d3a6");
-    dune(.693,.775,.52,.62,0,fade(.61*h,.8*h,"#e7a06f","#f6c393"));
-    dune(.655,.625,.825,.704,0,fade(.65*h,.85*h,"#f6bd86","#fbd5a9"));
-    cactus(.146*w,.72*h,scale*.135,"#a47555",1);
-    cactus(.185*w,.725*h,scale*.062,"#b8835a",-1);
-    cactus(.87*w,.675*h,scale*.07,"#bb8058",-1);
-    dune(.78,.729,.798,.723,0,fade(.75*h,h,"#ffdbac","#efae77"));
+    dune(.60,.58,.72,.59,0,(night?"#303657":"#f1c19a"));
+    dune(.69,.615,.63,.665,0,(night?"#40496b":"#f8d3a6"));
+    dune(.693,.775,.52,.62,0,fade(.61*h,.8*h,(night?"#252f50":"#e7a06f"),(night?"#505880":"#f6c393")));
+    dune(.655,.625,.825,.704,0,fade(.65*h,.85*h,(night?"#495373":"#f6bd86"),(night?"#343e5a":"#fbd5a9")));
+    cactus(.146*w,.72*h,scale*.135,(night?"#182436":"#a47555"),1);
+    cactus(.185*w,.725*h,scale*.062,(night?"#172134":"#b8835a"),-1);
+    cactus(.87*w,.675*h,scale*.07,(night?"#202c40":"#bb8058"),-1);
+    dune(.78,.729,.798,.723,0,fade(.75*h,h,(night?"#28324c":"#ffdbac"),(night?"#141b2d":"#efae77")));
     for(let i=0;i<400;i++){
       let x=rand()*w,y=(.78+.22*rand())*h,s=rand()**4*scale*.009+.28;
-      oval(g,x,y,s*1.6,.3+s*.32,rand()>.5?"#b36a3a33":"#fff0c155");
+      oval(g,x,y,s*1.6,.3+s*.32,rand()>.5?(night?"#06081144":"#b36a3a33"):(night?"#b9ccf535":"#fff0c155"));
     }
     for(const [x,y,s] of [[.07,.88,.025],[.105,.885,.011],[.765,.82,.012],[.8,.821,.006],[.93,.935,.024],[.28,.95,.009]]){
       const a=w*x,b=h*y,r=scale*s;
-      oval(g,a-r*.7,b,r*1.9,r*.2,"#bc704b42");oval(g,a,b-r*.36,r,r*.5,"#bd7652",-.13);
-      oval(g,a+r*.23,b-r*.55,r*.73,r*.32,"#dc945f",-.19);
+      oval(g,a-r*.7,b,r*1.9,r*.2,(night?"#0e132955":"#bc704b42"));oval(g,a,b-r*.36,r,r*.5,(night?"#131b30":"#bd7652"),-.13);
+      oval(g,a+r*.23,b-r*.55,r*.73,r*.32,(night?"#354462":"#dc945f"),-.19);
     }
   }
   const weed=document.createElement("canvas");weed.width=weed.height=240;
@@ -280,12 +295,13 @@ import { link } from "../utils";
     c.save();c.translate(w*.5,ground-size*.019);c.scale(1,.13);
     const shadowRadius=size*(.39-.16*air);
     const shadow=c.createRadialGradient(0,0,0,0,0,shadowRadius);
-    shadow.addColorStop(0,"rgba(159,74,34,"+(.4-.24*air)+")");shadow.addColorStop(1,"rgba(159,74,34,0)");
+    const shade=night?"5,9,23":"159,74,34";
+    shadow.addColorStop(0,"rgba("+shade+","+(.4-.24*air)+")");shadow.addColorStop(1,"rgba("+shade+",0)");
     oval(c,0,0,shadowRadius,shadowRadius,shadow);c.restore();
     draw(miu,t/5.6,0,.88,jump);
     c.drawImage(miu,w*.5-size*.5,ground-size*(.825+air*102/320),size,size);
     const radius=scale*.036;
-    oval(c,x,ground+1,radius*.93,radius*.125,"#a9593455");
+    oval(c,x,ground+1,radius*.93,radius*.125,(night?"#00051680":"#a9593455"));
     c.save();c.translate(x,ground-radius);c.rotate(x/radius);
     c.drawImage(weed,-radius*1.2,-radius*1.2,radius*2.4,radius*2.4);c.restore();
     for(const j of [0,2]){

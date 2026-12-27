@@ -7,12 +7,12 @@
   --bg: #f8f9fc;
 }
 :root[data-theme="dark"] {
-  --ink: #f1f2f5;
-  --muted: #b0b3ba;
-  --blue: #95adff;
-  --line: #363944;
-  --surface: #191b20;
-  --bg: #121317;
+  --ink: #edf0f5;
+  --muted: #adb5c1;
+  --blue: #99b7ff;
+  --line: #303640;
+  --surface: #191d24;
+  --bg: #101216;
 }
 body {
   margin: 0;

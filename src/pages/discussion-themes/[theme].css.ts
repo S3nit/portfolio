@@ -12,11 +12,13 @@ export function GET({ props }: { props: { label: string; mode: string; colors: r
   return new Response(`
 @import url("https://giscus.app/themes/${mode}.css");
 main {
-  --paper: ${mode === "dark" ? "#18181b" : "#fff"};
-  --ink: ${mode === "dark" ? "#f0f0f0" : "#191919"};
-  --muted: ${mode === "dark" ? "#a1a1aa" : "#686868"};
-  --line: ${mode === "dark" ? "#323236" : "#e5e5e2"};
+  --paper: ${mode === "dark" ? "#191d24" : "#fff"};
+  --ink: ${mode === "dark" ? "#edf0f5" : "#191919"};
+  --muted: ${mode === "dark" ? "#adb5c1" : "#686868"};
+  --line: ${mode === "dark" ? "#303640" : "#e5e5e2"};
   --color-canvas-default: transparent;
+  --color-canvas-overlay: var(--paper);
+  --color-accent-fg: ${mode === "dark" ? "#99b7ff" : "#315bce"};
   --color-canvas-subtle: var(--paper);
   --color-fg-default: var(--ink);
   --color-fg-muted: var(--muted);

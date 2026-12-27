@@ -190,10 +190,10 @@ const posts = (await published("blog")).slice(0, 3);
     mask-image: linear-gradient(black 80%, transparent);
   }
   :global([data-theme="dark"]) .aurora {
-    --blue: #315d98;
-    --violet: #674d98;
-    --mint: #29685f;
-    --peach: #a85235;
+    --blue: #325b9c;
+    --violet: #6555a6;
+    --mint: #246863;
+    --peach: #924c61;
   }
   .aurora span {
     position: absolute;
@@ -234,6 +234,10 @@ const posts = (await published("blog")).slice(0, 3);
   }
   @media (prefers-reduced-motion: reduce) {
     .aurora span { animation: none; translate: none; transition: none; opacity: 1; }
+  }
+  :global([data-theme="dark"]) .competition-art {
+    background:radial-gradient(ellipse at 20% 0%,color-mix(in srgb,var(--tint) 24%,transparent),transparent 84%),var(--surface);
+    border:1px solid var(--line);
   }
 </style>
 

@@ -1,4 +1,6 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const currentTheme = () =>
+  document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 for (const card of document.querySelectorAll<HTMLElement>(".custom-sim")) {
   const frame = card.querySelector("iframe")!;
   const status = card.querySelector("span")!;
@@ -12,8 +14,7 @@ for (const card of document.querySelectorAll<HTMLElement>(".custom-sim")) {
     frame.contentWindow?.postMessage(
       {
         type: "portfolio:simulation",
-        theme:
-          document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+        theme: currentTheme(),
         visible: visible && !document.hidden,
         reducedMotion: motion.matches,
       },
@@ -39,6 +40,7 @@ for (const card of document.querySelectorAll<HTMLElement>(".custom-sim")) {
       const base = new URL(".", source).href;
       const bridge = `<base href="${base}"><meta name="referrer" content="no-referrer">
         <script>
+          document.documentElement.dataset.theme = document.documentElement.style.colorScheme = "${currentTheme()}";
           addEventListener("message", e => {
             if (e.source !== parent || e.data?.type !== "portfolio:simulation") return;
             const root = document.documentElement;

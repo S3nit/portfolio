@@ -6,9 +6,10 @@
 }
 :root[data-theme="dark"] {
   --accent: #67ddc1;
-  --muted: #b4bec7;
+  background:#191d24;
+  --muted: #adb5c1;
   --amber: #ffc072;
-  color: #edf3f4;
+  color: #edf0f5;
 }
 body {
   margin: 0;

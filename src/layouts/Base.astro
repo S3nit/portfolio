@@ -138,7 +138,7 @@ const structuredData = { "@context": "https://schema.org", "@graph": [person, we
           ))}
         </nav>
         <button id="cmd-open" aria-label="Search portfolio" aria-haspopup="dialog" aria-controls="commands" aria-keyshortcuts="Control+k Meta+k" title="Search portfolio (Ctrl / ⌘ K)"><Search /></button>
-        <button id="theme" aria-label="Switch light and dark theme">
+        <button id="theme" aria-label="Dark theme" aria-pressed="false">
           <Moon />
           <Sun />
         </button>
@@ -172,9 +172,11 @@ const structuredData = { "@context": "https://schema.org", "@graph": [person, we
     <CommandPalette />
     <script is:inline>
       const $ = (id) => document.getElementById(id);
+      $("theme").setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
       $("theme").onclick = () => {
         let t = root.dataset.theme === "dark" ? "light" : "dark";
         root.dataset.theme = t;
+        $("theme").setAttribute("aria-pressed", String(t === "dark"));
         try {
           sessionStorage.theme = t;
         } catch {}

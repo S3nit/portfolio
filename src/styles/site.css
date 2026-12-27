@@ -11,13 +11,20 @@
   scroll-padding-top: 100px;
 }
 [data-theme="dark"] {
-  --bg: #111113;
-  --ink: #f0f0f0;
-  --muted: #a1a1aa;
-  --line: #29292d;
-  --blue: #8ba8ff;
-  --surface: #18181b;
+  --bg: #101216;
+  --ink: #edf0f5;
+  --muted: #adb5c1;
+  --line: #303640;
+  --blue: #99b7ff;
+  --surface: #191d24;
+  --raised: #20252e;
+  --control-line: #414957;
+  --tinted: #23314d;
+  --shadow: 0 18px 58px rgb(0 0 0 / 38%);
   color-scheme: dark;
+  background: var(--bg);
+  accent-color: var(--blue);
+  scrollbar-color: #495262 var(--bg);
 }
 body {
   background: var(--bg);
@@ -857,3 +864,36 @@ html:has(.figure-viewer[open]) { overflow: hidden; }
 .figure-viewer::backdrop { background: rgb(0 0 0 / 70%); }
 .figure-viewer img { grid-column: 1 / -1; max-width: 96vw; max-height: calc(94dvh - 52px); object-fit: contain; margin: auto; }
 .figure-viewer :is(a, button) { padding: 0 16px; min-height: 48px; font-size: 13px; }
+
+/* Shared night surfaces, controls and readable focus states. */
+:root[data-theme="dark"] {
+  & ::selection {background:#38578e;color:#fff}
+  & :focus-visible {outline-color:var(--blue)}
+  & input::placeholder, & textarea::placeholder {color:#98a2b1;opacity:1}
+  & .filters > *, & header button, & .site-footer .back-top svg {border-color:var(--control-line)}
+  & header button {background:var(--surface)}
+  & header button:is(:hover,[aria-expanded=true]), & .filters [aria-pressed=true] {
+    color:var(--blue);background:var(--tinted);border-color:var(--blue)
+  }
+  & .filters > :focus-within {border-color:var(--blue)}
+  & .feature {background:linear-gradient(110deg,#1d2534,var(--surface) 75%)}
+  & .feature:hover {border-color:var(--control-line)}
+  & .prose :is(p,li) {color:#d2d8e1}
+  & .prose :is(strong,b) {color:var(--ink)}
+  & .prose :not(pre)>code {background:var(--raised);border-radius:5px;padding:.1em .3em;color:#c1d3ff}
+  & .prose pre {border:1px solid var(--line)}
+  & .cover, & .banner {background:var(--surface);outline:1px solid #ffffff14;outline-offset:-1px}
+  & .cover img, & .banner {filter:brightness(.88) saturate(.94)}
+  & .entry:is(:hover,:focus-within) .cover img {filter:none}
+  & :is(#commands,#credentials-dialog,.contributors-dialog,.filter-popup,#miu-panel) {
+    background:var(--raised);border-color:var(--control-line);box-shadow:var(--shadow)
+  }
+  & dialog:modal::backdrop {background:rgb(4 7 13 / 70%)}
+  & nav.open {background:var(--surface);box-shadow:var(--shadow)}
+  & .project-tools {border-color:var(--control-line)}
+  & .project-tools button+button::before {background:var(--control-line)}
+  & .project-tools button:is(:hover,:focus-visible,:active) {background:var(--tinted)}
+  & .workflow .viewport {background-color:#13171e}
+  & .workflow .card {stroke:var(--control-line)}
+  & .workflow :is(.return,.feedback svg) {color:#c6a1fa}
+}

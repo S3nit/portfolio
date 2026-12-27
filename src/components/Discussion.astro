@@ -26,7 +26,7 @@ const github = "https://github.com/" + g.repo + "/discussions";
         return (
           <a href={"?topic=" + topic.key + "#discussion"} data-topic={topic.key}
             data-category={category?.name} data-id={category?.id}
-            style={`--fg:${topic.light[0]};--bg-pill:${topic.light[1]};--fg-dark:${topic.dark[0]};--bg-dark:${topic.dark[1]}`}>
+            style={`--fg-light:${topic.light[0]};--bg-light:${topic.light[1]};--fg-dark:${topic.dark[0]};--bg-dark:${topic.dark[1]}`}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d={{
                 general: "M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5ZM8 10h8m-8 4h5",
@@ -68,6 +68,7 @@ const github = "https://github.com/" + g.repo + "/discussions";
   .thread-heading a {gap:5px;color:var(--muted);min-height:40px}
   .topics {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:336px}
   .topics a {
+    --fg:var(--fg-light);--bg-pill:var(--bg-light);
     justify-content:center;gap:7px;min-height:40px;font-weight:550;
     border:1px solid var(--line);border-radius:100px;color:var(--ink);
     transition:background .18s,color .18s,border-color .18s;
