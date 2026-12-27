@@ -1,8 +1,17 @@
 # Senithu Sethmin • Portfolio
 
+## Editing projects and articles
+
+- [Projects](content/projects) use `content/projects/<slug>/index.md`.
+- [Articles](content/articles) use `content/articles/<slug>/index.md`. For MDX, use `index.mdx` instead.
+- Use one entry per folder. The folder name is the permanent URL slug. Keep it lowercase and hyphenated. Keep existing slugs and `discussion` keys unchanged to preserve links and threads.
+- Add an `images/` or `documents/` directory beside the entry for its own files. [PLANTY](content/projects/planty) shows both. The published URLs still begin with `images/` or `documents/`, so give files unique names, for example `planty-report.pdf`. Duplicate paths stop the build.
+- Shared files stay in `public/`. For example, the line robot project and its companion article both use `public/documents/line-follower.pdf`. All media is public, including media in draft folders.
+- Restart the local dev server after adding or renaming media. Committing to main triggers a fresh Pages build.
+
 ## Project workflows
 
-Place the following YAML inside the existing front matter (between the two `---` lines) of a project in `src/content/projects/`. The connections are a literal text block, so arrows never affect Markdown, code samples or math in the body.
+Place the following YAML inside the existing front matter (between the two `---` lines) of a project in `content/projects/<slug>/index.md`. The connections are a literal text block, so arrows never affect Markdown, code samples or math in the body.
 
 ```yaml
 workflow:
@@ -41,7 +50,7 @@ workflow:
 
 ## PDF documents
 
-Add files under `public/documents/`. In any project or article Markdown front matter, add one list item per PDF.
+Add files under `documents/` beside the entry or `public/documents/` for shared PDFs. In any project or article Markdown front matter, add one list item per PDF.
 
 ```yaml
 pdfs:
@@ -49,11 +58,11 @@ pdfs:
     file: documents/line-follower.pdf
 ```
 
-Use paths relative to `public/` or direct HTTPS URLs. External servers must allow cross-origin reads for inline viewing. Open PDF remains available when previews fail. The reader loads near the viewport and supports page changes, zoom and expanded view. Omit `pdfs` to hide it.
+Use paths starting with `documents/` or direct HTTPS URLs. External servers must allow cross-origin reads for inline viewing. Open PDF remains available when previews fail. The reader loads near the viewport and supports page changes, zoom and expanded view. Omit `pdfs` to hide it.
 
 ## Project media and repository links
 
-Place images under `public/images/`; set `cover` to the relative file path. Add `coverFit: contain` for photographs that should not be cropped. Optionally set `thumbnail` to a separate image for project cards while retaining the original `cover` on the detail page. Add a `repo` HTTPS URL to any project to show a repository link on its card and detail page. Optional gallery figures appear beneath the project content.
+Place images under `images/` beside the entry; set `cover` to the relative file path. Add `coverFit: contain` for photographs that should not be cropped. Optionally set `thumbnail` to a separate image for project cards while retaining the original `cover` on the detail page. Add a `repo` HTTPS URL to any project to show a repository link on its detail page. Optional gallery figures appear beneath the project content.
 
 ```yaml
 cover: images/planty.webp
@@ -84,7 +93,7 @@ projectCarousel:
       fit: contain
 ```
 
-- Upload local image files into `public/images/` (or another folder under `public/`). Reference paths relative to `public/`, like `images/my-project/photo.webp`. Direct HTTPS image URLs are also supported; use the image file URL, not a webpage or private sharing URL. The remote host must allow embedding.
+- Upload local image files into `images/` beside the entry. Reference paths like `images/my-project/photo.webp`. Direct HTTPS image URLs are also supported; use the image file URL, not a webpage or private sharing URL. The remote host must allow embedding.
 - Each slide needs an `image`. `alt` describes the image to screen readers; `caption` is optional visible text. `fit: contain` (default) keeps the whole image visible; `fit: cover` fills the frame and may crop the edges.
 - `interval` is in milliseconds (2000–60000, default 5000). Set `autoplay: false` to start paused. The gallery loops forward and backward, with touch swipes, mouse dragging, arrows, dots and keyboard navigation. Autoplay pauses on hover, keyboard focus, off-screen and hidden tabs, and starts paused for reduced-motion visitors.
 - One slide shows a single image without slideshow controls. Omit the entire block to keep the existing `cover` behavior. `thumbnail`, `cover` and the below-content `gallery` remain separate features.

@@ -44,9 +44,16 @@ const contributor = z.union([
   }).refine(person => Boolean(person.linkedin || person.name), "Provide a contributor name or LinkedIn URL"),
 ]);
 
+// Keep /projects/<slug>/ and /blog/<slug>/ stable when moving to index files.
+const folders = (base: string) => glob({
+  base,
+  pattern: "*/index.{md,mdx}",
+  generateId: ({ entry }) => entry.split("/")[0],
+});
+
 export const collections = {
   projects: defineCollection({
-    loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/projects" }),
+    loader: folders("./content/projects"),
     schema: common.extend({
       cover: z.string(),
       thumbnail: z.string().optional(),
@@ -83,7 +90,7 @@ export const collections = {
     }),
   }),
   blog: defineCollection({
-    loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
+    loader: folders("./content/articles"),
     schema: common,
   }),
 };

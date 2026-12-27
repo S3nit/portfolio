@@ -31,9 +31,10 @@ jobs:
             cp maintenance.html "_maintenance/$route/index.html"
           done
           shopt -s nullglob
-          for file in src/content/{projects,blog}/*.{md,mdx}; do
-            section=$(basename "$(dirname "$file")")
-            slug=$(basename "${file%.*}")
+          for file in content/{projects,articles}/*/index.{md,mdx}; do
+            section=$(basename "$(dirname "$(dirname "$file")")")
+            if [[ "$section" == articles ]]; then section=blog; fi
+            slug=$(basename "$(dirname "$file")")
             mkdir -p "_maintenance/$section/$slug"
             cp maintenance.html "_maintenance/$section/$slug/index.html"
           done
