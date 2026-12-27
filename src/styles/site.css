@@ -425,9 +425,6 @@ footer.site-footer {
   .site-footer .copyright { gap: 4px; }
   .site-footer .social { justify-content: center; }
 }
-footer .social { justify-content: center; }
-  .site-footer .back-top { padding-inline: 12px; font-size: 13px; }
-}
 footer .social {
   margin: 0;
 }
