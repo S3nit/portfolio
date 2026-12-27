@@ -184,7 +184,13 @@ const related = items
     .side-left .project-rail {grid-column:1;grid-row:1}
     .with-side article {width:100%;min-width:0;margin:0}
     .project-rail {width:100%;margin:0;min-width:0}
-    .project-rail.pinned {position:sticky;top:108px;max-height:calc(100dvh - 130px);overflow:auto;scrollbar-width:thin}
+    .project-rail.pinned {
+      position:sticky;top:104px;max-height:calc(100dvh - 120px);
+      overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+      scroll-padding-block:10px;
+    }
+    .project-rail.pinned::-webkit-scrollbar {display:none}
+    .project-rail.pinned:focus-visible {outline:2px solid var(--blue);outline-offset:4px;border-radius:8px}
   }
   @media(max-width:1099.98px) {
     .with-side[data-ready] .panel-triggers {display:flex;gap:10px;margin:-10px 0 28px;flex-wrap:wrap}

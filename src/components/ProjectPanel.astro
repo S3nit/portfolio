@@ -129,11 +129,15 @@ function fileInfo(path:string) {
     @keyframes fade-in {from{opacity:0}}
   }
   @media(min-width:1100px) {
-    .rail+.rail {margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
+    .rail+.rail {margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
     .rail h2 {font-size:17px}
     .rail .panel-head {min-height:32px}
-    .rail .intro-text {font-size:12px}
-    .rail li {padding:1px 0 17px 36px}
+    .rail .intro-text {font-size:12px;margin-top:2px}
+    .rail .files,.rail ol {margin-top:12px}
+    .rail .files {border-radius:12px}
+    .rail .panel-head .fold:focus-visible {outline-offset:-2px}
+    .rail .panel-head:hover :is(h2,.fold) {color:var(--blue)}
+    .rail li {padding:1px 0 14px 36px}
     .rail li:last-child {padding-bottom:0}
     .rail li:not(:last-child)::before {left:12px;top:29px}
     .rail .step-number {width:25px;height:25px;font-size:11px}
@@ -141,8 +145,9 @@ function fileInfo(path:string) {
     .rail h3,.rail b {font-size:14px}
     .rail .group h3,.rail .meta {font-size:11px}
     .rail .group h3 {padding:6px 11px}
-    .rail .files {border-radius:12px}
-    .rail .file {padding:11px;gap:9px}
+    .rail .file {padding:9px 11px;gap:10px}
+    .rail .file b {line-height:1.35}
+    .rail .file .details {gap:2px}
     .rail .symbol {width:29px;height:31px;border-radius:8px}
     .rail .symbol :global(svg),.rail .file> :global(svg) {width:16px}
     .rail .details {font-size:12px}
@@ -151,12 +156,21 @@ function fileInfo(path:string) {
     .rail .fold :global(svg) {transition:transform .2s}
     .rail .fold[aria-expanded=false] :global(svg) {transform:rotate(-90deg)}
     .rail[data-ready]:not(.all) [data-extra] {display:none}
-    .rail[data-ready]:not(.folded) .more {display:block;margin:10px auto 2px;color:var(--blue);font-size:13px;padding:6px 12px}
+    .rail[data-ready]:not(.folded) .more {display:block;margin:8px auto 2px;color:var(--blue);font-size:13px;padding:6px 12px;border-radius:20px}
+    .rail .more:hover {background:color-mix(in srgb,var(--blue) 8%,var(--bg))}
     .rail .panel-body {display:grid;grid-template-rows:1fr;transition:grid-template-rows .24s ease}
     .rail .panel-inner {min-height:0;overflow:clip}
     .rail.folded .panel-body {grid-template-rows:0fr}
     .rail:not(.all) li:has(+li[data-extra])::before {display:none}
     .rail li a:focus-visible {outline-offset:0}
+  }
+  @media(min-width:1100px) and (max-height:800px) {
+    .rail+.rail {margin-top:12px;padding-top:10px}
+    .rail .files,.rail ol {margin-top:8px}
+    .rail li:not(:last-child) {padding-bottom:10px}
+    .rail li p {line-height:1.4;margin-top:2px}
+    .rail .group h3 {padding-block:4px}
+    .rail .file {padding-block:7px}
   }
   @media(prefers-reduced-motion:reduce){.rail .panel-body,.rail .fold :global(svg){transition:none}}
 </style>
