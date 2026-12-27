@@ -74,7 +74,7 @@ for (const role of p.experience) {
         {cvUrl ? (
           <a class="btn" download href={cvUrl}><Download aria-hidden="true" /> Download CV <span>PDF</span></a>
         ) : (
-          <button class="btn" type="button" disabled><Lock aria-hidden="true" /> Download CV <span>Not available yet</span></button>
+          <button class="btn" type="button" disabled title="CV not available yet" aria-label="Download CV, not available yet"><Lock aria-hidden="true" /> Download CV <span>Not available yet</span></button>
         )}
       </div>
     </div>
@@ -207,12 +207,25 @@ for (const role of p.experience) {
   .intro-row .bio { color: var(--ink); font-size: clamp(17px, 1.35vw, 19px); line-height: 1.55; }
   .story { margin-top: 16px; font-size: 16px; }
   .story p + p { margin-top: 10px; }
-  .cv-row { grid-column:1/-1; display:flex; justify-content:center; margin-top:10px; }
-  .cv-row .btn { background:var(--ink); color:var(--bg); border-radius:999px; padding:11px 19px; font-size:13px; }
-  .cv-row button:disabled { cursor:not-allowed; color:var(--muted); background:var(--surface); border:1px solid var(--line); transform:none; gap:9px; }
-  .cv-row a:hover { transform:translateY(-2px); }
-  .cv-row span { font-size:10px; opacity:.78; border-left:1px solid currentColor; padding-left:9px; margin-left:2px; }
-  @media(max-width:760px){.cv-row{margin-top:-12px}}
+  .cv-row { display: flex; }
+  .cv-row .btn {
+    justify-content: center; min-height: 42px; border-radius: 10px;
+    padding: 10px 16px; gap: 9px; font-size: 13px; white-space: nowrap;
+  }
+  .cv-row button:disabled {
+    cursor: not-allowed; color: var(--muted); background: var(--surface);
+    border: 1px solid var(--line); transform: none;
+  }
+  .cv-row span { display: none; }
+  @media (min-width: 761px) {
+    .identity { grid-area: 1 / 2; margin-right: 155px; }
+    .cv-row { grid-area: 1 / 2; align-self: end; justify-self: end; margin-bottom: 14px; }
+  }
+  @media (max-width: 760px) {
+    .cv-row { grid-column: 1 / -1; justify-content: center; }
+    .cv-row .btn { width: 100%; max-width: 360px; min-height: 46px; }
+    .cv-row span { display: inline; font-size: 11px; border-left: 1px solid var(--line); padding-left: 10px; }
+  }
   .contact { display: flex; flex-wrap: wrap; grid-column: 1 / -1; justify-content: center; margin: 18px 0 0; }
   .contact a { width: 44px; height: 44px; justify-content: center; color: var(--muted); border-radius: 50%; }
   .contact a:is(:hover, :focus-visible) { color: var(--blue); background: var(--surface); }

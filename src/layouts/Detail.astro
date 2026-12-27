@@ -10,7 +10,7 @@ import Workflow from "../components/Workflow.astro";
 import Discussion from "../components/Discussion.astro";
 import { link, date, path, minutes, type Entry } from "../utils";
 import { profile } from "../data/profile";
-import { ArrowLeft, Share2, Link, GitBranch, ArrowUpRight } from "@lucide/astro";
+import { ChevronDown, List, ArrowDownRight, ArrowLeft, Share2, Link, GitBranch, ArrowUpRight } from "@lucide/astro";
 interface Props {
   entry: Entry;
   items: Entry[];
@@ -61,7 +61,26 @@ const related = items
         </div>
       </>
     )}
-    {toc.length >= 3 && (
+    {project && toc.length >= 3 && (
+      <details class="project-index" open>
+        <summary>
+          <List aria-hidden="true" /> On this page
+          <ChevronDown aria-hidden="true" />
+        </summary>
+        <ol aria-label="Project sections">
+          {toc.map((heading, index) => (
+            <li>
+              <a href={"#" + heading.slug}>
+                <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                {heading.text}
+                <ArrowDownRight aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    )}
+    {!project && toc.length >= 3 && (
       <aside>
         <small>On this page</small>
         {toc.map((h) => (
@@ -121,6 +140,33 @@ const related = items
 </Base>
 
 <style>
+  .project-index {
+    margin: 32px 0; border: 1px solid var(--line);
+    border-radius: 14px; background: var(--surface);
+  }
+  .project-index summary {
+    padding: 15px 19px; gap: 10px; border: 0; font-size: 15px;
+    letter-spacing: -.02em; font-weight: 600; list-style: none;
+  }
+  .project-index summary :global(svg:first-child) { margin: 0; color: var(--blue); }
+  .project-index :global(svg) { transform: none; transition: transform .2s, color .2s; }
+  .project-index[open] summary :global(svg:last-child) { transform: rotate(180deg); }
+  .project-index ol { list-style: none; padding: 7px; margin: 0; border-top: 1px solid var(--line); }
+  .project-index a {
+    display: grid; grid-template-columns: 2ch minmax(0,1fr) auto;
+    gap: 14px; width: 100%; padding: 10px 12px; min-height: 44px;
+    line-height: 1.5; border-radius: 8px; overflow-wrap: anywhere;
+  }
+  .project-index a span { font: 12px "Geist Mono", monospace; color: var(--blue); }
+  .project-index a :global(svg) { color: var(--muted); width: 15px; }
+  .project-index a:is(:hover,:focus-visible) {
+    color: var(--blue); background: color-mix(in srgb,var(--blue) 7%,var(--surface));
+  }
+  .project-index a:is(:hover,:focus-visible) :global(svg) { color: currentColor; transform: translate(2px,2px); }
+  @media (max-width: 480px) {
+    .project-index summary { padding-inline: 14px; }
+    .project-index a { padding-inline: 7px; gap: 11px; }
+  }
   .banner[data-fit="contain"] { aspect-ratio: auto; height: auto; max-height: 680px; object-fit: contain; background: var(--surface); }
   .project-actions :global(.project-contributors) { margin-inline-start: auto; justify-content: flex-end; }
   .repo-action { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
