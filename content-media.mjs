@@ -26,12 +26,18 @@ const types = {
 };
 const encodePage = file => JSON.stringify(readFileSync(file, "utf8"));
 
+export const downloadFile = /^downloads\/(?:[\w-][\w .-]*\/)*[\w-][\w .-]*\.(zip|7z|pdf|csv|json|txt|xlsx|stl|step|stp|obj|glb|dxf|dwg|kicad_pcb|kicad_sch|png|jpe?g|webp|ino|py|cpp|h)$/i;
+
 function collectMedia() {
   const assets = new Map();
   for (const file of globSync("content/{projects,articles}/*/**/*")) {
     const [, section, slug, ...tail] = file.split(sep);
     const path = tail.join("/");
     const prefix = (section === "articles" ? "blog" : "projects") + "/" + slug;
+    if (downloadFile.test(path)) {
+      if (lstatSync(file).isFile()) assets.set(prefix + "/" + path, file);
+      continue;
+    }
     if (/^simulations\/[a-z0-9_-]+\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/.test(path)) {
       if (!lstatSync(file).isFile()) continue;
       const page = /^simulations\/[^/]+\/index\.html$/.test(path);

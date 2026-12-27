@@ -1,4 +1,5 @@
-import { existsSync, globSync } from "node:fs";
+import { downloadFile } from "../../content-media.mjs";
+import { existsSync, globSync, lstatSync } from "node:fs";
 import { sep } from "node:path";
 import type { Entry } from "./index";
 
@@ -73,6 +74,22 @@ export function withMedia<T extends Entry>(entry: T): T {
     if (model.poster) model.poster = resolve(model.poster);
   }
   if ("cover" in result) {
+    if (result.downloads) {
+      const downloads = result.downloads;
+      downloads.items ??= files.filter(f => downloadFile.test(f)).map(file => ({
+        file, title: file.split("/").pop()!.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "),
+      }));
+      for (const item of downloads.items) {
+        if (item.file.startsWith("https://") && new URL(item.file).protocol === "https:") continue;
+        const local = item.file.replace(/^\.\//, "");
+        if (!files.includes(local) || !lstatSync(folder + "/" + local).isFile())
+          throw new Error(folder + ": missing download " + item.file);
+        item.file = downloadFile.test(local) ? prefix + local : resolve(item.file);
+        const bytes = lstatSync(folder + "/" + local).size;
+        item.size = bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB"
+          : bytes >= 1024 ? Math.round(bytes / 1024) + " KB" : bytes + " B";
+      }
+    }
     const images = files.filter(
       (f) => f.startsWith("images/") && image.test(f),
     );

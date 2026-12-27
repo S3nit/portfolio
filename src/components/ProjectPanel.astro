@@ -1,0 +1,95 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { ArrowUpRight, Download, FileText, Image, Box, FileArchive, FileSpreadsheet, File } from "@lucide/astro";
+import { link } from "../utils";
+
+type Project = CollectionEntry<"projects">["data"];
+interface Props { id: string; data: NonNullable<Project["downloads"] | Project["timeline"]> }
+const { id, data } = Astro.props;
+const files = "items" in data ? data.items ?? [] : [];
+const groups = [...new Set(files.map(item => item.group))];
+function fileInfo(path:string) {
+  const ext = new URL(link(path), Astro.url).pathname.match(/\.([a-z0-9_]{1,12})$/i)?.[1].toUpperCase() ?? "";
+  const Icon = /^(PNG|JPE?G|WEBP|SVG|GIF|AVIF)$/.test(ext) ? Image :
+    /^(PDF|TXT)$/.test(ext) ? FileText : /^(ZIP|7Z)$/.test(ext) ? FileArchive :
+    /^(CSV|XLSX|JSON)$/.test(ext) ? FileSpreadsheet :
+    /^(GLB|STL|STEP|STP|OBJ|DXF|DWG)$/.test(ext) ? Box : File;
+  return { ext, Icon, external:path.startsWith("https://") };
+}
+---
+<div class="panel" id={id} role="region" aria-labelledby={id+"-heading"}>
+  <h2 id={id+"-heading"}>{data.title}</h2>
+  {data.description && <p class="intro-text">{data.description}</p>}
+  {"steps" in data ? (
+    <ol>
+      {data.steps.map((step,i) => (
+        <li>
+          <span class="mark" aria-hidden="true">{String(i+1).padStart(2,"0")}</span>
+          {(step.date || step.status) && <div class="meta">
+            {step.date}
+            {step.status && <span class={"tag "+step.status}>{step.status==="active"?"In progress":step.status}</span>}
+          </div>}
+          <h3>{step.link ? <a href={step.link}>{step.title} <ArrowUpRight size={15}/></a> : step.title}</h3>
+          {step.description && <p>{step.description}</p>}
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <div class="files">
+      {groups.map(group => (
+        <div class="group">
+          {group && <h3>{group}</h3>}
+          {files.filter(item => item.group===group).map(item => {
+            const {ext,Icon,external} = fileInfo(item.file);
+            return <a class="file" href={link(item.file)} download={external ? undefined : true}
+              target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+              <span class="symbol"><Icon size={19} aria-hidden="true"/></span>
+              <span class="details">
+                <b>{item.title}</b>
+                {item.description && <span>{item.description}</span>}
+                <span class="meta">{[ext,item.size,item.version,external?"External link":null].filter(Boolean).join(" · ")}</span>
+              </span>
+              {external ? <ArrowUpRight size={18} aria-label="Open external link"/> : <Download size={18} aria-label="Download"/>}
+            </a>
+          })}
+        </div>
+      ))}
+    </div>
+  )}
+</div>
+<style>
+  .panel {margin:46px 0;scroll-margin-top:100px;overflow-wrap:anywhere}
+  h2 {font-size:clamp(24px,4vw,29px);margin:0 0 20px}
+  h3,b {font-size:16px;line-height:1.45;font-weight:560;letter-spacing:-.025em;color:var(--ink);margin:0}
+  .intro-text {margin:-11px 0 24px}
+  p {font-size:15px;line-height:1.65;margin:5px 0 0}
+  a {color:inherit;text-decoration:none}
+  ol {list-style:none;margin:0;padding:0}
+  li {position:relative;padding:3px 0 25px 50px}
+  li:last-child {padding-bottom:0}
+  li:not(:last-child)::before {content:"";position:absolute;left:15px;top:36px;bottom:4px;width:1px;background:var(--line)}
+  .mark,.symbol {display:grid;place-items:center;border-radius:50%;color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--surface))}
+  .mark {position:absolute;top:0;left:0;width:32px;height:32px;font:12px ui-monospace,monospace}
+  h3 a :global(svg) {display:inline;vertical-align:middle;color:var(--blue)}
+  h3 a:hover {color:var(--blue)}
+  .meta,.group h3 {font:12px/1.6 ui-monospace,monospace;color:var(--muted);letter-spacing:0}
+  li .meta {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+  .tag {border-radius:14px;background:var(--bg);border:1px solid var(--line);padding:0 8px;text-transform:capitalize}
+  .active {color:var(--blue)}
+  .files {border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+  .group h3 {padding:9px 18px;background:var(--bg)}
+  .file {display:flex;align-items:center;gap:14px;padding:15px 18px;color:var(--muted);transition:background .18s}
+  .file+.file,.group+.group,.group h3+.file {border-top:1px solid var(--line)}
+  .file:hover,.file:focus-visible {background:color-mix(in srgb,var(--blue) 5%,var(--surface));outline-offset:-3px}
+  .file:hover b,.file:hover :global(svg) {color:var(--blue)}
+  .file> :global(svg) {flex:none}
+  .details {display:grid;min-width:0;gap:3px;flex:1;font-size:14px;line-height:1.5}
+  .symbol {width:38px;height:38px;flex:none;border-radius:11px}
+  @media(max-width:520px){
+    .file {gap:10px;padding:13px 12px}
+    .symbol {width:32px;height:32px}
+    .group h3 {padding-inline:12px}
+    li {padding-left:43px}
+    b,p {font-size:14px}
+  }
+</style>

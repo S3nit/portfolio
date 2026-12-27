@@ -70,6 +70,44 @@ workflow:
 - Add at least two steps. The build rejects duplicate IDs, duplicate connections and unknown endpoints. Omit the workflow to hide it.
 - The graph adjusts to screen size. Zoom, drag, swipe, use arrow keys or select Fit diagram to see the whole graph.
 
+## Project timeline and downloads
+
+Add either block to the YAML at the top of a project's `index.md`. Both are optional. See [PLANTY](content/projects/planty/index.md) for an example using existing files and section links.
+
+```yaml
+timeline:
+  title: Development timeline
+  position: after
+  description: From concept to field testing
+  steps:
+    - title: Assemble prototype
+      date: "March 2026"
+      status: completed
+      description: Connected the sensors and verified their readings.
+      link: "#hardware"
+    - title: Field tests
+      status: active
+downloads:
+  title: Project files
+  position: after
+  items:
+    - title: Assembly drawing
+      file: ./downloads/frame.step
+      group: CAD
+      version: v1.2
+      description: Frame and mounting points
+    - title: Test measurements
+      file: ./downloads/results.csv
+      group: Data
+```
+
+- Set either position to `before` for placement above the project text, below the workflow. The default `after` puts it below the text, before the PDF viewer. If both share a position, the timeline comes first. Both appear in the project index when it has at least three sections.
+- Timeline steps follow the order you write. Only the step title is required. Quote dates and anchor links. Use `completed`, `active` or `planned` for status. Links can point to a heading on the page or an HTTPS URL.
+- Each download needs a title and file. Optional group names create headings in first-seen order. Add a description, version or panel description as needed. Local sizes and file icons are automatic. HTTPS links open externally and can include a manual `size` such as `12 MB`.
+- To list files automatically, use `downloads: {}` and place files under `downloads/` beside `index.md`. An explicit `items` list overrides discovery. You can reuse files in `documents/`, `images/`, `models/` and `videos/` without copying them.
+- The downloads folder supports ZIP, 7Z, PDF, CSV, JSON, TXT, XLSX, STL, STEP, STP, OBJ, GLB, DXF, DWG, KiCad PCB and schematic files, PNG, JPEG, WebP, INO, PY, CPP and H. Use simple filenames with letters, digits, underscores, hyphens, spaces and dots. ZIP multi-file projects. Restart the dev server after adding assets.
+- All supported files in that folder are published even if omitted from the list. Keep private files outside the content tree.
+
 ## PDF documents
 
 Add files under `documents/` beside the entry or `public/documents/` for shared PDFs. In any project or article Markdown front matter, add one list item per PDF.

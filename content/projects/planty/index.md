@@ -23,6 +23,32 @@ contributors:
     linkedin: https://lk.linkedin.com/in/ravindhu-wijethunge
   - name: Eshana Samarawickrama
     linkedin: https://lk.linkedin.com/in/eshana-samarawickrama-092ab6306
+timeline:
+  description: February–March 2026 · Team A17
+  steps:
+    - title: Build the sensor prototype
+      description: Connected six environmental measurements to an Arduino Mega and displayed the readings on a touchscreen.
+      link: "#hardware-and-sensing"
+    - title: Record and visualize readings
+      description: Logged timestamped samples in CSV and built a Streamlit dashboard to compare conditions over time.
+      link: "#software-and-monitoring"
+    - title: Estimate when the soil will dry
+      description: Used the moisture trend to estimate when the reading would reach the watering threshold.
+      link: "#results-and-prediction"
+downloads:
+  items:
+    - title: PLANTY project report
+      group: Documentation
+      file: ./documents/planty-report.pdf
+    - title: Soil moisture forecast
+      group: Results
+      file: ./images/planty-forecast.png
+    - title: Hydration and evaporation
+      group: Results
+      file: ./images/planty-moisture.png
+    - title: Temperature and relative humidity
+      group: Results
+      file: ./images/planty-temperature-humidity.png
 workflow:
   title: Sensor data to plant care insights
   steps:

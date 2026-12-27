@@ -8,6 +8,31 @@ status: In progress
 featured: false
 draft: true
 # Optional blocks and placement syntax are documented in README.md.
+# For automatic listing, use downloads: {} with a downloads/ folder.
+# timeline:
+#   title: Development timeline
+#   position: after
+#   description: From concept to field testing
+#   steps:
+#     - title: Assemble prototype
+#       date: "March 2026"
+#       status: completed
+#       description: Connected the sensors and verified their readings.
+#       link: "#hardware"
+#     - title: Field tests
+#       status: active
+# downloads:
+#   title: Project files
+#   position: after
+#   items:
+#     - title: Assembly drawing
+#       file: ./downloads/frame.step
+#       group: CAD
+#       version: v1.2
+#       description: Frame and mounting points
+#     - title: Test measurements
+#       file: ./downloads/results.csv
+#       group: Data
 # models:
 #   - { id: assembly, title: Assembly, file: ./models/assembly.glb }
 # simulations:

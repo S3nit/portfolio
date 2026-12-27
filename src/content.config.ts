@@ -71,6 +71,17 @@ const folders = (base: string) => glob({
   generateId: ({ entry }) => entry.split("/")[0],
 });
 
+const label = z.string().trim().min(1);
+const panel = z.object({
+  title: label,
+  description: label.optional(),
+  position: z.enum(["before", "after"]).default("after"),
+});
+const destination = z.union([
+  z.url({protocol: /^https$/}),
+  z.string().regex(/^#[a-zA-Z0-9_-]+$/),
+]);
+
 export const collections = {
   projects: defineCollection({
     loader: folders("./content/projects"),
@@ -98,6 +109,27 @@ export const collections = {
         .array(z.object({ image: z.string(), caption: z.string() }))
         .optional(),
       video: z.string().optional(),
+      timeline: panel.extend({
+        title: label.default("Development timeline"),
+        steps: z.array(z.object({
+          title: label,
+          date: label.optional(),
+          description: label.optional(),
+          status: z.enum(["completed", "active", "planned"]).optional(),
+          link: destination.optional(),
+        })).min(1),
+      }).optional(),
+      downloads: panel.extend({
+        title: label.default("Downloads"),
+        items: z.array(z.object({
+          title: label,
+          file: label,
+          group: label.optional(),
+          description: label.optional(),
+          version: label.optional(),
+          size: label.optional(),
+        })).optional(),
+      }).optional(),
       workflow: z.object({
         title: z.string().trim().min(1).optional(),
         connections: z.string().trim().min(1).optional(),

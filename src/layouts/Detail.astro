@@ -8,6 +8,7 @@ import Model from "../components/Model.astro";
 import Documents from "../components/Documents.astro";
 import ProjectCarousel from "../components/ProjectCarousel.astro";
 import Contributors from "../components/Contributors.astro";
+import ProjectPanel from "../components/ProjectPanel.astro";
 import Workflow from "../components/Workflow.astro";
 import Discussion from "../components/Discussion.astro";
 import { link, date, path, minutes, type Entry } from "../utils";
@@ -21,7 +22,17 @@ const { entry: e, items } = Astro.props;
 const d = e.data,
   project = e.collection === "projects" ? e.data : null;
 const { Content, headings } = await render(e);
-const toc = headings.filter((h) => h.depth === 2);
+const panels = [
+  ...(project?.timeline ? [{id:"timeline" as const, data:project.timeline}] : []),
+  ...(project?.downloads?.items?.length ? [{id:"downloads" as const, data:project.downloads}] : []),
+].map(panel => {
+  let slug = panel.id as string;
+  while (headings.some(h => h.slug === slug)) slug = "project-" + slug;
+  return {...panel, slug, text:panel.data.title};
+});
+const before = panels.filter(p => p.data.position === "before");
+const after = panels.filter(p => p.data.position === "after");
+const toc = [...before, ...headings.filter(h => h.depth === 2), ...after];
 const i = items.findIndex((x) => x.id === e.id);
 const related = items
   .filter((x) => x.id !== e.id)
@@ -91,6 +102,7 @@ const related = items
       </aside>
     )}
     {project?.workflow && <Workflow flow={project.workflow} />}
+    {before.map(panel => <ProjectPanel id={panel.slug} data={panel.data} />)}
     <div class="prose">
       <Content />
     </div>
@@ -99,6 +111,7 @@ const related = items
     </script>
     {d.models?.map(model => <Model model={model} />)}
     {d.simulations?.map(sim => <CustomSimulation sim={sim} />)}
+    {after.map(panel => <ProjectPanel id={panel.slug} data={panel.data} />)}
     <span data-miu-end hidden></span>
     {d.pdfs?.length ? <Documents files={d.pdfs} /> : null}
     {project?.video && (
