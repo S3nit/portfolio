@@ -83,10 +83,6 @@ const title = blog ? "Blogs and Articles" : "Projects";
     border-top: 1px solid var(--line);
     margin: 0 0 clamp(24px, 3vw, 40px);
   }
-  /* Leave a landing area below wrapped titles on narrow screens. */
-  @media (max-width: 760px) {
-    h1:has(+ .archive-divider) { margin-bottom: 60px; }
-  }
   .filters .filter-picker {position:relative;padding:0;min-width:0;flex:0 1 auto;border-radius:9px;transition:border-color .16s}
   .filter-picker:focus-within,.filter-picker:hover {border-color:var(--muted)}
   .filter-picker .filter-trigger {display:flex;width:100%;height:100%;min-height:42px;justify-content:space-between;gap:18px;padding:9px 13px;font-size:14px;font-weight:450;border-radius:9px;text-align:left}

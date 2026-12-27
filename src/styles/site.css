@@ -792,3 +792,7 @@ main:has(.hero) { animation: none; }
 }
 #cmd-open + #theme { margin-left: 8px; }
 @media (max-width:760px) { #cmd-open { margin-left:auto; } }
+
+@media (max-width: 760px) {
+  main h1:has(+ hr) { margin-bottom: 24px; }
+}

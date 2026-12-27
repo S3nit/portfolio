@@ -971,7 +971,9 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
   function layout() {
     layoutFrame = 0;
     if (initial) {
-      support = document.querySelector("main .hero ~ section") ||
+      support = key === "blog" && !desktop.matches
+        ? document.querySelector("footer.wrap")
+        : document.querySelector("main .hero ~ section") ||
         document.querySelector("main section,main hr,main .feature,main .cards .entry");
     }
     if (support && !drag?.moved && !held && support.isConnected) {
