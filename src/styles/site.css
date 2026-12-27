@@ -382,10 +382,33 @@ details[open] svg {
   margin-bottom: 0;
   font-size: 13px;
 }
-footer.wrap {
+footer.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
   color: var(--muted);
   font-size: 14px;
-  padding: 32px 0;
+  padding: 22px 0 calc(22px + env(safe-area-inset-bottom, 0px));
+}
+.site-footer .back-top {
+  min-height: 44px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.site-footer .back-top:is(:hover, :focus-visible) { color: var(--blue); }
+@media (max-width: 760px) {
+  footer.site-footer {
+    flex-direction: column;
+    text-align: center;
+    text-wrap: balance;
+    gap: 4px;
+    font-size: 13px;
+    padding: 24px 0 calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .site-footer .social { justify-content: center; }
+  .site-footer .back-top { padding-inline: 12px; font-size: 13px; }
 }
 footer .social {
   margin: 0;
