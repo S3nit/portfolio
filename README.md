@@ -108,7 +108,7 @@ downloads:
       group: Data
 ```
 
-- At 1100 px and wider, panels share a sticky right sidebar. Set `sidebar.position` to `left` or `right` and `sidebar.sticky` to `false` to scroll with the page. Narrower layouts use buttons under the repository row that open full lists in bottom sheets.
+- At 1100 px and wider, panels share a sticky right sidebar. Set `sidebar.position` to `left` or `right` and `sidebar.sticky` to `false` to scroll with the page. Narrower layouts use buttons alongside Share and Copy link at the end of the project that open full lists in bottom sheets.
 - Each panel defaults to `placement: sidebar`, `collapsed: false` and `limit: 3`. Change the limit to any positive integer. View all reveals the remaining items on desktop. Link a milestone to a section heading, such as `"#hardware"`, to highlight the step while reading.
 - To keep a panel in the main column, use `placement: inline` with `position: before` or `position: after` (default). Older blocks with an explicit position and no placement stay inline. Only inline panels appear in the project index.
 - Timeline steps follow the order you write. Only the step title is required. Quote dates and anchor links. Use `completed`, `active` or `planned` for status. Links can point to a heading on the page or an HTTPS URL.

@@ -79,12 +79,6 @@ const related = items
         </div>
       </>
     )}
-    {side.length > 0 && <div class="panel-triggers">
-      {side.map(panel => <button type="button" data-sheet={panel.slug} aria-haspopup="dialog" aria-controls={panel.slug}>
-        {panel.id === "timeline" ? <Milestone size={16}/> : <Download size={16}/>}
-        {panel.text === "Development timeline" ? "Timeline" : panel.text}
-      </button>)}
-    </div>}
     {project && toc.length >= 3 && (
       <details class="project-index" open>
         <summary>
@@ -134,7 +128,11 @@ const related = items
         <figcaption>{g.caption}</figcaption>
       </figure>
     ))}
-    <div class="actions">
+    <div class:list={["actions","end-actions",{"one-panel":side.length === 1}]}>
+      {side.map(panel => <button type="button" data-sheet={panel.slug} aria-haspopup="dialog" aria-controls={panel.slug}>
+        {panel.id === "timeline" ? <Milestone size={16}/> : <Download size={16}/>}
+        {panel.text === "Development timeline" ? "Timeline" : panel.text}
+      </button>)}
       <button id="share">
         <Share2 />
         Share
@@ -176,7 +174,7 @@ const related = items
 </Base>
 
 <style>
-  .panel-triggers {display:none}
+  .end-actions [data-sheet] {display:none}
   .project-rail {max-width:700px;margin:auto}
   @media(min-width:1100px) {
     .with-side {display:grid;grid-template-columns:minmax(0,700px) 276px;gap:clamp(36px,5vw,76px);justify-content:center;align-items:start}
@@ -193,10 +191,25 @@ const related = items
     .project-rail.pinned:focus-visible {outline:2px solid var(--blue);outline-offset:4px;border-radius:8px}
   }
   @media(max-width:1099.98px) {
-    .with-side[data-ready] .panel-triggers {display:flex;gap:10px;margin:-10px 0 28px;flex-wrap:wrap}
-    .panel-triggers button {flex:1 1 112px;justify-content:center;display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:11px;padding:10px 8px;background:var(--surface);font-size:14px;color:var(--ink);cursor:pointer}
-    .panel-triggers button :global(svg) {color:var(--blue);flex:none}
-    .panel-triggers button:hover {border-color:var(--blue)}
+    .with-side[data-ready] .end-actions {
+      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+    }
+    .with-side[data-ready] .end-actions.one-panel {
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+    .with-side[data-ready] .end-actions button {
+      display:flex;justify-content:center;align-self:stretch;gap:7px;min-height:44px;
+      border:1px solid var(--line);border-radius:11px;padding:9px 6px;
+      background:var(--surface);color:var(--ink);font-size:14px;
+    }
+    .end-actions button :global(svg) {width:16px;height:16px;flex:none}
+    .end-actions [data-sheet] :global(svg) {color:var(--blue)}
+    .with-side[data-ready] .end-actions button:hover {border-color:var(--blue)}
+    @media(max-width:640px) {
+      .with-side[data-ready] .end-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+      .with-side[data-ready] .end-actions.one-panel {grid-template-columns:repeat(2,minmax(0,1fr))}
+      .with-side[data-ready] .end-actions.one-panel [data-sheet] {grid-column:1/-1}
+    }
     .with-side[data-ready] .project-rail {height:0}
   }
   .project-index {
