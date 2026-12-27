@@ -10,7 +10,14 @@ const common = z.object({
   featured: z.boolean().default(false),
   draft: z.boolean().default(false),
   sample: z.boolean().default(false),
-  simulations: z.array(z.object({
+  simulations: z.array(z.discriminatedUnion("type", [z.object({
+    id: z.string().regex(/^[a-z0-9_-]+$/),
+    type: z.literal("custom"),
+    title: z.string().min(1),
+    source: z.string().regex(/^(?:\.\/)?simulations\/[a-z0-9_-]+\/index\.html$/),
+    height: z.number().int().min(180).max(1400).default(450),
+    description: z.string().optional(),
+  }), z.object({
     id: z.string().regex(/^[a-z0-9_-]+$/),
     type: z.enum(["line-follower","sensor-array"]),
     title: z.string().min(1),
@@ -23,7 +30,7 @@ const common = z.object({
       centre: z.number().min(0).max(100).optional(),
       right: z.number().min(0).max(100).optional(),
     }).optional(),
-  })).refine(items => new Set(items.map(item => item.id)).size === items.length, "Use unique simulation IDs").optional(),
+  })])).refine(items => new Set(items.map(item => item.id)).size === items.length, "Use unique simulation IDs").optional(),
   models: z.array(z.object({
     id: z.string().regex(/^[a-z0-9_-]+$/),
     title: z.string().min(1),

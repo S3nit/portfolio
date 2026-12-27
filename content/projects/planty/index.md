@@ -71,6 +71,13 @@ projectCarousel:
       caption: Soil hydration and evaporation patterns — original report figure
     - image: ./images/planty-forecast.png
       caption: Soil moisture depletion and linear-regression forecast — original report figure
+simulations:
+  - id: moisture
+    type: custom
+    title: Soil moisture prediction
+    source: ./simulations/moisture/index.html
+    height: 420
+    description: Change the starting reading and drying rate to see when the soil reaches the threshold.
 ---
 ## Project overview
 
@@ -93,6 +100,8 @@ A linear-regression model uses the recent drying rate to estimate when soil mois
 ![Soil moisture rises after watering, then declines. The projection reaches a sensor reading of 300 around March 19.](./images/planty-forecast.png "The purple line shows measured soil moisture. The dashed orange line projects when it will reach the dotted threshold.")
 
 In this example, the model predicted that soil moisture would reach the threshold in about 185 hours. The estimate depends on sensor calibration, plant species and environmental conditions.
+
+::simulation[moisture]
 
 ## Lessons learned
 

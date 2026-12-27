@@ -3,6 +3,7 @@ import "katex/dist/katex.min.css";
 import { render } from "astro:content";
 import Base from "./Base.astro";
 import Entries from "../components/Entries.astro";
+import CustomSimulation from "../components/CustomSimulation.astro";
 import Simulation from "../components/Simulation.astro";
 import Model from "../components/Model.astro";
 import Documents from "../components/Documents.astro";
@@ -98,7 +99,7 @@ const related = items
       import "../scripts/inline-figures";
     </script>
     {d.models?.map(model => <Model model={model} />)}
-    {d.simulations?.map(sim => <Simulation sim={sim} />)}
+    {d.simulations?.map(sim => sim.type === "custom" ? <CustomSimulation sim={sim} /> : <Simulation sim={sim} />)}
     <span data-miu-end hidden></span>
     {d.pdfs?.length ? <Documents files={d.pdfs} /> : null}
     {project?.video && (

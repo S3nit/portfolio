@@ -165,7 +165,7 @@ Put `::model[robot]` on a line by itself between blank lines, outside code block
 
 ## Simulations
 
-Use the same syntax in articles and projects. Place each marker in a paragraph of its own, outside code blocks. The simulation code lives in the site, so Markdown only supplies settings. No executable code is read from content files.
+Use the same syntax in articles and projects. Place each marker in a paragraph of its own, outside code blocks. Choose a built-in simulation below or add your own browser demo.
 
 ```yaml
 simulations:
@@ -183,3 +183,24 @@ Write `::simulation[steering]` or `::simulation[offset]` at the desired location
 
 - **Line follower** uses a simplified planar model with a 6 cm lookahead. Set proportional gain (0–12), integral gain (0–4), derivative gain (0–3) and forward speed (5–50 cm/s). The simulation runs at fixed 1/60 s steps and pauses out of view. Retry preserves the settings after line loss. Reset restores the initial values. The gains are for exploration, not calibrated hardware settings.
 - **Sensor array** uses normalized left, centre and right strengths (0–100). It estimates (right − left) / total and reports a lost line at a total of 5 or below.
+
+### Custom HTML simulations
+
+Copy the [PLANTY demo](content/projects/planty/simulations/moisture) into the entry folder under `simulations/moisture/`. Keep its `index.html`, scripts, styles and data together. Add this to the frontmatter of the project or article. If you already have a `simulations` list, append the item.
+
+```yaml
+simulations:
+  - id: moisture
+    type: custom
+    title: Soil moisture prediction
+    source: ./simulations/moisture/index.html
+    height: 420
+    description: Adjust the drying rate to try a different forecast.
+```
+
+Place `::simulation[moisture]` on its own between blank lines. Unplaced demos follow the text. Each folder name and ID can use lowercase letters, digits, hyphens and underscores. Height is optional (180–1400 pixels, default 450). Miu can use the optional description. See [PLANTY](content/projects/planty/index.md).
+
+- Use a standard HTML document with a head and relative URLs like `./script.js`. Make the layout responsive. Reset reloads the demo. Expand keeps its state.
+- Bundle browser-ready scripts locally. The publisher includes JS, MJS, CSS, JSON, CSV, WASM, BIN, GLB, GLTF, PNG, JPEG, WebP, GIF, AVIF and WOFF2 assets. Use simple filenames without spaces. Restart the dev server after adding files.
+- The iframe loads on first view. Use CSS `:root[data-theme="dark"]` and listen for `window.addEventListener("portfolio:simulation", ({ detail }) => { /* theme, visible, reducedMotion */ })` to adapt animations. Pause expensive rendering when `detail.visible` is false.
+- Publish only reviewed code and public assets. The build serves HTML as JSON for an isolated scripts-only iframe. It has no direct access to the parent DOM or its storage. Network requests are still possible. Modules, fetch and WebGL textures need CORS for the sandbox's opaque origin. Test asset loading on the deployed host. No server-side runtime is provided.

@@ -39,6 +39,12 @@ export function withMedia<T extends Entry>(entry: T): T {
     throw new Error(folder + ": missing asset " + path);
   }
   const result = structuredClone(entry.data);
+  for (const sim of result.simulations ?? []) {
+    if (sim.type !== "custom") continue;
+    const local = sim.source.replace(/^\.\//, "");
+    if (!files.includes(local)) throw new Error("Missing simulation: " + folder + "/" + local);
+    sim.source = prefix + local + ".json";
+  }
   result.pdfs =
     result.pdfs?.map((doc) => ({ ...doc, file: resolve(doc.file) })) ??
     files

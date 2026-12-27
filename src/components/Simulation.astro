@@ -1,7 +1,7 @@
 ---
 import { Activity, RotateCcw } from "@lucide/astro";
 import type { Entry } from "../utils";
-interface Props { sim: NonNullable<Entry["data"]["simulations"]>[number] }
+interface Props { sim: Exclude<NonNullable<Entry["data"]["simulations"]>[number], {type:"custom"}> }
 const {sim}=Astro.props;
 const drive=sim.type==="line-follower";
 const params=sim.parameters ?? {};

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PLANTY moisture forecast</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./script.js"></script>
+  </head>
+  <body>
+    <main>
+      <div class="summary">
+        <div>
+          Time to threshold<output id="time" aria-live="polite"></output>
+        </div>
+        <span>Linear estimate</span>
+      </div>
+      <svg
+        viewBox="0 0 340 124"
+        role="img"
+        aria-label="Projected sensor reading over time"
+      >
+        <defs>
+          <linearGradient id="wash" x2="0" y2="1">
+            <stop stop-color="currentColor" stop-opacity=".22" />
+            <stop offset="1" stop-color="currentColor" stop-opacity=".02" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M32 14H330 M32 53H330 M32 92H330"
+          stroke="currentColor"
+          opacity=".16"
+        />
+        <path id="area" fill="url(#wash)" />
+        <path id="line" stroke="currentColor" stroke-width="2" fill="none" />
+        <path id="limit" stroke="var(--amber)" stroke-dasharray="4 3" />
+        <circle id="dot" r="4" fill="var(--amber)" />
+        <text x="0" y="18">1000</text>
+        <text x="0" y="96">0</text>
+        <text x="32" y="114">Now</text>
+        <text x="330" y="114" text-anchor="end" id="end"></text>
+      </svg>
+      <label
+        >Starting reading <output for="start"></output>
+        <input
+          id="start"
+          type="range"
+          min="200"
+          max="1000"
+          step="10"
+          value="700"
+      /></label>
+      <label
+        >Drying rate <output for="rate"></output>
+        <input
+          id="rate"
+          type="range"
+          min="0.5"
+          max="8"
+          step="0.01"
+          value="2.16"
+      /></label>
+      <label
+        >Threshold <output for="threshold"></output>
+        <input
+          id="threshold"
+          type="range"
+          min="100"
+          max="600"
+          step="10"
+          value="300"
+      /></label>
+      <small>Illustrative sensor units · No live readings</small>
+    </main>
+  </body>
+</html>

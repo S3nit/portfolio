@@ -1240,7 +1240,7 @@ body:has(#navigation.open) #miu { z-index: 9 !important; }
           if (/\b(ki|integral)\b/.test(text)) return respond(entry,"Ki corrects error that builds up over time.",target);
           if (/\b(kd|derivative)\b/.test(text)) return respond(entry,"Kd responds to how quickly the error changes.",target);
         }
-        if (/\b(sim|simulation|simulator|demo)\b/.test(text)) return respond(entry,sim.type==="line-follower"?"Press Start, then tune the gains and watch the error graph.":"Adjust the sensor strengths to see the estimated line position.",target);
+        if (/\b(sim|simulation|simulator|demo)\b/.test(text)) return respond(entry,sim.type==="custom" ? (sim.description || "Try "+sim.title+".") : sim.type==="line-follower"?"Press Start, then tune the gains and watch the error graph.":"Adjust the sensor strengths to see the estimated line position.",target);
       }
       if (/\b(repo|repository|github|gh|source code)\b/.test(text)) return respond(entry,entry.repo?"Open the repository.":"No repository is listed.",entry.repo||entry.url);
       if (/\b(pdf|report|document)\b/.test(text)) return respond(entry,entry.pdf?"Open the PDF.":"No PDF is listed.",entry.pdf||entry.url);
