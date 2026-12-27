@@ -160,13 +160,13 @@ const structuredData = { "@context": "https://schema.org", "@graph": [person, we
       <slot />
     </main>
     <footer class="wrap site-footer">
-      <span>
-        © {new Date().getFullYear()} {p.name}
-      </span>
+      <div class="copyright">
+        <span>© {new Date().getFullYear()} {p.name}</span>
+        <a class="back-top" href="#top" aria-label="Back to top" title="Back to top">
+          <ArrowUp aria-hidden="true" />
+        </a>
+      </div>
       <Social contact />
-      <a class="back-top" href="#top">
-        Back to top <ArrowUp aria-hidden="true" />
-      </a>
     </footer>
     <Miu />
     <CommandPalette />
