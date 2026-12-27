@@ -7,7 +7,9 @@ document.querySelectorAll("pre").forEach((pre) => {
 document
   .querySelectorAll<HTMLButtonElement>("[data-copy],#share")
   .forEach((b) => {
-    const original = b.innerHTML;
+    const label = b.querySelector<HTMLElement>("[data-action-label]") ?? b;
+    const original = label.innerHTML;
+    let restore: number;
     b.onclick = async () => {
       if (b.id && navigator.share) {
         try {
@@ -20,8 +22,9 @@ document
       const value = b.dataset.copy || location.href;
       try {
         await navigator.clipboard.writeText(value);
-        b.textContent = "Copied!";
-        setTimeout(() => (b.innerHTML = original), 1600);
+        label.textContent = "Copied!";
+        clearTimeout(restore);
+        restore = window.setTimeout(() => (label.innerHTML = original), 1600);
       } catch {
         prompt("Copy this text", value);
       }
