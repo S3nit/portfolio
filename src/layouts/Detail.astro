@@ -3,6 +3,7 @@ import "katex/dist/katex.min.css";
 import { render } from "astro:content";
 import Base from "./Base.astro";
 import Entries from "../components/Entries.astro";
+import Model from "../components/Model.astro";
 import Documents from "../components/Documents.astro";
 import ProjectCarousel from "../components/ProjectCarousel.astro";
 import Contributors from "../components/Contributors.astro";
@@ -95,6 +96,7 @@ const related = items
     <script>
       import "../scripts/inline-figures";
     </script>
+    {d.models?.map(model => <Model model={model} />)}
     <span data-miu-end hidden></span>
     {d.pdfs?.length ? <Documents files={d.pdfs} /> : null}
     {project?.video && (

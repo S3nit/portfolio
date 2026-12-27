@@ -9,6 +9,21 @@ sample: true
 featured: true
 discussion: line-robot
 cover: images/robot.svg
+models:
+  - id: robot
+    title: Line follower · Concept model
+    file: ./models/robot.glb
+    poster: ./images/robot.svg
+    annotations:
+      - name: Sensor array
+        position: 0.026m 0.018m 0.083m
+        description: Seven sensors across the front measure where the tape sits under the robot.
+      - name: Controller
+        position: 0m 0.046m 0.013m
+        description: The controller estimates lateral error and sends a speed command to each motor.
+      - name: Drive wheels
+        position: 0.081m 0.029m -0.012m
+        description: Different wheel speeds steer the robot toward the line.
 workflow:
   title: Line follower control loop
   steps:
@@ -41,6 +56,8 @@ pdfs:
 ## Reading the track
 
 A strip of dark tape looks simple until a shadow crosses it. The first design question is how to distinguish a real turn from a change in reflected light.
+
+::model[robot]
 
 ## From sensors to wheels
 

@@ -28,6 +28,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "elkjs": "^0.12.2",
-    "pdfjs-dist": "^6.5.438"
+    "pdfjs-dist": "^6.5.438",
+    "@google/model-viewer": "^4.4.0"
   }
 }

@@ -22,6 +22,17 @@ export function withMedia<T extends Entry>(entry: T): T {
     files.filter(f => /^documents\/.+\.pdf$/i.test(f)).map(f => ({
       file: resolve(f), title: f.split("/").pop()!.slice(0,-4).replace(/[-_]+/g, " ")
     }));
+  result.models ??= files.filter(f => /^models\/[a-z0-9_-]+\.glb$/.test(f)).map(f => {
+    const id = f.slice(7,-4);
+    return { id, title: id.replace(/[-_]/g," "), file: f, autoRotate: false, annotations: [] };
+  });
+  const modelIds = new Set<string>();
+  for (const model of result.models) {
+    if (modelIds.has(model.id)) throw new Error(folder + ": duplicate model " + model.id);
+    modelIds.add(model.id);
+    model.file = resolve(model.file);
+    if (model.poster) model.poster = resolve(model.poster);
+  }
   if ("cover" in result) {
     const images = files.filter(f => f.startsWith("images/") && image.test(f));
     const named = (name:string) => files.find(f => image.test(f) && [name, "images/"+name].includes(f.slice(0, f.lastIndexOf("."))));

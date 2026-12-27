@@ -10,6 +10,18 @@ const common = z.object({
   featured: z.boolean().default(false),
   draft: z.boolean().default(false),
   sample: z.boolean().default(false),
+  models: z.array(z.object({
+    id: z.string().regex(/^[a-z0-9_-]+$/),
+    title: z.string().min(1),
+    file: z.string().regex(/\.glb$/i),
+    poster: z.string().optional(),
+    autoRotate: z.boolean().default(false),
+    annotations: z.array(z.object({
+      name: z.string().min(1),
+      position: z.string().min(1),
+      description: z.string().min(1),
+    })).default([]),
+  })).optional(),
   pdfs: z.array(z.object({
     title: z.string().trim().min(1),
     file: z.string().regex(/^(?:https:\/\/|(?:\.?\/)?[\w-])[^\\]*$/),

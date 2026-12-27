@@ -143,3 +143,22 @@ contributors:
 ```
 
 You can mix both forms. Put local photos under `public/images/contributors/`, or use a direct public HTTPS image URL with permission to display it. LinkedIn's member profile API is restricted; the website does not scrape private profiles or assume a profile URL exposes a name or photo. A link-only entry shows a neutral LinkedIn circle and the profile handle on hover; a named entry without a usable photo uses initials. Entries with a LinkedIn URL are clickable; a name-only entry (for example `- name: Contributor Three`) shows initials and a name tooltip without linking. All circles are accessible by keyboard. Set `contributors: false`, use an empty list, or omit the field to hide the feature.
+
+## Interactive 3D models
+
+Add a self-contained GLB to `models/` in a project or article. Use lowercase names such as `robot.glb`. The filename without the extension becomes its ID. The viewer waits for a click before fetching the renderer or model. Set `models: []` to hide all models, or specify the list for custom titles, images and annotations.
+
+```yaml
+models:
+  - id: robot
+    title: Line follower
+    file: ./models/robot.glb
+    poster: ./images/robot.svg
+    autoRotate: false
+    annotations:
+      - name: Sensor array
+        position: 0.026m 0.018m 0.083m
+        description: These sensors measure the line position.
+```
+
+Put `::model[robot]` on a line by itself between blank lines, outside code blocks. Each ID should appear once. Unplaced models appear after the text. Positions are in the model’s own coordinates. Use uncompressed GLB with embedded textures for a self-contained viewer. The animation button appears when the model has a clip. See [the line follower](content/projects/line-robot/index.md).
