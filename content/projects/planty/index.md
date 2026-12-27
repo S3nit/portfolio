@@ -27,13 +27,13 @@ timeline:
   description: February–March 2026 · Team A17
   steps:
     - title: Build the sensor prototype
-      description: Connected six environmental measurements to an Arduino Mega and displayed the readings on a touchscreen.
+      description: Displayed six Arduino sensor readings on a touchscreen.
       link: "#hardware-and-sensing"
     - title: Record and visualize readings
-      description: Logged timestamped samples in CSV and built a Streamlit dashboard to compare conditions over time.
+      description: Logged samples in CSV and charted them in Streamlit.
       link: "#software-and-monitoring"
     - title: Estimate when the soil will dry
-      description: Used the moisture trend to estimate when the reading would reach the watering threshold.
+      description: Projected when soil moisture would reach the watering threshold.
       link: "#results-and-prediction"
 downloads:
   items:

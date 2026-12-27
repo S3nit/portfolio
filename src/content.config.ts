@@ -75,7 +75,10 @@ const label = z.string().trim().min(1);
 const panel = z.object({
   title: label,
   description: label.optional(),
-  position: z.enum(["before", "after"]).default("after"),
+  position: z.enum(["before", "after"]).optional(),
+  placement: z.enum(["inline", "sidebar"]).optional(),
+  collapsed: z.boolean().default(false),
+  limit: z.number().int().positive().default(3),
 });
 const destination = z.union([
   z.url({protocol: /^https$/}),
@@ -109,6 +112,10 @@ export const collections = {
         .array(z.object({ image: z.string(), caption: z.string() }))
         .optional(),
       video: z.string().optional(),
+      sidebar: z.object({
+        position: z.enum(["left", "right"]).default("right"),
+        sticky: z.boolean().default(true),
+      }).optional(),
       timeline: panel.extend({
         title: label.default("Development timeline"),
         steps: z.array(z.object({

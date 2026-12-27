@@ -76,7 +76,7 @@ const groups = [
     select(visible[0]);
   }
   function openPalette(){
-    if(dialog.open || document.querySelector("dialog[open]")) return;
+    if(dialog.open || document.querySelector("dialog:modal")) return;
     if(document.getElementById("navigation")?.classList.contains("open")) document.getElementById("menu")?.click();
     input.value="";
     filter();

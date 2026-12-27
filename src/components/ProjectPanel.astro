@@ -1,13 +1,17 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { ArrowUpRight, Download, FileText, Image, Box, FileArchive, FileSpreadsheet, File } from "@lucide/astro";
+import { ChevronDown, X, ArrowUpRight, Download, FileText, Image, Box, FileArchive, FileSpreadsheet, File } from "@lucide/astro";
 import { link } from "../utils";
 
 type Project = CollectionEntry<"projects">["data"];
-interface Props { id: string; data: NonNullable<Project["downloads"] | Project["timeline"]> }
-const { id, data } = Astro.props;
+interface Props { sidebar?: boolean; id: string; data: NonNullable<Project["downloads"] | Project["timeline"]> }
+const { id, data, sidebar = false } = Astro.props;
+const Shell = sidebar ? "dialog" : "div";
 const files = "items" in data ? data.items ?? [] : [];
 const groups = [...new Set(files.map(item => item.group))];
+const count = "steps" in data ? data.steps.length : files.length;
+const grouped = groups.map(group => ({group, items:files.filter(item => item.group === group)}));
+const ordered = grouped.flatMap(group => group.items);
 function fileInfo(path:string) {
   const ext = new URL(link(path), Astro.url).pathname.match(/\.([a-z0-9_]{1,12})$/i)?.[1].toUpperCase() ?? "";
   const Icon = /^(PNG|JPE?G|WEBP|SVG|GIF|AVIF)$/.test(ext) ? Image :
@@ -17,14 +21,21 @@ function fileInfo(path:string) {
   return { ext, Icon, external:path.startsWith("https://") };
 }
 ---
-<div class="panel" id={id} role="region" aria-labelledby={id+"-heading"}>
-  <h2 id={id+"-heading"}>{data.title}</h2>
+<Shell class:list={["panel",{rail:sidebar}]} id={id} open={sidebar || undefined} data-collapsed={data.collapsed ? "true":"false"} aria-labelledby={id+"-heading"}>
+  <div class="panel-head">
+    <h2 id={id+"-heading"}>{data.title}</h2>
+    {sidebar && <>
+      <button type="button" class="fold" aria-label={data.title} aria-expanded="true" aria-controls={id+"-body"}><ChevronDown size={17}/></button>
+      <button type="button" class="dismiss" aria-label="Close"><X size={19}/></button>
+    </>}
+  </div>
+  <div class="panel-body" id={id+"-body"}><div class="panel-inner">
   {data.description && <p class="intro-text">{data.description}</p>}
   {"steps" in data ? (
     <ol>
       {data.steps.map((step,i) => (
-        <li>
-          <span class="mark" aria-hidden="true">{String(i+1).padStart(2,"0")}</span>
+        <li data-extra={i >= data.limit || undefined}>
+          <span class="step-number" aria-hidden="true">{String(i+1).padStart(2,"0")}</span>
           {(step.date || step.status) && <div class="meta">
             {step.date}
             {step.status && <span class={"tag "+step.status}>{step.status==="active"?"In progress":step.status}</span>}
@@ -36,12 +47,12 @@ function fileInfo(path:string) {
     </ol>
   ) : (
     <div class="files">
-      {groups.map(group => (
-        <div class="group">
+      {grouped.map(({group,items}) => (
+        <div class="group" data-extra={ordered.indexOf(items[0]) >= data.limit || undefined}>
           {group && <h3>{group}</h3>}
-          {files.filter(item => item.group===group).map(item => {
+          {items.map(item => {
             const {ext,Icon,external} = fileInfo(item.file);
-            return <a class="file" href={link(item.file)} download={external ? undefined : true}
+            return <a class="file" data-extra={ordered.indexOf(item) >= data.limit || undefined} href={link(item.file)} download={external ? undefined : true}
               target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
               <span class="symbol"><Icon size={19} aria-hidden="true"/></span>
               <span class="details">
@@ -56,7 +67,9 @@ function fileInfo(path:string) {
       ))}
     </div>
   )}
-</div>
+  </div></div>
+  {sidebar && count > data.limit && <button class="more" type="button" aria-expanded="false" data-count={count}>View all ({count})</button>}
+</Shell>
 <style>
   .panel {margin:46px 0;scroll-margin-top:100px;overflow-wrap:anywhere}
   h2 {font-size:clamp(24px,4vw,29px);margin:0 0 20px}
@@ -68,8 +81,8 @@ function fileInfo(path:string) {
   li {position:relative;padding:3px 0 25px 50px}
   li:last-child {padding-bottom:0}
   li:not(:last-child)::before {content:"";position:absolute;left:15px;top:36px;bottom:4px;width:1px;background:var(--line)}
-  .mark,.symbol {display:grid;place-items:center;border-radius:50%;color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--surface))}
-  .mark {position:absolute;top:0;left:0;width:32px;height:32px;font:12px ui-monospace,monospace}
+  .step-number,.symbol {display:grid;place-items:center;border-radius:50%;color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--surface))}
+  .step-number {position:absolute;top:0;left:0;width:32px;height:32px;font:12px ui-monospace,monospace}
   h3 a :global(svg) {display:inline;vertical-align:middle;color:var(--blue)}
   h3 a:hover {color:var(--blue)}
   .meta,.group h3 {font:12px/1.6 ui-monospace,monospace;color:var(--muted);letter-spacing:0}
@@ -92,4 +105,58 @@ function fileInfo(path:string) {
     li {padding-left:43px}
     b,p {font-size:14px}
   }
+  .rail {position:static;margin:0;width:100%;max-width:none;max-height:none;padding:0;border:none;background:transparent;color:var(--ink);overflow:visible}
+  .rail button {display:none;cursor:pointer}
+  .rail .panel-head {display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative}
+  .rail h2 {margin:0;font-size:20px;letter-spacing:-.035em}
+  .rail .intro-text {margin:4px 0 0;font-size:13px}
+  .rail .files,.rail ol {margin-top:16px}
+  .rail .dismiss {width:36px;height:36px;flex:none;background:var(--bg);border-radius:50%;place-items:center}
+  .rail:modal {position:fixed;inset:auto 0 0;margin:auto;max-width:700px;max-height:86dvh;overflow:auto;overscroll-behavior:contain;background:var(--surface);border-radius:22px 22px 0 0;padding:0 20px calc(24px + env(safe-area-inset-bottom))}
+  .rail:modal .dismiss {display:grid}
+  .rail:modal .panel-head {position:sticky;top:0;background:var(--surface);z-index:1;padding:18px 0 10px}
+  .rail::backdrop {background:#11141b62;backdrop-filter:blur(3px)}
+  :global(html:has(.rail:modal)){overflow:hidden}
+  .rail li.current .step-number {color:var(--surface);background:var(--blue)}
+  .rail li.current h3 a {color:var(--blue)}
+  @media (prefers-reduced-motion:no-preference) {
+    .rail:modal {animation:sheet-in .26s cubic-bezier(.2,.8,.2,1)}
+    .rail:modal::backdrop {animation:fade-in .22s ease}
+    .rail:modal.leaving {animation:sheet-out .19s ease-in forwards}
+    .rail:modal.leaving::backdrop {animation:fade-in .19s reverse forwards}
+    @keyframes sheet-in {from{transform:translateY(100%)}}
+    @keyframes sheet-out {to{transform:translateY(100%)}}
+    @keyframes fade-in {from{opacity:0}}
+  }
+  @media(min-width:1100px) {
+    .rail+.rail {margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
+    .rail h2 {font-size:17px}
+    .rail .panel-head {min-height:32px}
+    .rail .intro-text {font-size:12px}
+    .rail li {padding:1px 0 17px 36px}
+    .rail li:last-child {padding-bottom:0}
+    .rail li:not(:last-child)::before {left:12px;top:29px}
+    .rail .step-number {width:25px;height:25px;font-size:11px}
+    .rail li p {font-size:13px;line-height:1.5;margin-top:3px}
+    .rail h3,.rail b {font-size:14px}
+    .rail .group h3,.rail .meta {font-size:11px}
+    .rail .group h3 {padding:6px 11px}
+    .rail .files {border-radius:12px}
+    .rail .file {padding:11px;gap:9px}
+    .rail .symbol {width:29px;height:31px;border-radius:8px}
+    .rail .symbol :global(svg),.rail .file> :global(svg) {width:16px}
+    .rail .details {font-size:12px}
+    .rail[data-ready] .fold {display:grid;position:absolute;inset:0;width:100%;align-items:center;justify-content:end;color:var(--muted);border-radius:4px}
+    .rail .panel-head {padding-right:23px}
+    .rail .fold :global(svg) {transition:transform .2s}
+    .rail .fold[aria-expanded=false] :global(svg) {transform:rotate(-90deg)}
+    .rail[data-ready]:not(.all) [data-extra] {display:none}
+    .rail[data-ready]:not(.folded) .more {display:block;margin:10px auto 2px;color:var(--blue);font-size:13px;padding:6px 12px}
+    .rail .panel-body {display:grid;grid-template-rows:1fr;transition:grid-template-rows .24s ease}
+    .rail .panel-inner {min-height:0;overflow:clip}
+    .rail.folded .panel-body {grid-template-rows:0fr}
+    .rail:not(.all) li:has(+li[data-extra])::before {display:none}
+    .rail li a:focus-visible {outline-offset:0}
+  }
+  @media(prefers-reduced-motion:reduce){.rail .panel-body,.rail .fold :global(svg){transition:none}}
 </style>

@@ -9,9 +9,14 @@ featured: false
 draft: true
 # Optional blocks and placement syntax are documented in README.md.
 # For automatic listing, use downloads: {} with a downloads/ folder.
+# sidebar:
+#   position: right
+#   sticky: true
 # timeline:
 #   title: Development timeline
-#   position: after
+#   placement: sidebar
+#   collapsed: false
+#   limit: 3
 #   description: From concept to field testing
 #   steps:
 #     - title: Assemble prototype
@@ -23,7 +28,9 @@ draft: true
 #       status: active
 # downloads:
 #   title: Project files
-#   position: after
+#   placement: sidebar
+#   collapsed: false
+#   limit: 3
 #   items:
 #     - title: Assembly drawing
 #       file: ./downloads/frame.step

@@ -75,9 +75,14 @@ workflow:
 Add either block to the YAML at the top of a project's `index.md`. Both are optional. See [PLANTY](content/projects/planty/index.md) for an example using existing files and section links.
 
 ```yaml
+sidebar:
+  position: right
+  sticky: true
 timeline:
   title: Development timeline
-  position: after
+  placement: sidebar
+  collapsed: false
+  limit: 3
   description: From concept to field testing
   steps:
     - title: Assemble prototype
@@ -89,7 +94,9 @@ timeline:
       status: active
 downloads:
   title: Project files
-  position: after
+  placement: sidebar
+  collapsed: false
+  limit: 3
   items:
     - title: Assembly drawing
       file: ./downloads/frame.step
@@ -101,7 +108,9 @@ downloads:
       group: Data
 ```
 
-- Set either position to `before` for placement above the project text, below the workflow. The default `after` puts it below the text, before the PDF viewer. If both share a position, the timeline comes first. Both appear in the project index when it has at least three sections.
+- At 1100 px and wider, panels share a sticky right sidebar. Set `sidebar.position` to `left` or `right` and `sidebar.sticky` to `false` to scroll with the page. Narrower layouts use buttons under the repository row that open full lists in bottom sheets.
+- Each panel defaults to `placement: sidebar`, `collapsed: false` and `limit: 3`. Change the limit to any positive integer. View all reveals the remaining items on desktop. Link a milestone to a section heading, such as `"#hardware"`, to highlight the step while reading.
+- To keep a panel in the main column, use `placement: inline` with `position: before` or `position: after` (default). Older blocks with an explicit position and no placement stay inline. Only inline panels appear in the project index.
 - Timeline steps follow the order you write. Only the step title is required. Quote dates and anchor links. Use `completed`, `active` or `planned` for status. Links can point to a heading on the page or an HTTPS URL.
 - Each download needs a title and file. Optional group names create headings in first-seen order. Add a description, version or panel description as needed. Local sizes and file icons are automatic. HTTPS links open externally and can include a manual `size` such as `12 MB`.
 - To list files automatically, use `downloads: {}` and place files under `downloads/` beside `index.md`. An explicit `items` list overrides discovery. You can reuse files in `documents/`, `images/`, `models/` and `videos/` without copying them.

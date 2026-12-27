@@ -8,6 +8,7 @@ import Model from "../components/Model.astro";
 import Documents from "../components/Documents.astro";
 import ProjectCarousel from "../components/ProjectCarousel.astro";
 import Contributors from "../components/Contributors.astro";
+import { Download, Milestone } from "@lucide/astro";
 import ProjectPanel from "../components/ProjectPanel.astro";
 import Workflow from "../components/Workflow.astro";
 import Discussion from "../components/Discussion.astro";
@@ -30,8 +31,11 @@ const panels = [
   while (headings.some(h => h.slug === slug)) slug = "project-" + slug;
   return {...panel, slug, text:panel.data.title};
 });
-const before = panels.filter(p => p.data.position === "before");
-const after = panels.filter(p => p.data.position === "after");
+// Keep previous explicit before/after placements inline.
+const side = panels.filter(({data}) => data.placement === "sidebar" || (!data.placement && !data.position));
+const inline = panels.filter(p => !side.includes(p));
+const before = inline.filter(p => p.data.position === "before");
+const after = inline.filter(p => p.data.position !== "before");
 const toc = [...before, ...headings.filter(h => h.depth === 2), ...after];
 const i = items.findIndex((x) => x.id === e.id);
 const related = items
@@ -45,6 +49,7 @@ const related = items
 ---
 
 <Base title={d.title} summary={d.summary} article={!project} publishedDate={d.date.toISOString()} noindex={d.sample}>
+  <div class:list={["detail-layout",{"with-side":side.length,"side-left":project?.sidebar?.position === "left"}]}>
   <article>
     <a href={link(e.collection + "/")}>
       <ArrowLeft /> {project ? "Projects" : "Blogs and Articles"}
@@ -74,6 +79,12 @@ const related = items
         </div>
       </>
     )}
+    {side.length > 0 && <div class="panel-triggers">
+      {side.map(panel => <button type="button" data-sheet={panel.slug} aria-haspopup="dialog" aria-controls={panel.slug}>
+        {panel.id === "timeline" ? <Milestone size={16}/> : <Download size={16}/>}
+        {panel.text === "Development timeline" ? "Timeline" : panel.text}
+      </button>)}
+    </div>}
     {project && toc.length >= 3 && (
       <details class="project-index" open>
         <summary>
@@ -151,6 +162,11 @@ const related = items
       term={e.collection + "-" + (d.discussion || e.id)}
     />
   </article>
+  {side.length > 0 && <div class:list={["project-rail",{"pinned":project?.sidebar?.sticky !== false}]} role="complementary" aria-label="Project resources">
+    {side.map(panel => <ProjectPanel id={panel.slug} data={panel.data} sidebar />)}
+  </div>}
+  </div>
+  <script>import "../scripts/project-sidebar";</script>
   {related.length > 0 && (
     <section>
       <h2>Related {project ? "projects" : "articles"}</h2>
@@ -160,6 +176,23 @@ const related = items
 </Base>
 
 <style>
+  .panel-triggers {display:none}
+  .project-rail {max-width:700px;margin:auto}
+  @media(min-width:1100px) {
+    .with-side {display:grid;grid-template-columns:minmax(0,700px) 276px;gap:clamp(36px,5vw,76px);justify-content:center;align-items:start}
+    .with-side.side-left {grid-template-columns:276px minmax(0,700px)}
+    .side-left .project-rail {grid-column:1;grid-row:1}
+    .with-side article {width:100%;min-width:0;margin:0}
+    .project-rail {width:100%;margin:0;min-width:0}
+    .project-rail.pinned {position:sticky;top:108px;max-height:calc(100dvh - 130px);overflow:auto;scrollbar-width:thin}
+  }
+  @media(max-width:1099.98px) {
+    .with-side[data-ready] .panel-triggers {display:flex;gap:10px;margin:-10px 0 28px;flex-wrap:wrap}
+    .panel-triggers button {flex:1 1 112px;justify-content:center;display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:11px;padding:10px 8px;background:var(--surface);font-size:14px;color:var(--ink);cursor:pointer}
+    .panel-triggers button :global(svg) {color:var(--blue);flex:none}
+    .panel-triggers button:hover {border-color:var(--blue)}
+    .with-side[data-ready] .project-rail {height:0}
+  }
   .project-index {
     margin: 32px 0; border: 1px solid var(--line);
     border-radius: 14px; background: var(--surface);
