@@ -144,6 +144,11 @@ const related = items
     margin: 32px 0; border: 1px solid var(--line);
     border-radius: 14px; background: var(--surface);
   }
+  /* Leave Miu's landing area clear above the workflow divider. */
+  .project-index + :global(.workflow) { margin-top: 76px; }
+  @media (max-width: 760px) {
+    .project-index + :global(.workflow) { margin-top: 64px; }
+  }
   .project-index summary {
     padding: 15px 19px; gap: 10px; border: 0; font-size: 15px;
     letter-spacing: -.02em; font-weight: 600; list-style: none;
