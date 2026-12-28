@@ -7,13 +7,6 @@ interface Props {
   featured?: boolean;
 }
 const { items, archive, featured } = Astro.props;
-const summaryLimit = 110;
-function projectSummary(summary: string) {
-  if (!(archive || featured) || summary.length <= summaryLimit) return summary;
-  const preview = summary.slice(0, summaryLimit + 1).replace(/\s+\S*$/, "");
-  return (preview.length <= summaryLimit ? preview : summary.slice(0, summaryLimit)) + "...";
-}
-
 const attributes = (e: Entry) => ({
   "data-category": e.data.category,
   "data-tags": JSON.stringify(e.data.tags),
@@ -37,7 +30,7 @@ const attributes = (e: Entry) => ({
             </div>
             <div class="details">
               <h3>{e.data.title}{featured && <ArrowUpRight />}</h3>
-              <p>{projectSummary(e.data.summary)}</p>
+              <p class:list={{"summary-preview": featured || archive}}>{e.data.summary}</p>
               {featured && (
                 <>
                   <small>{e.data.tags.join(" · ")}</small>
@@ -70,6 +63,13 @@ const attributes = (e: Entry) => ({
   }
   .project-entry .project-main:hover h3 { color: var(--blue); }
   .project-main .cover img[data-fit="contain"] { object-fit: contain; background: var(--surface); }
+  .summary-preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
   .project-entry p:last-child, .project-entry p:has(+ .project-category) { margin-bottom: 0; }
   .project-category {
     display: inline-block; margin-top: 13px; padding: 4px 10px;
